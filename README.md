@@ -238,7 +238,7 @@ bash scripts/setup_cron.sh --install    # 写入当前用户 crontab（每天 13
 工作流文件：[`.github/workflows/daily.yml`](.github/workflows/daily.yml)。它已经处理了：
 
 - `PUBLIC_SITE=1`：**公开构建绝不包含**你的练习文本、过去判断、已掌握进度、练习统计、每日打卡与连续记录、结构化预测台账、多尺度回执、影子反方、回执与校准报告，也会剔除日报里的预测回执 / 待回执列表和昨日判断答案；这些在公开页面只保存在访问者浏览器本地。
-- GitHub 海外网络可直接访问 Oricon，不需要 VPN。
+- GitHub Actions 的 Oricon 采集采用**六榜单独立 job 矩阵**：`js / ja / dis / st / cos / coa` 各用一个独立 runner（各自出口 IP），每个 job 最多抓 5 页（前 50 名）、单线程、请求间隔 6 秒；抓完把该榜 JSON 作为 artifact 上传，`build` job 先把六份 artifact 合并进缓存训练库，再运行每日流水线（主采集设置 `ORICON_CHARTS=none` 跳过重复的 Oricon 请求）。测试在合并与采集之后运行；某个榜单 job 失败或缺失 artifact 时，其余榜单、其它数据源和站点部署继续，数据源页会如实标记。
 - 训练数据库（SQLite）通过 Actions Cache 在运行之间传递，**不会提交到仓库**。缓存可能被 GitHub 清理；如需长期可靠的档案，请把 `data/sony_training.db` 另行备份到本机或加密位置。`data/outbox/` 中的 Markdown 日报是纯公开内容，可另行保存。
 - `.gitignore` 默认忽略 `.env`、`data/sony_training.db*`、`data/raw/`、`site/` 与 `data/outbox/`；`site/` 由 Actions 每次重新构建并作为 Pages artifact 部署。
 
@@ -249,7 +249,7 @@ bash scripts/setup_cron.sh --install    # 写入当前用户 crontab（每天 13
 完整说明见 [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md)。三条最重要的原则：
 
 1. **不同榜单口径不可混用**：Oricon 单曲榜 = 推定实体销量（枚）；数字单曲榜 = 下载数（DL）；流媒体榜 = 再生数（回）；合算榜 = 换算ポイント（PT）；Billboard Japan Hot 100 = 综合多种指标的总合点数。跨榜差距本身是信号，不是错误。
-2. **Oricon 的编码与网络**：页面是 `Shift_JIS`（代码用 `cp932` 解码）；服务器会限流（HTTP 429），本项目已内置请求节流、重试与失败降级；在中国大陆网络通常需要开启 VPN/代理，或交给 GitHub Actions 的海外网络运行。未抓到的榜单在「数据源」页会如实显示，不会伪造数据。
+2. **Oricon 的编码与网络**：页面是 `Shift_JIS`（代码用 `cp932` 解码）；服务器会按 IP 限流（HTTP 429），本项目已内置请求节流、重试与失败降级。在中国大陆网络通常需要开启 VPN/代理。GitHub Actions 上实测同一 runner 约 4–5 次请求后开始 429，因此云端把六个榜单拆到独立 runner 分别抓取，再合并 artifact；某个榜仍失败或只拿到前 4 页时，数据源页会如实显示，不会伪造数据。
 3. **「未上榜」的边界**：Oricon 周榜每页 10 条，当前最多抓 5 页（前 50 名）。「未进入前 50」只表示未进入**本次抓取范围**，不是「没有播放」。站点文案与信号问题均按此表述。
 
 ---
@@ -295,7 +295,7 @@ sony-training-pipeline/
 ├─ templates/index.html         # 站点外壳
 ├─ web/styles.css · app.js      # 前端样式与交互
 ├─ tests/                       # 41 项离线测试 + 真实页面夹具
-├─ scripts/                     # 计划任务 / cron / 启动脚本
+├─ scripts/                     # 计划任务 / cron / 启动脚本 / Oricon artifact 抓取与合并
 ├─ .github/workflows/daily.yml  # GitHub Actions 每日流水线 + Pages
 ├─ data/                        # SQLite、raw 存档、outbox（自动生成）
 ├─ site/                        # 构建出的站点（自动生成）
@@ -348,7 +348,7 @@ python -m unittest discover -s tests -t . -v
 ## 11. 常见问题（FAQ）
 
 **Q：Oricon 抓取超时 / 报 429 怎么办？**  
-A：开启 VPN 后重试 `python run.py daily`；或使用 GitHub Actions（海外网络）。429 是站点限流，采集器会自动等待重试并降低并发；失败不会影响 Billboard 或新闻源。运行 `python run.py doctor --network` 可看连通性。当前开发环境已通过 VPN 成功抓取全部 6 个 Oricon 榜单。
+A：本地开启 VPN 后重试 `python run.py daily`。429 是站点按 IP 限流；本机默认并发 2 / 间隔 1 秒。GitHub Actions 将六个 Oricon 榜拆成六个独立 job（各用新 runner，每榜最多 5 页、单线程、请求间隔 6 秒），上传 artifact 后在 `build` job 合并进训练库，主采集跳过 Oricon 以免重复请求。若某个榜仍失败或第 5 页被限流，只会影响该榜（第 5 页失败时保留前 4 页 40 条），Billboard、新闻源和站点部署继续；到「数据源」页可以看到每个榜的真实状态。运行 `python run.py doctor --network` 可看连通性。
 
 **Q：没有 DeepSeek Key 能用吗？**  
 A：能，而且完整可用。日报仍会生成（规则引擎或人工编辑稿），站点/推送/周报都正常；只是文案少了 AI 润色与翻译。首期创刊号就是人工编辑稿。

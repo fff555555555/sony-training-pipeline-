@@ -59,6 +59,14 @@ def env_float(name: str, default: float) -> float:
         return default
 
 
+def env_csv(name: str, default: str) -> tuple[str, ...]:
+    raw = os.getenv(name)
+    raw = default if raw is None else raw.strip()
+    if raw.lower() in {"", "none", "off", "skip"}:
+        return ()
+    return tuple(part.strip() for part in raw.split(",") if part.strip())
+
+
 @dataclass
 class Settings:
     root: Path = field(default_factory=lambda: ROOT)
@@ -82,7 +90,9 @@ class Settings:
     oricon_retries: int = field(default_factory=lambda: max(1, env_int("ORICON_RETRIES", 4)))
     billboard_news_pages: int = field(default_factory=lambda: env_int("BILLBOARD_NEWS_PAGES", 2))
     billboard_charts: tuple[str, ...] = ("hot100", "hot_albums")
-    oricon_charts: tuple[str, ...] = ("js", "ja", "dis", "st", "cos", "coa")
+    oricon_charts: tuple[str, ...] = field(
+        default_factory=lambda: env_csv("ORICON_CHARTS", "js,ja,dis,st,cos,coa")
+    )
     apify_token: str = field(default_factory=lambda: os.getenv("APIFY_TOKEN", ""))
     apify_oricon_actor: str = field(
         default_factory=lambda: os.getenv("APIFY_ORICON_ACTOR", "jpmarketdata/oricon-japan-chart-checker")
