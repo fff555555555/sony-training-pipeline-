@@ -27,7 +27,7 @@ jobs:
           python-version: "3.11"
 
       # 训练档案（SQLite）不提交到仓库；用 Actions Cache 在运行之间传递。
-      # 注意：缓存可能会被 GitHub 清理；如需长期可靠保存，请使用私有仓库自行备份 data/sony_training.db。
+      # 注意：缓存可能会被 GitHub 清理；如需长期可靠保存，请单独备份 data/sony_training.db。
       - name: Restore training DB cache
         uses: actions/cache@v4
         with:
