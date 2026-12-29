@@ -143,7 +143,7 @@
     if (!h || h === 'today') return { name: 'today' };
     const parts = h.split('/').filter(Boolean);
     if (parts[0] === 'issue' && parts[1]) return { name: 'issue', date: parts[1] };
-    const known = ['today', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'weekly', 'archive', 'sources'];
+    const known = ['today', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'weekly', 'archive', 'sources', 'metrics'];
     return known.indexOf(parts[0]) >= 0 ? { name: parts[0] } : { name: 'today' };
   }
 
@@ -838,26 +838,52 @@
     '</div>';
   }
 
+  function metricLookupBlock(subj) {
+    const q = [subj.artist || '', subj.title || ''].join(' ').trim();
+    if (!q) return '';
+    const enc = encodeURIComponent(q);
+    const links = [
+      ['Google', 'https://www.google.com/search?q=' + enc],
+      ['YouTube', 'https://www.youtube.com/results?search_query=' + enc],
+      ['TikTok', 'https://www.tiktok.com/search?q=' + enc],
+      ['X', 'https://x.com/search?q=' + enc + '&f=live'],
+      ['Oricon News', 'https://www.google.com/search?q=' + encodeURIComponent('site:oricon.co.jp ' + q)],
+      ['Billboard JAPAN', 'https://www.google.com/search?q=' + encodeURIComponent('site:billboard-japan.com ' + q)],
+      ['Ticket Pia', 'https://www.google.com/search?q=' + encodeURIComponent('site:t.pia.jp ' + q)],
+      ['eplus', 'https://www.google.com/search?q=' + encodeURIComponent('site:eplus.jp ' + q)],
+      ['Google Trends', 'https://trends.google.com/trends/explore?q=' + enc + '&hl=ja&geo=JP']
+    ];
+    return '<div class="metric-lookup"><div class="ml-head"><strong>查数据入口 · 针对当前作品</strong><span>自动带出搜索词；查不到后台指标时，看「指标查询」再决定怎么写。</span></div><div class="ml-actions">' +
+      links.map(function (x) { return '<a class="lookup-chip" href="' + attr(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + ' ↗</a>'; }).join('') +
+      '<a class="lookup-chip lookup-guide" href="#/metrics">指标查询指南 →</a></div></div>';
+  }
+
   function sspCard(p) {
     const s = p.daily_ssp || {};
     const subj = s.subject || {};
     if (!subj.title) return '';
+    const tpl = ((DATA.output_templates || {}).ssp) || {};
+    const tplCols = tpl.columns || [];
     const metaBase = { event_url: subj.event_url || '', event_title: subj.event_title || '', event_type: subj.event_type || '', event_date: p.date, source: 'ssp', song_title: subj.title, artist: subj.artist || '' };
-    const cols = (s.columns || []).map(function (col) {
+    const cols = (s.columns || []).map(function (col, idx) {
       const kind = 'ssp_' + col.key;
+      const tcol = tplCols.find(function (x) { return x.key === col.key; }) || tplCols[idx] || {};
+      const hints = (tcol.hints && tcol.hints.length) ? tcol.hints : (col.hints || []);
       return '<div class="ssp-col ssp-' + esc(col.key) + '">' +
         '<div class="ssp-col-head"><span class="ssp-letter">' + esc(col.label || '') + '</span><span class="ssp-col-title">' + esc(col.title || '') + '</span></div>' +
-        '<ul class="ssp-hints">' + (col.hints || []).map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
-        editorBlock(p.date, kind, { label: (col.label || '') + ' 栏', prompt: (subj.artist || '') + '《' + (subj.title || '') + '》· ' + (col.label || ''), rows: 3, saveLabel: '保存 ' + (col.label || ''), placeholder: (col.label || '') + '：' + ((col.hints || [])[0] || ''), meta: metaBase }) +
+        '<ul class="ssp-hints">' + hints.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
+        editorBlock(p.date, kind, { label: (col.label || '') + ' 栏', prompt: (subj.artist || '') + '《' + (subj.title || '') + '》· ' + (col.label || ''), rows: 3, saveLabel: '保存 ' + (col.label || ''), placeholder: (col.label || '') + '：' + (hints[0] || ''), meta: metaBase }) +
       '</div>';
     }).join('');
     return '<article class="card ssp-card" id="sec-ssp">' +
       '<div class="kc-top"><span class="pill pill-accent">今日功能性拆解</span><span class="pill pill-ghost">Song / Story / Proof</span><span class="pill pill-ghost">约 5 分钟</span></div>' +
       '<h3 class="kc-title">' + esc(subj.artist || '') + '《' + esc(subj.title || '') + '》</h3>' +
       '<div class="source-row"><span>' + esc(subj.context || '') + '</span>' + (subj.url ? '<a href="' + safeUrl(subj.url) + '" target="_blank" rel="noopener">查看素材 ↗</a>' : '') + '</div>' +
-      '<p class="kc-detail">' + esc(s.instruction || '') + '</p>' +
+      '<p class="kc-detail">' + esc(tpl.instruction || s.instruction || '') + '</p>' +
       '<div class="ssp-grid">' + cols + '</div>' +
-      '<p class="muted small" style="margin-top:10px">' + esc(s.note || '') + '</p>' +
+      '<div class="ssp-proof-note"><strong>Proof 查不到完播率/票务精确销量？</strong> 不要编数字：看 <a href="#/metrics">指标查询</a>，用公开代理指标并在答案里写明「代理 / 待核对」。</div>' +
+      metricLookupBlock(subj) +
+      '<p class="muted small" style="margin-top:10px">' + esc(tpl.note || s.note || '') + '</p>' +
     '</article>';
   }
 
@@ -1157,16 +1183,68 @@
     return '<div class="filter-row">' + typeChips + '</div><div class="ex-grid">' + html + '</div>';
   }
 
+  function metricStatusClass(status) {
+    return { public: 'pill-ok', partial: 'pill-gold', gated: 'pill-indigo', private: 'pill-ghost' }[status] || 'pill-ghost';
+  }
+
+  function metricSourceHtml(s) {
+    const label = esc(s.name || '来源');
+    const access = s.access ? '<span class="metric-access">' + esc(s.access) + '</span>' : '';
+    const what = s.what ? '<span class="metric-what">' + esc(s.what) + '</span>' : '';
+    const link = s.url ? '<a href="' + safeUrl(s.url) + '" target="_blank" rel="noopener">' + label + ' ↗</a>' : '<strong>' + label + '</strong>';
+    return '<li>' + link + access + what + '</li>';
+  }
+
+  function renderMetricCard(item) {
+    const sources = (item.public_sources || []).map(metricSourceHtml).join('');
+    const proxies = (item.proxies || []).map(function (p) {
+      return '<li><strong>' + esc(p.name || '') + '</strong><span>' + esc(p.how || '') + '</span></li>';
+    }).join('');
+    return '<article class="metric-card" id="metric-' + attr(item.id || '') + '">' +
+      '<div class="metric-top"><span class="pill ' + metricStatusClass(item.status) + '">' + esc(item.status_label || '') + '</span><span class="metric-jp">' + esc(item.jp || '') + '</span></div>' +
+      '<h3>' + esc(item.name || '') + '</h3>' +
+      '<p class="metric-summary">' + esc(item.summary || '') + '</p>' +
+      '<div class="metric-block"><h4>公开入口 / 谁能看到</h4><ul class="metric-sources">' + sources + '</ul></div>' +
+      (proxies ? '<div class="metric-block"><h4>公开数据不够时：用代理指标</h4><ul class="metric-proxies">' + proxies + '</ul></div>' : '') +
+      '<div class="metric-template"><div class="mt-head"><span>作答可以这样写</span><button class="btn btn-ghost btn-sm" type="button" data-action="copy" data-text="' + attr(item.answer_template || '') + '">复制模板</button></div><p>' + esc(item.answer_template || '') + '</p></div>' +
+      (item.avoid ? '<p class="metric-avoid"><strong>不要这样写：</strong>' + esc(item.avoid) + '</p>' : '') +
+    '</article>';
+  }
+
+  function renderMetricsPanel() {
+    const g = DATA.metric_guide || {};
+    const items = g.items || [];
+    if (!items.length) {
+      return '<div class="empty-box">指标查询指南尚未加载。请运行 <code>python run.py site</code> 后刷新。</div>';
+    }
+    const cats = (g.categories || []).map(function (cat) {
+      const list = items.filter(function (it) { return it.category === cat.id; });
+      if (!list.length) return '';
+      return '<section class="metric-section"><div class="sub-label">' + esc(cat.label) + ' · ' + esc(String(cat.id).toUpperCase()) + '</div><div class="metric-grid">' + list.map(renderMetricCard).join('') + '</div></section>';
+    }).join('');
+    return '<div class="metric-intro"><strong>先判断数据在哪一层，再决定怎么写。</strong><span>' + esc(g._note || '') + '</span></div>' + cats +
+      '<p class="muted small metric-checked">核对日期：' + esc(g.checked_at || '') + ' · 平台入口与字段会变化，以实际页面为准。</p>';
+  }
+
+  function renderMetricsPage() {
+    return '<div class="page">' +
+      pageHead('METRICS', '指标查询', '查不到，不等于可以编', '完播率、票务、会员数、现场动员……有些数据只在平台后台或主办方手里。先判断可得性，再找公开入口或代理指标，最后在答案里写明口径与边界。', '查') +
+      renderMetricsPanel() +
+      '<div class="cl-nav"><a class="btn btn-ghost" href="#/today">去今日 Proof 练习 →</a><a class="btn btn-ghost" href="#/learn">回到学习库</a></div>' +
+    '</div>';
+  }
+
   function renderLearnPage() {
     const lib = DATA.library || {};
-    const counts = { jp: (lib.jp_terms || []).length, k: (lib.knowledge_cards || []).length, ex: (lib.exercises || []).length };
-    const tabs = '<div class="lib-tabs" role="tablist"><button class="lib-tab ' + (state.learnTab === 'jp' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="jp">日语术语 <small>' + counts.jp + '</small></button><button class="lib-tab ' + (state.learnTab === 'knowledge' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="knowledge">行业知识卡 <small>' + counts.k + '</small></button><button class="lib-tab ' + (state.learnTab === 'exercises' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="exercises">训练题库 <small>' + counts.ex + '</small></button></div>';
+    const counts = { jp: (lib.jp_terms || []).length, k: (lib.knowledge_cards || []).length, ex: (lib.exercises || []).length, metrics: ((DATA.metric_guide || {}).items || []).length };
+    const tabs = '<div class="lib-tabs" role="tablist"><button class="lib-tab ' + (state.learnTab === 'jp' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="jp">日语术语 <small>' + counts.jp + '</small></button><button class="lib-tab ' + (state.learnTab === 'knowledge' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="knowledge">行业知识卡 <small>' + counts.k + '</small></button><button class="lib-tab ' + (state.learnTab === 'exercises' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="exercises">训练题库 <small>' + counts.ex + '</small></button><button class="lib-tab ' + (state.learnTab === 'metrics' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="metrics">指标查询 <small>' + counts.metrics + '</small></button></div>';
     let panel = '';
     if (state.learnTab === 'jp') panel = renderJpPanel();
     else if (state.learnTab === 'knowledge') panel = renderKnowledgePanel();
-    else panel = renderExercisePanel();
+    else if (state.learnTab === 'exercises') panel = renderExercisePanel();
+    else panel = renderMetricsPanel();
     return '<div class="page">' +
-      pageHead('LIBRARY', '学习库', '从今天的素材里，长出专业日语与判断框架', '70 个索尼音乐企划高频术语、24 张按判断类型组织的知识卡、15 道可执行的训练题。标记已掌握，进度会记在你的训练档案里。', '学') +
+      pageHead('LIBRARY', '学习库', '从今天的素材里，长出专业日语与判断框架', '70 个索尼音乐企划高频术语、24 张按判断类型组织的知识卡、15 道可执行的训练题，以及一份「查不到数据时怎么办」的指标查询指南。标记已掌握，进度会记在你的训练档案里。', '学') +
       tabs + panel +
     '</div>';
   }
@@ -2276,6 +2354,7 @@
       case 'sony': html = renderSonyPage(); title = '索尼解剖台'; break;
       case 'learn': html = renderLearnPage(); title = '学习库'; break;
       case 'dossier': html = renderDossierPage(); title = '企划档案'; break;
+      case 'metrics': html = renderMetricsPage(); title = '指标查询'; break;
       case 'predictions': html = renderPredictionsPage(); title = '预测回执'; break;
       case 'miss': html = renderMissArchivePage(); title = 'Miss 档案'; break;
       case 'checkins': html = renderCheckinsPage(); title = '每日打卡'; break;

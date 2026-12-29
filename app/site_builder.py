@@ -18,7 +18,7 @@ from .events import events_with_sources
 from .normalize import EVENT_TYPES, normalize_title, notification_music_category, source_display
 from .signals import signal_candidates
 from .weekly import latest_weekly
-from .outputs import SUPPLY_CHAIN, industry_map
+from .outputs import SUPPLY_CHAIN, industry_map, load_output_templates
 
 CHART_ORDER = [
     ("billboard_japan", "hot100"), ("billboard_japan", "hot_albums"),
@@ -234,6 +234,8 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
     payload = latest["payload"] if latest else {}
     charts = _charts(conn)
     reviews = coaching.latest_reviews(conn)
+    metric_guide = library.load_metric_guide()
+    output_templates = load_output_templates()
     layers, kcards = library.load_knowledge()
     ex_types, ex_items = library.load_exercises()
     terms = library.load_terms()
@@ -343,6 +345,8 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         ],
         "charts": charts,
         "chart_training": build_chart_training(charts),
+        "metric_guide": metric_guide,
+        "output_templates": output_templates,
         "events": _events(conn),
         "signals": signals,
         "notifications": _notifications(conn),

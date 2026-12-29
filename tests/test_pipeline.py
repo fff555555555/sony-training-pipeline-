@@ -151,6 +151,17 @@ class PipelineTests(unittest.TestCase):
         for case in data["chart_training"]["cases"]:
             self.assertTrue(case["id"] and case["question"] and case["facts"] and case["rubric"])
             self.assertTrue(case["kind"].startswith("chartlab_"))
+        guide = data["metric_guide"]
+        items = {item["id"]: item for item in guide["items"]}
+        self.assertGreaterEqual(len(items), 8)
+        for item_id in ("completion_rate", "ticketing", "streaming", "sales", "live_attendance"):
+            self.assertIn(item_id, items)
+            item = items[item_id]
+            self.assertTrue(item["summary"] and item["answer_template"] and item["public_sources"])
+        self.assertEqual(items["completion_rate"]["status"], "gated")
+        self.assertEqual(items["ticketing"]["status"], "partial")
+        self.assertIn("完播", items["completion_rate"]["avoid"])
+        self.assertIn("完売", items["ticketing"]["answer_template"])
         self.assertEqual(len(data["library"]["jp_terms"]), 70)
         self.assertEqual(len(data["library"]["knowledge_cards"]), 24)
         self.assertEqual(len(data["library"]["exercises"]), 15)
@@ -219,6 +230,7 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue(data["meta"]["public_mode"])
             self.assertEqual(data["practice_log"], [])
             self.assertEqual(data["answer_reviews"], [])
+            self.assertTrue(data["metric_guide"]["items"])
             self.assertFalse(data["prediction_ledger"]["available"])
             self.assertEqual(data["prediction_ledger"]["items"], [])
             self.assertEqual(data["prediction_ledger"]["callbacks"], [])

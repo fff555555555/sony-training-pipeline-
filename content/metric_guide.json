@@ -1,0 +1,206 @@
+{
+  "_note": "困难指标的公开获取指南。目标是帮学习者判断数据在哪一层、怎么核、查不到时如何诚实作答；不把代理指标冒充真实数据。平台入口与字段会变化，以实际页面为准。",
+  "checked_at": "2026-12-30",
+  "categories": [
+    {"id": "reach", "label": "传播与内容"},
+    {"id": "sales", "label": "销售与票务"},
+    {"id": "audience", "label": "受众与搜索"},
+    {"id": "company", "label": "公司与行业"}
+  ],
+  "items": [
+    {
+      "id": "completion_rate",
+      "name": "完播率 / 平均观看百分比",
+      "jp": "平均視聴率 / リテンション率",
+      "category": "reach",
+      "status": "gated",
+      "status_label": "平台后台 · 非公开",
+      "summary": "普通观众无法查到具体完播率；它是 YouTube Studio、TikTok Studio 等创作者后台的指标，需要频道/账号权限。",
+      "public_sources": [
+        {"name": "YouTube Studio（频道所有者后台）", "url": "https://studio.youtube.com/", "access": "需频道权限", "what": "平均观看时间、平均观看百分比等"},
+        {"name": "YouTube 官方帮助：了解内容表现", "url": "https://support.google.com/youtube/answer/12220281?hl=zh-CN", "access": "公开文档", "what": "说明平均观看百分比、平均观看时间等指标含义"},
+        {"name": "TikTok Studio（创作者后台）", "url": "https://www.tiktok.com/tiktokstudio", "access": "需创作者账号", "what": "视频分析中的留存/retention 等；具体字段随版本变化"},
+        {"name": "Spotify for Artists", "url": "https://artists.spotify.com/", "access": "需艺人/团队权限", "what": "播放、听众、收藏、歌单等；不要假设公开可看完播率"}
+      ],
+      "proxies": [
+        {"name": "YouTube 公开播放量、点赞、评论", "how": "看同一视频的公开数字及跨周变化；只能说明相对传播与互动，不能等同完播率"},
+        {"name": "短视频二创与使用量", "how": "在 TikTok / YouTube Shorts 搜索歌名、艺人、舞蹈或挑战词，记录视频数量与代表性例子"},
+        {"name": "流媒体榜与 Shazam", "how": "Oricon 流媒体、Billboard JAPAN、Shazam charts；反映收听与识别，不等同完播"},
+        {"name": "Google Trends", "how": "看搜索热度的时间变化；它是相对指数，不是播放量或完播率"}
+      ],
+      "answer_template": "我没有平台后台权限，查不到【作品】的完播率。我用【公开播放量 + 点赞率 + 二创数量】作为代理指标：它说明【传播/互动】的情况，但不能证明【观众看完了多少】。要验证完播率，需要【频道/版权方后台或平台数据申请】。",
+      "avoid": "不要把播放量、点赞率、流媒体榜位或二创数量写成『完播率』；也不要把后台数据冒充公开数据。"
+    },
+    {
+      "id": "streaming",
+      "name": "流媒体播放 / 再生数",
+      "jp": "再生数 / ストリーミング",
+      "category": "reach",
+      "status": "public",
+      "status_label": "公开（汇总/榜位）",
+      "summary": "Oricon、Billboard JAPAN 等公开榜单能查到周榜播放或综合点数；平台后台的完播、独立听众、跳过率等通常不公开。",
+      "public_sources": [
+        {"name": "Oricon 周间流媒体榜", "url": "https://www.oricon.co.jp/rank/st/w/", "access": "公开", "what": "每周流媒体排名与再生数（回）"},
+        {"name": "Billboard JAPAN Hot 100", "url": "https://www.billboard-japan.com/charts/detail?a=hot100", "access": "公开", "what": "综合实体、下载、流媒体、广播、视频等的总合点数"},
+        {"name": "Oricon News", "url": "https://www.oricon.co.jp/news/", "access": "公开", "what": "用报道核对榜次、口径与对象周"}
+      ],
+      "proxies": [
+        {"name": "跨周榜位变化", "how": "同一作品连续几周的排名与再生数变化，比单周数字更能区分持续热度与发行期集中曝光"},
+        {"name": "Shazam / 搜索", "how": "看是否在播放之外被搜索、被识别；不能等同播放量"},
+        {"name": "公开 MV / 短视频播放", "how": "可作为传播代理，但与音频流媒体不是同一口径"}
+      ],
+      "answer_template": "【作品】在【Oricon 流媒体榜】为【第 X 位 / X 回】，对象周是【日期】。这只是【周榜汇总】口径，不能推出【完播率/独立听众】。我会用【下一周榜位】和【Shazam/搜索变化】验证它是否持续。",
+      "avoid": "不要把 Oricon 流媒体榜的『回』、Billboard 的『PT』和实体『枚』直接比较或相加。"
+    },
+    {
+      "id": "sales",
+      "name": "实体销量 / 下载量",
+      "jp": "売上枚数 / ダウンロード数",
+      "category": "sales",
+      "status": "public",
+      "status_label": "公开（榜单/报道）",
+      "summary": "Oricon 单曲、专辑、数字单曲榜可直接查到推定销量/下载数；要留意单位、对象周、在榜范围与发售元信息。",
+      "public_sources": [
+        {"name": "Oricon 周间单曲榜", "url": "https://www.oricon.co.jp/rank/js/w/", "access": "公开", "what": "推定实体销量（枚）"},
+        {"name": "Oricon 周间专辑榜", "url": "https://www.oricon.co.jp/rank/ja/w/", "access": "公开", "what": "推定实体销量（枚）"},
+        {"name": "Oricon 周间数字单曲榜", "url": "https://www.oricon.co.jp/rank/dis/w/", "access": "公开", "what": "下载数（DL）"},
+        {"name": "Billboard JAPAN Charts", "url": "https://www.billboard-japan.com/charts/", "access": "公开", "what": "综合榜与各细分榜，口径与 Oricon 不同"}
+      ],
+      "proxies": [
+        {"name": "发行与特典信息", "how": "特典、活动应募、多个版本会影响实体销量；去厂牌/店铺页核对"},
+        {"name": "合算榜位置", "how": "Oricon 合算榜给换算ポイント，可以看实体在总盘中的相对贡献"},
+        {"name": "跨榜对照", "how": "实体强但流媒体不见，说明的是渠道结构差异，不是单一『红或不红』"}
+      ],
+      "answer_template": "【作品】在【Oricon 单曲榜】为第 X 位，推定销量 X 枚（对象周 X）。这是【实体购买】口径；它不能直接推出【流媒体播放/完播】。我会用【合算榜 + 流媒体榜】对照。",
+      "avoid": "不要把单周销量当作长期人气；不要把『未上榜』写成『没有播放』。"
+    },
+    {
+      "id": "ticketing",
+      "name": "票务 / 售票状态 / 完売",
+      "jp": "チケット販売状況・完売・追加公演",
+      "category": "sales",
+      "status": "partial",
+      "status_label": "部分公开（状态可见，精确销量不公开）",
+      "summary": "票务网站通常公开席种、价格、售票阶段与『予定枚数終了 / sold out / 完売』等状态；精确售票张数与销售额通常不公开，除非主办方或财报披露。",
+      "public_sources": [
+        {"name": "チケットぴあ（Ticket Pia）", "url": "https://t.pia.jp/", "access": "公开页面", "what": "公演/会场页的售票阶段、席种、予定枚数終了等状态；不等于精确销量"},
+        {"name": "eplus", "url": "https://eplus.jp/", "access": "公开页面", "what": "公演信息、售票状态与席种"},
+        {"name": "Lawson Ticket", "url": "https://l-tike.com/", "access": "公开页面", "what": "公演信息、售票状态与店铺/取票信息"},
+        {"name": "Live Nation Japan", "url": "https://www.livenation.co.jp/", "access": "公开页面", "what": "主办方公告与公演信息（按实际主办方为准）"},
+        {"name": "Oricon News / Billboard JAPAN", "url": "https://www.oricon.co.jp/news/", "access": "公开报道", "what": "完売、追加公演、动员报道；注意媒体口径与日期"}
+      ],
+      "proxies": [
+        {"name": "完売 / 予定枚数終了 / 追加公演", "how": "官方票务或主办方公告是较强的需求信号；不能换算成精确售票张数"},
+        {"name": "席种与售票阶段", "how": "看哪些席种先售罄、是否加开视野席/追加公演；记录日期与来源"},
+        {"name": "场馆容量 × 公演数", "how": "只能当作上限或量级估算，需要写明假设；不等于实际售票/到场"},
+        {"name": "转售/在售页面", "how": "可观察需求或在售情况，但转售价不等于成交价，更不等于官方销量"}
+      ],
+      "answer_template": "我查了【官方票务/主办方页面】：【公演】目前显示【完売 / 予定枚数終了 / 追加公演 / 仍在售】，席种是【…】。这只能说明【售票状态】，不能推出精确售票张数或销售额；我把它当作需求代理指标。下一步会核对【追加公演公告/主办方数据】。",
+      "avoid": "不要把『完売』写成『卖了多少张』；不要把转售在售数量当官方销量；票务状态会变化，要写查询日期。"
+    },
+    {
+      "id": "live_attendance",
+      "name": "现场动员 / 上座率",
+      "jp": "動員数 / 客席稼働率",
+      "category": "sales",
+      "status": "partial",
+      "status_label": "部分公开（报道/容量可查）",
+      "summary": "动员数有时出现在官方新闻稿、主办方或媒体报道；没有报道时，只能查场馆容量与售票状态，不能精确得出上座率。",
+      "public_sources": [
+        {"name": "Oricon News", "url": "https://www.oricon.co.jp/news/", "access": "公开报道", "what": "公演报道、动员与场馆信息；以报道日期为准"},
+        {"name": "Billboard JAPAN", "url": "https://www.billboard-japan.com/", "access": "公开报道", "what": "演出报道、公演回顾与业界信息"},
+        {"name": "主办方 / 场馆官网", "url": "", "access": "公开页面", "what": "场馆容量、座席图与公演公告；搜索时优先找官方场馆页"}
+      ],
+      "proxies": [
+        {"name": "官方动员报道", "how": "若活动方公布『动员 X 人』可直接引用，但需标注来源与日期"},
+        {"name": "完売 / 追加公演", "how": "作为需求强度的代理；不是实际到场人数"},
+        {"name": "场馆容量", "how": "用于判断规模与量级；容量 × 公演数只能作为估算上限，需写明假设"},
+        {"name": "票务席种结构", "how": "看是否开放站席/视野席/追加席；需要结合主办方公告"}
+      ],
+      "answer_template": "【公演】在【场馆】举办【X 场】；场馆公开容量约【X】。官方/媒体是否公布动员数：【有/没有】。如果没有，我不会把容量直接当成到场人数，只用【完売/追加公演】作为需求代理，并标注『估算』。",
+      "avoid": "不要把场馆容量当作实际动员数；不要把单场完売当作全部场次都满员。"
+    },
+    {
+      "id": "shazam_search",
+      "name": "Shazam / 搜索热度",
+      "jp": "Shazam / 検索トレンド",
+      "category": "audience",
+      "status": "public",
+      "status_label": "公开（榜位/相对指数）",
+      "summary": "Shazam charts 与 Google Trends 可以看公开榜位或相对热度；它们不是实际收听人数，也不是完播率。",
+      "public_sources": [
+        {"name": "Shazam Japan Charts", "url": "https://www.shazam.com/charts/top-200/japan", "access": "公开", "what": "各地区 Top 200 榜位；可用于观察识别热度"},
+        {"name": "Google Trends", "url": "https://trends.google.com/trends/", "access": "公开", "what": "相对搜索热度；区域、时间窗、关键词会改变结果"},
+        {"name": "Oricon News / Billboard JAPAN", "url": "https://www.oricon.co.jp/news/", "access": "公开报道", "what": "用报道核对艺人/作品的实际节点"}
+      ],
+      "proxies": [
+        {"name": "搜索热度变化", "how": "设定同一区域与时间窗比较；只能说明相对趋势"},
+        {"name": "流媒体榜位", "how": "与 Shazam/搜索一起看，可以区分『听到』与『主动搜索』"},
+        {"name": "二创数量", "how": "看是否扩散到非核心粉丝；注意平台搜索不是全量数据"}
+      ],
+      "answer_template": "【作品】在【Shazam Japan】为第 X 位（查询日期 X）；Google Trends 的【关键词】在【地区/时间窗】呈【上升/平稳/下降】。这只能说明【识别/搜索热度】，不能推出【播放量或完播率】。",
+      "avoid": "不要把 Shazam 名次或 Trends 指数当作播放量、销量或独立听众数。"
+    },
+    {
+      "id": "social",
+      "name": "短视频使用量 / SNS 互动",
+      "jp": "SNS・ショート動画の利用",
+      "category": "audience",
+      "status": "partial",
+      "status_label": "部分公开（公开计数，后台触达不公开）",
+      "summary": "TikTok、YouTube、X 等公开页面能看到播放、点赞、评论、粉丝数等；触达率、完播率、转化等后台指标不公开。",
+      "public_sources": [
+        {"name": "TikTok 搜索", "url": "https://www.tiktok.com/search", "access": "公开/可能需登录", "what": "搜索歌名、艺人、hashtag、二创视频"},
+        {"name": "YouTube", "url": "https://www.youtube.com/", "access": "公开", "what": "视频播放、点赞、评论与频道公开数字"},
+        {"name": "X（Twitter）", "url": "https://x.com/", "access": "公开/可能需登录", "what": "帖子、转发、引用与话题；搜索与展示可能受登录影响"}
+      ],
+      "proxies": [
+        {"name": "二创数量与形式", "how": "统计同一歌曲/舞蹈/挑战的使用视频，记录关键词、日期与样本量"},
+        {"name": "评论与互动结构", "how": "区分粉丝表达、路人反应与二创互动；注意不要只挑支持你观点的评论"},
+        {"name": "平台的公开计数", "how": "点赞、评论、分享是公开计数；与触达/完播/购买不是同一口径"}
+      ],
+      "answer_template": "我在【平台】搜索【关键词】，记录到【约 X 条】相关短视频/帖子，按【日期】截取样本；其中【二创/舞蹈/评论】占比【…】。这是【公开可见的传播代理】，不是【触达率、完播率或转化率】。",
+      "avoid": "不要把单条视频播放量当作歌曲总播放；不要把粉丝数当作付费粉丝；不要编造评论原话。"
+    },
+    {
+      "id": "fandom",
+      "name": "粉丝俱乐部 / 会员数",
+      "jp": "ファンクラブ会員数",
+      "category": "audience",
+      "status": "private",
+      "status_label": "通常非公开",
+      "summary": "粉丝俱乐部会员数通常不是公开数字；能公开看到的是会员入口、权益、抽选与活动信息。",
+      "public_sources": [
+        {"name": "艺人 / 事务所官方粉丝俱乐部入口", "url": "", "access": "公开入口（数字常不公开）", "what": "会员权益、抽选、活动与更新"},
+        {"name": "Ticket Pia / eplus", "url": "https://t.pia.jp/", "access": "公开页面", "what": "粉丝俱乐部先行抽选、席种与售票状态"},
+        {"name": "Sony Music 艺人页面", "url": "https://www.sonymusic.co.jp/", "access": "公开", "what": "发行、巡演与官方公告入口（以实际厂牌为准）"}
+      ],
+      "proxies": [
+        {"name": "先行抽选与完売", "how": "可作为需求强度线索；不等于会员总数"},
+        {"name": "追加公演 / 追加席", "how": "反映需求超出预期；需要官方公告"},
+        {"name": "会员权益变化", "how": "看官方是否增加内容或活动供给；是行为线索而非人数"}
+      ],
+      "answer_template": "我没有查到官方公开的粉丝俱乐部会员数。能核实的是【先行抽选/完売/追加公演/权益内容】。我会用【这些行为信号】作为需求代理，但不把它们写成会员数；需要官方或财报披露才能确认。",
+      "avoid": "不要把 SNS 粉丝数等同于付费会员；不要用『抽选倍率』推测精确会员数，除非有官方口径。"
+    },
+    {
+      "id": "company_financials",
+      "name": "公司 / 厂牌财务与经营数据",
+      "jp": "決算・IR",
+      "category": "company",
+      "status": "public",
+      "status_label": "公开（母公司/上市公司披露）",
+      "summary": "日本音乐公司多为非上市子公司；可比的是母公司 IR、上市公司财报或行业报告。注意合并口径、期间与部门，不能把集团数字当作某厂牌/艺人的收入。",
+      "public_sources": [
+        {"name": "Sony Group IR", "url": "https://www.sony.com/ja/SonyInfo/IR/", "access": "公开", "what": "集团决算、业务说明与演示材料；不等于单个音乐厂牌或艺人的收入"},
+        {"name": "Oricon News / Billboard JAPAN", "url": "https://www.billboard-japan.com/", "access": "公开报道", "what": "行业动向、资本合作与经营动作；需区分报道与公司披露"}
+      ],
+      "proxies": [
+        {"name": "业务部门披露", "how": "看音乐业务分部的收入/利润及说明；注意合并口径与期间"},
+        {"name": "官方新闻稿", "how": "资本合作、组织调整与业务承继等动作，可用于解释结构变化"}
+      ],
+      "answer_template": "【公司】在【期间】的公开披露显示【指标 X】。这是【集团/音乐分部/公司】口径，不能直接推出【某厂牌/某艺人】的收入。若要判断这条动作的影响，我会核对【原始 IR 页面/新闻稿】与【目标公司层级】。",
+      "avoid": "不要把集团收入当单个艺人的收入；不要把媒体报道的估算写成财报数字。"
+    }
+  ]
+}

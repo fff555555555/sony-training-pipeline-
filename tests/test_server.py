@@ -149,7 +149,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(created["ok"])
         pid = created["prediction"]["prediction_id"]
-        self.assertEqual(pid, "2026-12-29-001")
+        self.assertEqual(pid, settings.today().isoformat() + "-001")
         # A receipt without difference / next_time is rejected, not silently stored.
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self._post("/api/predictions/resolve", {

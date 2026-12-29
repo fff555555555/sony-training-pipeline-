@@ -34,6 +34,12 @@ def load_references() -> list[dict[str, Any]]:
     return data.get("sources", [])
 
 
+def load_metric_guide() -> dict[str, Any]:
+    """Practical lookup guide for hard-to-find metrics (completion, tickets...)."""
+
+    return load_json(settings.content_dir / "metric_guide.json", {}) or {}
+
+
 def day_index(conn: sqlite3.Connection, date_str: str) -> int:
     start = get_meta(conn, "start_date") or date_str
     try:
