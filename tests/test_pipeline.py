@@ -110,6 +110,24 @@ class PipelineTests(unittest.TestCase):
         self.assertGreaterEqual(len(p["sony_radar"]), 5)
         self.assertGreater(len(p["markdown"]), 2500)
         self.assertIn("## 01 / 榜单信号", p["markdown"])
+        self.assertIn("daily_bet", p)
+        self.assertTrue(p["daily_bet"]["question"])
+        self.assertIn("map_position", p["sony_event"])
+        self.assertTrue(p["sony_event"]["map_position"]["node_label"])
+        self.assertIn("yesterday_check", p)
+        self.assertIn("reverse_brief", p)
+        # Next-day: seed a one-sentence bet on the first day and verify it comes back.
+        self.conn.execute(
+            "INSERT INTO practice_log(date, kind, prompt, content, meta_json, created_at, updated_at) VALUES(?,?,?,?,?,?,?) "
+            "ON CONFLICT(date, kind) DO UPDATE SET content=excluded.content, updated_at=excluded.updated_at",
+            ("2026-12-29", "bet", "q", "更可能是新曲承接", "{}", "2026-12-29T21:30:00+0800", "2026-12-29T21:30:00+0800"),
+        )
+        self.conn.commit()
+        p2 = digest.build_digest(self.conn, "2026-12-30", use_ai=False, fetch_bodies=False)
+        self.assertTrue(p2["yesterday_check"]["available"])
+        self.assertTrue(p2["yesterday_check"]["has_answer"])
+        self.assertIn("新曲承接", p2["yesterday_check"]["answer"])
+        self.assertIn("question", p2["yesterday_check"])
         self.assertTrue((settings.outbox_dir / "2026-12-29.md").exists())
         row = self.conn.execute("SELECT date, payload_json FROM digests WHERE date='2026-12-29'").fetchone()
         self.assertEqual(json.loads(row["payload_json"])["title"], p["title"])
@@ -127,6 +145,8 @@ class PipelineTests(unittest.TestCase):
         self.assertGreaterEqual(len(data["library"]["references"]), 10)
         self.assertTrue(data["digest"])
         self.assertTrue(data["weekly"])
+        self.assertEqual(len(data["library"]["supply_chain"]), 8)
+        self.assertTrue(any("map_position" in e for e in data["events"]))
         self.assertTrue(all(s["status"] == "ok" for s in data["sources"]))
         notifications = data["notifications"]
         self.assertGreaterEqual(len(notifications), 5)
@@ -181,6 +201,11 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("integration", w)
         self.assertIn("周", w["markdown"])
         self.assertIn("创刊周", w["summary_zh"])
+        self.assertTrue(w["reverse_brief"]["available"])
+        self.assertTrue(w["reverse_brief"]["event"]["title"])
+        self.assertTrue(w["reverse_brief"]["template"])
+        self.assertTrue(w["jp_scenario"]["available"])
+        self.assertTrue(w["jp_scenario"]["title"])
         self.assertTrue((settings.outbox_dir / "weekly_2026-W53.md").exists())
 
     def test_push_render_and_dry_run(self):

@@ -7,7 +7,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from . import ai, library
+from . import ai, library, outputs
 from .config import settings
 from .db import now_iso
 from .events import events_with_sources
@@ -107,6 +107,19 @@ def build_weekly(
         "align": weekly_type.get("align", "") if weekly_type else "",
         "date": today.isoformat(),
     }
+    reverse_brief = outputs.build_reverse_brief(conn, today.isoformat(), week_key)
+    material_jp: list[str] = []
+    for d in digests:
+        p = d.get("payload") or {}
+        se = p.get("sony_event") or {}
+        ind = p.get("industry_signal") or {}
+        if se.get("title_jp"):
+            material_jp.append(se["title_jp"][:110])
+        if ind.get("title_jp"):
+            material_jp.append(ind["title_jp"][:110])
+        if len(material_jp) >= 3:
+            break
+    jp_scenario = outputs.build_jp_scenario(today.isoformat(), week_key, material_jp)
     top_sig = signals[0] if signals else None
     summary_rule = (
         f"本周（{start.strftime('%m/%d')}–{end.strftime('%m/%d')}）管道共收录 {len(digests)} 期日报、"
@@ -144,6 +157,8 @@ def build_weekly(
         "review_questions": review_qs,
         "practice_stats": practice_stats,
         "integration": integration,
+        "reverse_brief": reverse_brief,
+        "jp_scenario": jp_scenario,
         "stats": {
             "digests": len(digests), "signals": len(signals), "sony_moves": len(sony_moves),
             "industry": len(industry), "jp_cards": len(jp_cards), "knowledge_cards": len(k_cards),
@@ -230,6 +245,18 @@ def weekly_markdown(p: dict[str, Any]) -> str:
     lines.append("")
     for x in p.get("next_week_focus", []):
         lines.append(f"- {x}")
+    rb = p.get("reverse_brief") or {}
+    if rb.get("available") and rb.get("event"):
+        lines += ["", "## 本周反向企划题 · 替代方案", "", f"**{rb['event'].get('title', '')}**（{rb['event'].get('event_date', '')}）", "", rb.get("prompt", ""), ""]
+        for t in rb.get("template", []):
+            lines.append(f"- {t.get('no', '')} {t.get('title', '')}：{t.get('hint', '')}")
+    jp = p.get("jp_scenario") or {}
+    if jp.get("available"):
+        lines += ["", f"## 本周日语场景写作 · {jp.get('scene', '')}", "", f"**{jp.get('title', '')}**", "", jp.get("prompt", ""), ""]
+        for x in jp.get("requirements", []):
+            lines.append(f"- {x}")
+        lines.append("")
+        lines.append(f"替换练习：{jp.get('before', '')} → {jp.get('after', '')}")
     return "\n".join(lines).strip() + "\n"
 
 
@@ -241,4 +268,3 @@ def latest_weekly(conn: sqlite3.Connection) -> dict[str, Any] | None:
         return json.loads(row["payload_json"] or "{}")
     except json.JSONDecodeError:
         return None
-

@@ -9,6 +9,7 @@ venv/
 __pycache__/
 *.pyc
 .scratch/
+.verify/
 data/raw/
 data/sony_training.db
 data/sony_training.db-*

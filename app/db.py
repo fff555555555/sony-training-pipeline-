@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS practice_log (
     kind TEXT NOT NULL,
     prompt TEXT,
     content TEXT,
+    meta_json TEXT DEFAULT '',
     created_at TEXT,
     updated_at TEXT,
     UNIQUE(date, kind)
@@ -206,6 +207,10 @@ def init_db(db_path: Path | str | None = None) -> None:
     conn = connect(db_path)
     try:
         conn.executescript(SCHEMA)
+        # Lightweight migration for databases created before meta_json existed.
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(practice_log)")}
+        if "meta_json" not in cols:
+            conn.execute("ALTER TABLE practice_log ADD COLUMN meta_json TEXT DEFAULT ''")
         conn.commit()
     finally:
         conn.close()
@@ -284,4 +289,3 @@ def next_issue_no(conn: sqlite3.Connection, date_str: str) -> int:
         return (date.fromisoformat(date_str) - date.fromisoformat(start)).days + 1
     except ValueError:
         return 1
-

@@ -78,6 +78,31 @@ def render_telegram_html(p: dict[str, Any]) -> str:
     lines.append(f"<b>今日练习 · {_esc(pr.get('type_label'))}</b>　{_esc(pr.get('title'))}")
     lines.append(_esc(pr.get("brief")))
     lines.append("")
+    dbet = p.get("daily_bet") or {}
+    if dbet.get("question"):
+        lines.append("<b>10 秒判断 · 明日核对</b>")
+        lines.append(_esc(dbet.get("question")))
+        lines.append("用一句话直接回复这条消息（或打开本地站点写下），明天会把你的判断带回来。")
+        lines.append("")
+    yc = p.get("yesterday_check") or {}
+    if yc.get("available"):
+        lines.append(f"<b>昨日判断核对（{_esc(yc.get('prev_date'))}）</b>")
+        if yc.get("has_answer"):
+            lines.append("你当时写的是：" + _esc(yc.get("answer")))
+        else:
+            lines.append("昨天没有留下判断——今天补上。")
+        if yc.get("followups"):
+            for fu in yc["followups"][:2]:
+                lines.append(f'后续：<a href="{_esc(fu.get("url", ""))}">{_esc(fu.get("title", ""))}</a>')
+        elif yc.get("message"):
+            lines.append(_esc(yc["message"]))
+        lines.append("")
+    rb = p.get("reverse_brief") or {}
+    if rb.get("available") and rb.get("event"):
+        lines.append("<b>本周反向企划题（周五）</b>")
+        lines.append(_esc(rb["event"].get("title", "")))
+        lines.append(_esc(rb.get("prompt", "")))
+        lines.append("")
     lines.append("完整版（含跨榜数据、案例四问与练习输入框）：打开本地站点。")
     return "\n".join(lines)
 
@@ -225,4 +250,3 @@ def push_digest(conn: sqlite3.Connection, payload: dict[str, Any], *, dry_run: b
             conn.commit()
         results.append(email_result)
     return results
-

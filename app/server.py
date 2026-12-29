@@ -103,6 +103,8 @@ class Handler(BaseHTTPRequestHandler):
                 kind = str(data.get("kind") or "").strip()[:80]
                 content = str(data.get("content") or "")
                 prompt = str(data.get("prompt") or "")[:1000]
+                meta_raw = data.get("meta")
+                meta_json = json.dumps(meta_raw, ensure_ascii=False) if isinstance(meta_raw, dict) else "{}"
                 if not kind or len(content) > 30000:
                     raise ValueError("kind 为空或内容过长")
                 try:
@@ -112,11 +114,11 @@ class Handler(BaseHTTPRequestHandler):
                 now = now_iso()
                 conn.execute(
                     """
-                    INSERT INTO practice_log(date, kind, prompt, content, created_at, updated_at)
-                    VALUES(?,?,?,?,?,?)
-                    ON CONFLICT(date, kind) DO UPDATE SET prompt=excluded.prompt, content=excluded.content, updated_at=excluded.updated_at
+                    INSERT INTO practice_log(date, kind, prompt, content, meta_json, created_at, updated_at)
+                    VALUES(?,?,?,?,?,?,?)
+                    ON CONFLICT(date, kind) DO UPDATE SET prompt=excluded.prompt, content=excluded.content, meta_json=excluded.meta_json, updated_at=excluded.updated_at
                     """,
-                    (date_str, kind, prompt, content, now, now),
+                    (date_str, kind, prompt, content, meta_json, now, now),
                 )
                 conn.commit()
                 try:
@@ -185,4 +187,3 @@ def serve(port: int | None = None, host: str = "127.0.0.1", open_browser: bool =
 
 if __name__ == "__main__":
     serve(open_browser=False)
-

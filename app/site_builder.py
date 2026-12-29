@@ -17,6 +17,7 @@ from .events import events_with_sources
 from .normalize import EVENT_TYPES, normalize_title, source_display
 from .signals import signal_candidates
 from .weekly import latest_weekly
+from .outputs import SUPPLY_CHAIN, industry_map
 
 CHART_ORDER = [
     ("billboard_japan", "hot100"), ("billboard_japan", "hot_albums"),
@@ -128,6 +129,7 @@ def _events(conn: sqlite3.Connection) -> list[dict[str, Any]]:
                 "sources": sources,
                 "anatomy": ANATOMY_FALLBACK.get(etype, ANATOMY_FALLBACK["other"]),
                 "questions": GENERIC_QUESTIONS,
+                "map_position": industry_map(etype),
             }
         )
     return out
@@ -237,10 +239,13 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         tm = next((t for t in ex_types if t.get("id") == it.get("type")), None)
         it["type_label"] = tm.get("label", it.get("type")) if tm else it.get("type", "")
         it["type_align"] = tm.get("align", "") if tm else ""
-    logs = [
-        {"date": r["date"], "kind": r["kind"], "prompt": r["prompt"], "content": r["content"], "updated_at": r["updated_at"]}
-        for r in conn.execute("SELECT date, kind, prompt, content, updated_at FROM practice_log ORDER BY date DESC, kind")
-    ]
+    logs = []
+    for r in conn.execute("SELECT date, kind, prompt, content, meta_json, updated_at FROM practice_log ORDER BY date DESC, kind"):
+        try:
+            meta = json.loads(r["meta_json"] or "{}")
+        except (json.JSONDecodeError, TypeError):
+            meta = {}
+        logs.append({"date": r["date"], "kind": r["kind"], "prompt": r["prompt"], "content": r["content"], "meta": meta, "updated_at": r["updated_at"]})
     signals = signal_candidates(conn)[:20]
     for s in signals:
         s["why_it_matters"] = KIND_WHY.get(s.get("kind"), "")
@@ -304,6 +309,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         "library": {
             "jp_terms": terms, "knowledge_cards": kcards, "knowledge_layers": layers,
             "exercises": ex_items, "exercise_types": ex_types, "references": library.load_references(),
+            "supply_chain": SUPPLY_CHAIN,
         },
         "progress": progress,
         "practice_log": logs,

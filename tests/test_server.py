@@ -77,13 +77,14 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(len(data["data"]["charts"]), 8)
 
     def test_practice_persistence(self):
-        status, data = self._post("/api/practice", {"date": "2000-02-02", "kind": "test_note", "prompt": "p", "content": "我的判断"})
+        status, data = self._post("/api/practice", {"date": "2000-02-02", "kind": "test_note", "prompt": "p", "content": "我的判断", "meta": {"event_url": "https://example.com/x", "source": "test"}})
         self.assertEqual(status, 200)
         self.assertTrue(data["ok"])
         conn = connect()
-        row = conn.execute("SELECT content FROM practice_log WHERE date='2000-02-02' AND kind='test_note'").fetchone()
+        row = conn.execute("SELECT content, meta_json FROM practice_log WHERE date='2000-02-02' AND kind='test_note'").fetchone()
         conn.close()
         self.assertEqual(row["content"], "我的判断")
+        self.assertEqual(json.loads(row["meta_json"])["event_url"], "https://example.com/x")
         # Bad payloads are rejected
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self._post("/api/practice", {"date": "not-a-date", "kind": "x", "content": "y"})

@@ -18,7 +18,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from . import ai, library
+from . import ai, library, outputs
 from .config import settings
 from .db import get_meta, next_issue_no, now_iso
 from .events import events_with_sources
@@ -305,6 +305,7 @@ def _event_payload(ev: dict[str, Any], kind: str, eyebrow: str) -> dict[str, Any
         "significance_zh": significance,
         "anatomy": dict(anatomy),
         "questions": list(GENERIC_QUESTIONS),
+        "map_position": outputs.industry_map(etype),
         "score": ev.get("score"),
     }
 
@@ -585,6 +586,26 @@ def digest_markdown(p: dict[str, Any]) -> str:
     if se.get("url"):
         lines.append(f"来源：[{se.get('source_name', '原文')}]({se['url']})")
         lines.append("")
+    dbet = p.get("daily_bet") or {}
+    if dbet.get("question"):
+        lines.append("## 10 秒判断 · 明日核对")
+        lines.append("")
+        lines.append(f"**{dbet['question']}**")
+        lines.append("")
+        lines.append(dbet.get("instruction", ""))
+        lines.append("")
+        yc = p.get("yesterday_check") or {}
+        if yc.get("available"):
+            lines.append(f"**昨日核对（{yc.get('prev_date', '')}）**：{yc.get('question', '')}")
+            lines.append("")
+            lines.append("你当时的判断：" + (yc.get("answer") or "（没有留下判断）"))
+            lines.append("")
+            if yc.get("followups"):
+                for fu in yc["followups"]:
+                    lines.append(f"- 后续报道：[{fu.get('title', '')}]({fu.get('url', '')})（{fu.get('source_name', '')}）")
+            elif yc.get("message"):
+                lines.append(yc["message"])
+            lines.append("")
     ind = p.get("industry_signal") or {}
     lines.append("## 03 / 行业信号")
     lines.append("")
@@ -641,6 +662,17 @@ def digest_markdown(p: dict[str, Any]) -> str:
     lines.append("")
     if pr.get("rubric"):
         lines.append("自检：" + "；".join(pr["rubric"]))
+        lines.append("")
+    rb = p.get("reverse_brief") or {}
+    if rb.get("available") and rb.get("event"):
+        lines.append("## 本周反向企划题（周五）")
+        lines.append("")
+        lines.append(f"**{rb['event'].get('title', '')}**（{rb['event'].get('event_date', '')}）")
+        lines.append("")
+        lines.append(rb.get("prompt", ""))
+        lines.append("")
+        for tmp in rb.get("template", []):
+            lines.append(f"- {tmp.get('no', '')} {tmp.get('title', '')}：{tmp.get('hint', '')}")
         lines.append("")
     lines.append("---")
     lines.append("")
@@ -754,6 +786,9 @@ def build_digest(
     # industry payload: rename lesson fields for the UI
     ind_payload["lesson_zh"] = ind_payload.get("significance_zh", "")
     ind_payload["question"] = "这条动作里，有什么是可以搬进你自己的处境里的？如果要做最小版本，第一步是什么？"
+    daily_bet = outputs.build_daily_bet(date_str, sony_payload)
+    yesterday_check = outputs.build_yesterday_check(conn, date_str)
+    reverse_brief = outputs.build_reverse_brief(conn, date_str) if weekday == 4 else None
 
     # --- learning cards ---
     material_parts = [
@@ -787,6 +822,9 @@ def build_digest(
         "editorial": editorial,
         "chart_signal": chart_signal,
         "sony_event": sony_payload,
+        "daily_bet": daily_bet,
+        "yesterday_check": yesterday_check,
+        "reverse_brief": reverse_brief,
         "industry_signal": ind_payload,
         "review": review,
         "jp_card": jp_card or {},
