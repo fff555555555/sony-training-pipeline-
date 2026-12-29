@@ -1,0 +1,82 @@
+name: Daily Sony Training Pipeline
+
+on:
+  schedule:
+    # 13:00 UTC = 21:00 北京时间（Asia/Shanghai）。GitHub cron 可能有数分钟延迟。
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 训练档案（SQLite）不提交到仓库；用 Actions Cache 在运行之间传递。
+      # 注意：缓存可能会被 GitHub 清理；如需长期可靠保存，请使用私有仓库自行备份 data/sony_training.db。
+      - name: Restore training DB cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/sony_training.db
+            data/sony_training.db-wal
+            data/sony_training.db-shm
+          key: aur-db-${{ github.run_id }}
+          restore-keys: |
+            aur-db-
+
+      - name: Install (zero third-party deps)
+        run: python -m pip install -r requirements.txt
+
+      - name: Run unit + integration tests
+        run: python -m unittest discover -s tests -t . -v
+        continue-on-error: true
+
+      - name: Collect, build digest & site, push
+        env:
+          PUBLIC_SITE: "1"
+          APP_TZ: Asia/Shanghai
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          DIGEST_TO_EMAIL: ${{ secrets.DIGEST_TO_EMAIL }}
+          ORICON_PAGES: "5"
+          BILLBOARD_NEWS_PAGES: "2"
+        run: python -X utf8 run.py daily
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

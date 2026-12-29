@@ -1,0 +1,141 @@
+{
+  "_note": "索尼官方教材与长期追踪入口。用于『索尼案例解剖台』的延伸阅读。",
+  "sources": [
+    {
+      "title": "Sony Music 官方新闻稿（ニュース）",
+      "url": "https://www.sme.co.jp/pressrelease/news/",
+      "publisher": "Sony Music Entertainment (Japan)",
+      "type": "官方新闻稿",
+      "description": "厂牌设立、合资、资本合作、新项目等组织与战略动作的第一手来源。管道每日自动追踪并按事件去重。",
+      "tags": ["战略", "组织", "官方"]
+    },
+    {
+      "title": "Sony Music 人事・組織に関するお知らせ",
+      "url": "https://www.sme.co.jp/pressrelease/information/",
+      "publisher": "Sony Music Entertainment (Japan)",
+      "type": "官方新闻稿",
+      "description": "人事与组织调整公告。理解『谁负责什么』的线索，适合每月看一次。",
+      "tags": ["人事", "组织"]
+    },
+    {
+      "title": "音楽企画制作（A＆R）：アーティストの思いをかたちにするために伴走し、ヒットを生み出す仕事",
+      "url": "https://cocotame.jp/series/119640/",
+      "publisher": "Cocotame（索尼音乐官方媒体）",
+      "type": "官方教材 · 职种介绍",
+      "description": "索尼自己如何定义 A&R：以音源为轴、与制作公司/事务所协作、作为『ヒットづくりの司令塔』连接社内外，并参与新人发掘。全套语法与能力语言的源头。",
+      "tags": ["A&R", "职种地图", "必读"]
+    },
+    {
+      "title": "音楽宣伝：アーティストのメディア出演を増やし、プロモーションプランを実行する仕事",
+      "url": "https://cocotame.jp/series/119310/",
+      "publisher": "Cocotame（索尼音乐官方媒体）",
+      "type": "官方教材 · 职种介绍",
+      "description": "音楽宣伝的工作内容：媒体出演、推广计划执行，以及它如何与制作、营业协同。",
+      "tags": ["宣伝", "媒体"]
+    },
+    {
+      "title": "音楽営業（マーケティング・パッケージ）：レーベルと販売店をつなぎ、音楽を人々へ届ける仕事",
+      "url": "https://cocotame.jp/series/119437/",
+      "publisher": "Cocotame（索尼音乐官方媒体）",
+      "type": "官方教材 · 职种介绍",
+      "description": "从包装、流通、店头到特典：实体作品如何到达听众。理解 Oricon 实体销量的组织背景。",
+      "tags": ["営業", "实体", "流通"]
+    },
+    {
+      "title": "音楽営業（マーケティング・デジタル）：データとアイデアで多くの人々にアーティストの楽曲を届ける仕事",
+      "url": "https://cocotame.jp/series/119412/",
+      "publisher": "Cocotame（索尼音乐官方媒体）",
+      "type": "官方教材 · 职种介绍",
+      "description": "数字营销与数据：流媒体、SNS、数字内容如何被运营。",
+      "tags": ["営業", "数字", "数据"]
+    },
+    {
+      "title": "『MASHROOM Our Goodies』が目指すアーティストグッズの新たなあり方① ――“音楽に出逢える雑貨店”という未知への挑戦",
+      "url": "https://cocotame.jp/series/119644/",
+      "publisher": "Cocotame（索尼音乐官方媒体）",
+      "type": "官方案例 · MD/商品化",
+      "description": "把音乐带进日常杂货的 MD 案例：周边如何成为『音楽に出逢える』触点。",
+      "tags": ["MD", "周边", "案例"]
+    },
+    {
+      "title": "ソニーミュージックとユニバーサル ミュージックによる合弁会社 NINE BY NINE 設立のお知らせ",
+      "url": "https://www.sme.co.jp/pressrelease/news/detail/NEWS001946.html",
+      "publisher": "Sony Music Entertainment (Japan)",
+      "type": "官方案例 · 组织/资本",
+      "description": "2026 年 4 月 1 日设立的合资公司，面向亚洲举办音乐节。观察『合资公司』如何整合两家公司的资源与网络。",
+      "tags": ["合资", "亚洲", "现场"]
+    },
+    {
+      "title": "ソニーミュージックとガンホー、資本業務提携契約を締結",
+      "url": "https://www.sme.co.jp/pressrelease/news/detail/NEWS001975.html",
+      "publisher": "Sony Music Entertainment (Japan)",
+      "type": "官方案例 · 资本合作",
+      "description": "2026 年 8 月与 GungHo 的资本业务提携；12 月完成股份取得。用于观察娱乐公司为何用资本方式加深合作。",
+      "tags": ["资本提携", "案例"]
+    },
+    {
+      "title": "ミュージックレインとテンカラットが手掛ける新人発掘・育成プロジェクト「OPALIS」始動",
+      "url": "https://www.sme.co.jp/pressrelease/news/detail/NEWS001956.html",
+      "publisher": "Sony Music Entertainment (Japan)",
+      "type": "官方案例 · 新人发掘",
+      "description": "跨公司合作的新人发掘/育成项目，适合对照 A&R 的『新人発掘』职责来读。",
+      "tags": ["新人", "育成", "OPALIS"]
+    },
+    {
+      "title": "コンサート会場に贈られた祝い花を再活用する「Rebloom Flower Project」",
+      "url": "https://www.sme.co.jp/pressrelease/news/detail/NEWS001884.html",
+      "publisher": "Sony Music Entertainment (Japan)",
+      "type": "官方案例 · 可持续/粉丝触点",
+      "description": "回收演唱会祝花、再制成干花用于工作坊/周边/会场装饰。把后台废弃物变前台体验的范例。",
+      "tags": ["可持续", "粉丝体验", "案例"]
+    },
+    {
+      "title": "Cocotame — 索尼音乐官方媒体",
+      "url": "https://cocotame.jp/",
+      "publisher": "Cocotame",
+      "type": "官方媒体",
+      "description": "『エンタメ業界のお仕事紹介』『エンタメビジネスのタネ』等系列，是理解索尼企划逻辑最直接的官方教材库。管道会自动收录其最新文章。",
+      "tags": ["官方教材", "长期追踪"]
+    },
+    {
+      "title": "Sony Group IR — 音乐事业板块",
+      "url": "https://www.sony.com/ja/SonyInfo/IR/",
+      "publisher": "Sony Group Corporation",
+      "type": "财报/IR",
+      "description": "每月一次，把音乐事业的营收、流媒体增长等经营数字与日常看到的一线动作连起来看。",
+      "tags": ["IR", "经营数字", "月度"]
+    },
+    {
+      "title": "Sony Music 新卒採用サイト",
+      "url": "https://www.saiyo.sme.co.jp/",
+      "publisher": "Sony Music Group",
+      "type": "招聘信息",
+      "description": "求める人物像、職種紹介、選考情報。用于校准『每天的训练』与索尼实际看重的素质之间的距离。",
+      "tags": ["求职", "人物像"]
+    },
+    {
+      "title": "Billboard JAPAN — Charts",
+      "url": "https://www.billboard-japan.com/charts/",
+      "publisher": "Billboard JAPAN",
+      "type": "榜单",
+      "description": "Hot 100、Hot Albums 等综合/分类榜单。本管道抓取 Hot 100 与 Hot Albums 的前 100。",
+      "tags": ["榜单", "数据源"]
+    },
+    {
+      "title": "ORICON NEWS — ランキング",
+      "url": "https://www.oricon.co.jp/rank/",
+      "publisher": "ORICON",
+      "type": "榜单",
+      "description": "周间单曲/专辑/数字单曲/流媒体/合算等榜单。页面为 Shift_JIS 编码，本管道已做编码处理与分页抓取。",
+      "tags": ["榜单", "数据源"]
+    },
+    {
+      "title": "PR TIMES",
+      "url": "https://prtimes.jp/",
+      "publisher": "PR TIMES",
+      "type": "新闻稿平台",
+      "description": "日本企业新闻稿平台，索尼集团各公司的发布也会出现在这里。管道用其 RDF 源按索尼关键词过滤。",
+      "tags": ["新闻稿", "数据源"]
+    }
+  ]
+}

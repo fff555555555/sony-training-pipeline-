@@ -1,0 +1,3708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+        <meta name="keywords" content="ビルボードジャパン,Billboard JAPAN,チャート,音楽,洋楽,邦楽,ミュージック,アーティスト,ランキング,ニュース"/>                <meta name="description" content="米国で最も権威のある音楽チャート・Billboard（ビルボード）の日本公式サイト。洋楽チャート、邦楽チャート、音楽ニュース、プレゼント情報などを提供。"/>      <meta property="og:locale"      content="ja_JP">
+  <meta property="og:site_name"   content="Billboard JAPAN">
+  <meta property="og:title"       content="Billboard Japan Hot Albums | Charts | Billboard JAPAN">
+  <meta property="og:type"        content="article">
+  <meta property="og:url"         content="https://www.billboard-japan.com/charts/detail?a=hot_albums">
+    <meta property="og:image"       content="https://www.billboard-japan.com/scale/jackets/00000168/200x_P2_G3949393W.JPG">
+    <meta property="og:image"       content="https://www.billboard-japan.com/scale/jackets/00000168/200x_P2_G3944709W.JPG">
+    <meta property="og:image"       content="https://www.billboard-japan.com/scale/jackets/00000168/200x_P2_H1387317W.JPG">
+    <meta property="og:image"       content="https://www.billboard-japan.com/scale/jackets/00000167/200x_P2_G4882769W.JPG">
+    <meta property="og:description" content="米国で最も権威のある音楽チャート・Billboard（ビルボード）の日本公式サイト。洋楽チャート、邦楽チャート、音楽ニュース、プレゼント情報などを提供。">
+    <title>Billboard Japan Hot Albums | Charts | Billboard JAPAN</title>
+  
+      <script src="/common/js/jquery.min.js?date=202510301000"></script>
+    <script src="/common/js/jquery.common.js?date=202510301000"></script>
+  <script src="/common/js/jquery.carouFredSel.js?date=202510301000"></script>
+  <script src="/common/js/jquery.tile.js?date=202510301000"></script>
+  <script src="/common/sys/js/jquery.cookie.js?date=202510301000"></script>
+  <script src="/common/sys/js/accordion_list.js?date=202510301000"></script>
+  <script type="text/javascript" src="/common/js/ydn.js?date=202510301000"></script>
+  <script src="/common/js/jquery.easing.1.3.js?date=202510301000" type="text/javascript"></script>
+      <script src="/common/sys/js/publicity.js?date=202510301000"></script>
+  <script src="/common/sys/js/side_chart.js?date=202510301000"></script>
+    <link rel="stylesheet" type="text/css" href="/common/css/html5reset.css?date=202510301000">
+  <link rel="stylesheet" type="text/css" href="/common/css/common.css?date=202510301000">
+  <link rel="stylesheet" type="text/css" href="/common/sys/css/publicity.css?date=202510301000">
+  <link rel="stylesheet" type="text/css" href="/common/sys/css/accordion_list.css?date=202510301000">
+  <link rel="stylesheet" type="text/css" href="/common/css/socialcomment.css?date=202510301000">
+  <script src="/common/js/search.js?date=202510301000"></script>
+    <!--[if lt IE 9]>
+  <script src="/common/js/IE9.js"></script>
+  <![endif]-->
+  <!-- Webtru -->
+<script src="https://cmp.datasign.co/v2/a07ef6c4ff/cmp.js" async></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-K6CKCDEVKT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-K6CKCDEVKT');
+  gtag('config', 'UA-32178381-1');
+</script>  <link rel="stylesheet" type="text/css" href="/common/css/new/charts/detail/detail.css?date=202510301000"/>
+	<link rel="stylesheet" type="text/css" href="/css/style.css?date=202510301000"/>
+	<script type="text/javascript" src="/common/js/jquery.mCustomScrollbar.js?date=202510301000"></script>
+	<script type="text/javascript" src="/common/js/jquery.sharrre-1.3.2.js?date=202510301000"></script>
+	<script type="text/javascript" src="/common/js/new/getshere.js?date=202510301000"></script><script type="text/javascript">    $(document).ready(function (){
+        // 初回表示
+                changeDate();
+        $('#day').val('20261228');
+        
+        $('#submit').click(function(){
+                    var year_val  = $('#day option:selected').val().slice(0, 4);
+            var month_val = $('#day option:selected').val().slice(4, 6);
+            var day_val   = $('#day option:selected').val().slice(6, 8);
+            if (!!year_val && !!month_val && !!day_val) {
+                location.href = $('#frm').attr('action') + '?a=' + $('#ChartA').val() + '&year=' + year_val + '&month=' + month_val + '&day=' + day_val;
+            } else {
+                alert('日付を選択してください。');
+            }
+                    return false;
+        });
+
+        $('.js_select_ymd').change(function() {
+            changeDate();
+            return false;
+        });
+
+    });
+
+    function changeDate() {
+        // 現在選択されている年、月を取得
+        var year_val    = $('#year option:selected').val();
+        var month_val   = $('#month option:selected').val();
+
+        // Ajax呼び出しのためのURLを生成
+        var url = "/charts/get_chartdays";
+        url     = url + '?a=' + $('#ChartA').val()  + '&year=' + year_val + '&month=' + month_val;
+        // PHP呼び出し
+        $.ajax({
+             type: 'GET',
+             url: url,
+             dataType: 'html',
+             async: false,
+             success: function(html){
+                 // 現在表示されている日プルダウンを削除
+                 $('#day').remove();
+                 // ダミー要素の後ろに日プルダウンを生成
+                 $('#dummy_selecter_day').after(html);
+             }
+        });
+    }
+</script><script type="text/javascript">$(document).ready(function() {
+    output_ajax_element("js_sns_comment");
+});
+
+function output_ajax_element(elem_name) {
+    var url = "/parts/ajax_sns_comment/";
+
+    $.ajax({
+        type: "GET",
+        url: url,
+        data: "keyword=https%3A%2F%2Fwww.billboard-japan.com%2Fcharts%2Fdetail%3Fa%3Dhot_albums",
+        dataType: "html",
+        success: function(html){
+            $("#"+elem_name).after(html);
+            $("#"+elem_name).remove();
+        }
+    });
+}
+</script>    <meta name="google-translate-customization" content="adb8cdd56f6046dc-072c0ff82a717427-gb7c019822dddd6a7-17">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <script type="text/javascript">
+  if ((navigator.userAgent.indexOf('iPhone') > 0) || navigator.userAgent.indexOf('iPod') > 0 || (navigator.userAgent.indexOf('Android') > 0 && navigator.userAgent.indexOf('Mobile') > 0)) {
+      document.write('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
+    }else{
+      document.write('<meta name="viewport" content="width=1300">');
+    }
+  </script>
+  <link rel="shortcut icon" href="/favicon.ico">
+  <!--ここから追記分-->
+  <link href="https://fonts.googleapis.com/css?family=Poppins:400,500,700" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="/common/css/new/common.css?date=202510301000">
+  <link rel="stylesheet" type="text/css" href="/common/css/new/common_header.css?date=202510301000">
+  <link rel="stylesheet" type="text/css" href="/common/css/new/common_footer.css?date=202510301000">
+  <script src="/common/js/new/new_common.js?date=202510301000"></script>
+  <!--ここまで追記分-->
+  <script type="application/javascript" src="//anymind360.com/js/1567/ats.js"></script>
+
+  <!--Taboola-->
+<script type="text/javascript">
+  window._taboola = window._taboola || [];
+  _taboola.push({article:'auto'});
+  !function (e, f, u, i) {
+    if (!document.getElementById(i)){
+      e.async = 1;
+      e.src = u;
+      e.id = i;
+      f.parentNode.insertBefore(e, f);
+    }
+  }(document.createElement('script'),
+  document.getElementsByTagName('script')[0],
+  '//cdn.taboola.com/libtrc/billboard-japan/loader.js',
+  'tb_loader_script');
+  if(window.performance && typeof window.performance.mark == 'function')
+    {window.performance.mark('tbl_ic');}
+</script>
+  <!--Taboola-->
+	<!-- google ad -->
+<!-- google ad -->
+</head><body>
+<div id="cm_wrapper">
+  
+  <div style="display:none;">
+<span id="js_cm_title"></span>
+</div>
+<div id="cm_header" class="cf">
+<header>
+  <h1 id="cm_sitelogo"><a href="/"><img src="/common/img/img_sitelogo.png" alt="Billboard JAPAN"></a></h1>
+  <a href="javascript:showMain();" class="button skip">このページをスキップする</a>
+</header>
+</div>
+<div id="cm_content"  class="cf">
+<input type ="hidden" id ="js_publicity_url" value = "">
+<div id="widebanner"></div>
+    <article>
+	<!-- CM -->
+    <div id="cm">
+    <p>
+    </p>
+    </div>
+	<!-- /CMここまで -->
+    </article>
+    <br />
+</div>  
+</div>
+<!-- / #cm_wrapper -->
+
+<div id="wrapper">
+  
+    <!-- ヘッダーここから -->
+  <div id="header" class="cf">
+    <header class="inner">
+      <div class="header_inner cf">
+        <h1 id="sitelogo"><a class="hover" href="/"><img src="/common/img/img_header_sitelogo.png" alt="Billboard JAPAN"></a></h1>
+        <div id="topbanner" class="pc_obj">  
+        </div>
+        <!-- / #topbanner -->
+        <div class="menu_toggle sp_obj"><img src="/common/img/icon_menu_close.gif" alt=""></div>
+        <p class="search_btn search_toggle sp_obj"><img src="/common/img/icon_search_close.gif" alt="検索"></p>
+        <div class="form_area">
+          <form method="get" action="/search">
+            <fieldset>
+              <input id="searchtext" title="キーワードで検索" type="search" name="q" value="" placeholder="キーワードで検索" required />
+              <input class="hover" type="submit" id="searchsubmit" value="検索" />
+            </fieldset>
+          </form>
+          <p class="search_toggle sp_obj">閉じる</p>
+        </div>
+        <!-- / .form_area -->
+      </div>
+      <!-- / .header_inner -->
+<noscript>
+<div class="no_script">
+<p>現在お使いのブラウザではJavascriptが有効となっていないため、サイトのコンテンツが正常に表示・動作されません。<br />
+Javascriptを有効にしてください。詳しくはお使いのブラウザのヘルプをご覧ください。</p>
+</div>
+</noscript>
+      <div class="menu_area">
+        <nav id="globalNavi">
+          <ul class="cf">
+            <li class="toggle_menu">
+              <a href="javascript:void(0);" class="sp_nolink slide_btn">CHART INSIGHT<span class="sp_obj">＋</span></a>
+              <div class="slide_menu">
+                <div class="slide_content">
+                  <!--<p class="sp_obj"><a href="/chart_insight/">CHART INSIGHT</a></p>-->
+                  <!--<p class="sp_obj"><a href="/chart_insight_global/">CHART INSIGHT GLOBAL</a></p>-->
+                  <!--<p class="sp_obj"><a href="/chart_insight_books/">BOOK CHART INSIGHT</a></p>-->
+                  <ul>
+                    <li class="toggle_menu"><a href="javascript:void(0);" class="sp_nolink underslide_btn">MUSIC</a>
+                      <div class="underslide_content">
+                        <ul>
+                          <li><a href="/chart_insight/">CHART INSIGHT</a></li>
+                          <li><a href="/chart_insight_global/">CHART INSIGHT GLOBAL</a></li>
+                        </ul>
+                      </div>
+                    </li>
+                    <li class="toggle_menu"><a href="javascript:void(0);" class="sp_nolink underslide_btn">BOOKS</a>
+                      <div class="underslide_content">
+                        <ul>
+                          <li><a href="/chart_insight_books/">BOOK CHART INSIGHT</a></li>
+                        </ul>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <!-- / .slide_menu -->
+            </li>
+            <li class="toggle_menu">
+              <a href="javascript:void(0);" class="sp_nolink slide_btn">CHARTS<span class="sp_obj">＋</span></a>
+              <div class="slide_menu">
+                <div class="slide_content">
+                  <!--<p class="sp_obj"><a href="/charts/">CHATRS TOP</a></p>-->
+                  <!--<p class="sp_obj"><a href="/charts/book/">BOOKS CHATRS TOP</a></p>-->
+                  <ul>
+                    <li class="toggle_menu"><a href="javascript:void(0);" class="sp_nolink underslide_btn">MUSIC</a>
+                      <div class="underslide_content">
+                        <ul>
+                          <li><a href="/charts/">JAPAN CHARTS</a></li>
+                          <li><a href="/charts/oversea/">WORLD CHARTS</a></li>
+                          <li><a href="/charts/year_end/">YEAR END (JAPAN)</a></li>
+                          <li><a href="/charts/year_end_oversea/">YEAR END (WORLD)</a></li>
+                        </ul>
+                      </div>
+                    </li>
+                    <li class="toggle_menu"><a href="javascript:void(0);" class="sp_nolink underslide_btn">BOOKS</a>
+                      <div class="underslide_content">
+                        <ul>
+                          <li><a href="/charts/book/">JAPAN CHARTS</a></li>
+                          <li><a href="/charts/year_end_books/">YEAR END</a></li>
+                        </ul>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <!-- / .slide_menu -->
+            </li>
+            <li class="toggle_menu">
+              <a href="/d_news/" class="sp_nolink slide_btn">NEWS<span class="sp_obj">＋</span></a>
+              <div class="slide_menu">
+                <div class="slide_content">
+                  <!--<p class="sp_obj"><a href="/d_news/">NEWS TOP</a></p>-->
+                  <ul>
+                    <li><a href="/d_news/">ALL</a></li>
+                    <li><a href="/d_news/jpn/">JAPAN</a></li>
+                    <li><a href="/d_news/overseas/">OVERSEAS</a></li>
+                  </ul>
+                </div>
+              </div>
+              <!-- / .slide_menu -->
+            </li>
+            <li><a href="/special/">SPECIAL</a></li>
+            <li><a href="https://www.billboard-japan.com/wim/" target="_blank" class="blank">WOMEN IN MUSIC</a></li>
+            <li><a href="https://www.billboard-japan.com/bbj-book/" target="_blank" class="blank">BOOK</a></li>
+            <li class="pc_shopcart"><a href="http://www.vanda.co.jp/billboard/cart/" class="btn_shopcart">SHOPPING<br>CART</a></li>
+            <li class="sp_shopcart"><a href="http://www.vanda.co.jp/billboard/sp/cart/" class="btn_shopcart">SHOPPING CART</a></li>
+            <li class="pc_search"><a href="javascript:void(0)"></a></li>
+          </ul>
+        </nav>
+        <!-- / #globalNavi -->
+        <div id="sns_navi">
+          <ul>
+            <li><a class="hover" href="https://twitter.com/Billboard_JAPAN" target="_blank"><img class="js_img_switch" src="/common/img/twitter_btn_pc.png" alt="X(旧Twitter)"></a></li>
+            <li><a class="hover" href="https://www.facebook.com/pages/Billboard-JAPAN/635768896442966?fref=ts" target="_blank"><img class="js_img_switch" src="/common/img/facebook_btn_pc.png"alt="facebook"></a></li>
+            <li><a class="hover" href="https://www.instagram.com/billboard_japan/" target="_blank"><img class="js_img_switch" src="/common/img/instagram_btn_pc.png" alt="Instagram"></a></li>
+            <li><a class="hover" href="https://www.tiktok.com/@billboard_japan" target="_blank"><img class="js_img_switch" src="/common/img/tiktok_btn_pc.png" alt="Tik Tok"></a></li>
+            <li><a class="hover" href="https://www.youtube.com/@BillboardJAPAN" target="_blank"><img class="js_img_switch" src="/common/img/youtube_btn_pc.png" alt="You Tube"></a></li>
+            <li><a class="hover" href="http://applemusic.com/billboard-japan"><img class="js_img_switch" src="/common/img/apple_icon_pc.png" alt="iTunes Store"></a></li>
+            <li><a class="hover" href="https://line.me/ti/p/%40oa-billboardnews" target="_blank"><img class="js_img_switch" src="/common/img/line_btn_pc.png" alt="LINE"></a></li>
+          </ul>
+        </div>
+        <!-- / #sns_navi -->
+      </div>
+      <!-- / .menu_area -->
+    <div class="chart_area scroll_wrap">
+      <div class="scroll_area">
+        <ul>
+          <li><a href="/tagindex/detail/4">Chart</a></li>
+          <li><a href="/tagindex/detail/32">Hot100</a></li>
+          <li><a href="/tagindex/detail/13">Report</a></li>
+          <li><a href="/tagindex/detail/41">Column</a></li>
+          <li><a href="/tagindex/detail/30">Interview</a></li>
+          <li><a href="/tagindex/detail/1">Japan</a></li>
+          <li><a href="/tagindex/detail/26">Overseas</a></li>
+          <li><a href="/tagindex/detail/163">Book</a></li>
+          <li><a href="/tagindex/detail/43">Women</a></li>
+        </ul>
+      </div>
+    </div>
+    <!-- / .chart_area -->
+
+    </header>
+    <div class="overlay search_toggle"></div><!-- 検索オーバーレイ -->
+  </div>
+  <!-- ヘッダーここまで -->
+  
+  <div id="content2" class="cf point">
+    <div class="inner cf" id="">
+      <div class="sp_obj"></div><!-- Header Banner -->
+      <div class="pc_obj"></div><!-- Super Wide Banner -->
+                          
+
+<div class="leftBox">
+  <nav id="crumbList">
+    <ol itemscope itemtype="http://schema.org/BreadcrumbList">
+              <li itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                        <a itemtype="http://schema.org/Thing" itemprop="item" href="/">
+                <span itemprop="name">TOP</span>
+              </a>
+              <meta itemprop="position" content="1" />
+                  </li>
+              <li itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                        <a itemtype="http://schema.org/Thing" itemprop="item" href="/charts">
+                <span itemprop="name">JAPAN CHARTS</span>
+              </a>
+              <meta itemprop="position" content="2" />
+                  </li>
+              <li itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                        <span itemprop="name">Hot Albums</span>
+              <meta itemprop="position" content="3" />
+                  </li>
+          </ol>
+  </nav>
+  <div class="leftBox_top">
+    <h2 class="title">Hot Albums</h2>
+      <!-- socialbtn -->
+  <div id="socialbtn" class="large">
+    <ul>
+      <li class="shareme" data-url="https://www.billboard-japan.com/charts/detail?a=hot_albums"></li>
+      
+      <li>      <!-- LINE ここから -->
+      <div class="line-it-button" style="display: none;" data-lang="ja" data-type="share-b" data-ver="3" data-url="https://www.billboard-japan.com/" data-color="default" data-size="large" data-count="true"></div>
+ <script src="https://d.line-scdn.net/r/web/social-plugin/js/thirdparty/loader.min.js" async="async" defer="defer"></script></li>
+      
+    </ul>
+        <script>$('.shareme').sharrre({share: {twitter: true,facebook: true},template: '<div class="box"><div class="middle"><a class="facebook">Like!</a><a class="twitter">tweet</a><p class="total">22.7k</p></div></div>',enableHover: false,enableTracking: true,render: function(api, options){$(api.element).on('click', '.twitter', function() {api.openPopup('twitter');});$(api.element).on('click', '.facebook', function() {api.openPopup('facebook');});}});</script>
+  </div>
+  <!-- #socialbtn -->
+    <p class="about_btn"><a href="/common/about/" class="hover">About Charts</a></p>
+      </div>
+  <!-- / .leftBox_top -->
+
+  
+  <form action="/charts/detail" id="frm" method="post" accept-charset="utf-8"><div style="display:none;"><input type="hidden" name="_method" value="POST"/></div>    <input type="hidden" name="data[Chart][a]" value="hot_albums" id="ChartA"/>    <div class="charts_search">
+            <p class="date">[ 2026/12/23 公開]</p>
+            <div class="select">
+        <p class="year_select">
+          <select name="data[year]" id="year" class="js_select_ymd">
+                                  <option value="2026" selected="selected">2026年</option>
+                                              <option value="2025" >2025年</option>
+                                              <option value="2024" >2024年</option>
+                                              <option value="2023" >2023年</option>
+                                              <option value="2022" >2022年</option>
+                                              <option value="2021" >2021年</option>
+                                              <option value="2020" >2020年</option>
+                                              <option value="2019" >2019年</option>
+                                              <option value="2018" >2018年</option>
+                                              <option value="2017" >2017年</option>
+                                              <option value="2016" >2016年</option>
+                                              <option value="2015" >2015年</option>
+                                </select>
+        </p>
+                <p class="month_select">
+          <select name="data[month]" id="month" class="js_select_ymd">
+<option value="01">1月</option>
+<option value="02">2月</option>
+<option value="03">3月</option>
+<option value="04">4月</option>
+<option value="05">5月</option>
+<option value="06">6月</option>
+<option value="07">7月</option>
+<option value="08">8月</option>
+<option value="09">9月</option>
+<option value="10">10月</option>
+<option value="11">11月</option>
+<option value="12" selected="selected">12月</option>
+</select>        </p>
+        <p class="day_select">
+         <span id="dummy_selecter_day" style="display:none;"></span>
+        </p>
+              </div>
+      <input type="submit" class="send" value="検索" id="submit">
+    </div>
+  </form>
+  <div class="newsPager">
+    <ul>
+                  <li><a href="/charts/detail?a=hot_albums&amp;year=2026&amp;month=12&amp;day=21">＜&nbsp;LastWeek</a></li>
+            <li><a href="/charts/detail?a=hot_albums">Newest</a></li>
+              <li>NextWeek&nbsp;＞</li>
+              </ul>
+  </div>
+
+
+  <ul class="ranklink">
+    <li><a href="#rank10" class="hover">1～10</a></li>
+          <li><a href="#rank50" class="hover">11～50</a></li>
+      <li><a href="#rank100" class="hover">51～100</a></li>                  </ul>
+
+  <table>
+    <thead class="pc_obj">
+      <tr>
+        <th id="rank">順位│前回</th>
+                <th id="name">ジャケット写真｜タイトル｜アーティスト名</th>
+                        <th id="times">チャートイン数</th>
+              </tr>
+    </thead>
+
+    <tbody>
+                      
+                        <tr class="rank1" id="rank10">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>1</span>
+                        <span class="up">20</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/787234" ><img src="/scale/jackets/00000168/202x_P2_G3949393W.JPG" alt="Ｔｒａｖｉｓ　Ｊａｐａｎ 「Ｊｅｗｅｌｒｙ　Ｂａｓｋｅｔ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">1</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：20</span>
+                <span class="charts_in">チャートイン：5</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Jewelry Basket                              </p>
+                            <p class="artist_name"><a href="/artists/detail/564558">Travis Japan</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/787234" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">5</td>
+                  </tr>
+                        
+                        <tr class="rank2">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>2</span>
+                        <span class="down">1</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/783422" ><img src="/scale/jackets/00000168/202x_P2_G3944709W.JPG" alt="Ｍｒｓ．ＧＲＥＥＮ　ＡＰＰＬＥ 「ＰＯＰＳ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">2</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：1</span>
+                <span class="charts_in">チャートイン：12</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                POPS                              </p>
+                            <p class="artist_name"><a href="/artists/detail/688845">Mrs.GREEN APPLE</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/783422" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">12</td>
+                  </tr>
+                        
+                        <tr class="rank3">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>3</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000310/202x_image310741.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">3</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：1</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                PERIOD.                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1058287">IMP.</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">1</td>
+                  </tr>
+                        
+                        <tr class="rank4">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>4</span>
+                        <span class="up">8</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/787281" ><img src="/scale/jackets/00000168/202x_P2_H1387317W.JPG" alt="Ｓｔｒａｙ　Ｋｉｄｓ 「ＳＵＩＡＴＳＵ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">4</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：8</span>
+                <span class="charts_in">チャートイン：4</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                SUIATSU                              </p>
+                            <p class="artist_name"><a href="/artists/detail/901240">Stray Kids</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/787281" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">4</td>
+                  </tr>
+                        
+                        <tr class="rank5">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>5</span>
+                        <span class="cont">5</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/783807" ><img src="/scale/jackets/00000167/202x_P2_G4882769W.JPG" alt="Ｍ！ＬＫ 「ＬＯＶＥ　ＥＮＧ！ＮＥ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">5</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：5</span>
+                <span class="charts_in">チャートイン：14</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                LOVE ENG!NE                              </p>
+                            <p class="artist_name"><a href="/artists/detail/701819">M!LK</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/783807" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">14</td>
+                  </tr>
+                        
+                        <tr class="rank6">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>6</span>
+                        <span class="down">3</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/786169" ><img src="/scale/jackets/00000168/202x_P2_H1383706W.JPG" alt="ＢＥ：ＦＩＲＳＴ 「ＢＥ：４Ｕ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">6</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：3</span>
+                <span class="charts_in">チャートイン：7</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                BE:4U                              </p>
+                            <p class="artist_name"><a href="/artists/detail/974778">BE:FIRST</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/786169" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">7</td>
+                  </tr>
+                        
+                        <tr class="rank7">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>7</span>
+                        <span class="down">4</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000298/202x_image298406.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">7</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：4</span>
+                <span class="charts_in">チャートイン：8</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                BREAK EVEN                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1057561">ILLIT</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">8</td>
+                  </tr>
+                        
+                        <tr class="rank8">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>8</span>
+                        <span class="up">9</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/788431" ><img src="/scale/jackets/00000168/202x_P2_G3950283W.JPG" alt="Ｈｅｙ！　Ｓａｙ！　ＪＵＭＰ 「Ｊｕｌｉｅｔ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">8</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：9</span>
+                <span class="charts_in">チャートイン：6</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Juliet                              </p>
+                            <p class="artist_name"><a href="/artists/detail/141078">Hey!Say!JUMP</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/788431" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">6</td>
+                  </tr>
+                        
+                        <tr class="rank9">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>9</span>
+                        <span class="up">17</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/236324" ><img src="/scale/jackets/00000065/202x_P2_G1552683W.JPG" alt="マライア・キャリー 「メリー・クリスマスⅡユー」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">9</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：17</span>
+                <span class="charts_in">チャートイン：15</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                メリー・クリスマス                              </p>
+                            <p class="artist_name"><a href="/artists/detail/332726">マライア・キャリー</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/236324" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">15</td>
+                  </tr>
+                        
+                        <tr class="rank10">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>10</span>
+                        <span class="down">6</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/787863" ><img src="/scale/jackets/00000168/202x_P2_G4897809W.JPG" alt="スピッツ 「ｋｅｔｔｌｅ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">10</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：6</span>
+                <span class="charts_in">チャートイン：4</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                kettle                              </p>
+                            <p class="artist_name"><a href="/artists/detail/721417">スピッツ</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/787863" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">4</td>
+                  </tr>
+                        
+                        <tr class="rank11" id="rank50">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>11</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/788412" ><img src="/scale/jackets/00000169/202x_P2_H1387434W.JPG" alt="八木勇征 「Ｐｕｚｚｌｅ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">11</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：1</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Puzzle                              </p>
+                            <p class="artist_name"><a href="/artists/detail/852026">八木勇征</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/788412" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">1</td>
+                  </tr>
+                        
+                        <tr class="rank12">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>12</span>
+                        <span class="down">10</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/786262" ><img src="/scale/jackets/00000167/202x_P2_G4888509W.JPG" alt="Ｓｎｏｗ　Ｍａｎ 「ＡＭＥＮＩＴＹ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">12</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：10</span>
+                <span class="charts_in">チャートイン：17</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                AMENITY                              </p>
+                            <p class="artist_name"><a href="/artists/detail/598306">Snow Man</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/786262" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">17</td>
+                  </tr>
+                        
+                        <tr class="rank13">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>13</span>
+                        <span class="cont">13</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/506832" ><img src="/scale/jackets/00000103/202x_P2_G8156815W.JPG" alt="ｂａｃｋ　ｎｕｍｂｅｒ 「シャンデリア」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">13</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：13</span>
+                <span class="charts_in">チャートイン：149</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                シャンデリア                              </p>
+                            <p class="artist_name"><a href="/artists/detail/51850">back number</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/506832" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">149</td>
+                  </tr>
+                        
+                        <tr class="rank14">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>14</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000310/202x_image310743.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">14</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：1</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Me Then / Who I am                              </p>
+                            <p class="artist_name"><a href="/artists/detail/178966">二宮和也</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">1</td>
+                  </tr>
+                        
+                        <tr class="rank15">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>15</span>
+                        <span class="up">37</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/789388" ><img src="/scale/jackets/00000168/202x_P2_H1383306W.JPG" alt="ちゃんみな 「ＬＥＧＥＮＤ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">15</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：37</span>
+                <span class="charts_in">チャートイン：6</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                LEGEND                              </p>
+                            <p class="artist_name"><a href="/artists/detail/787594">ちゃんみな</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/789388" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">6</td>
+                  </tr>
+                        
+                        <tr class="rank16">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>16</span>
+                        <span class="cont">16</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/612881" ><img src="/scale/jackets/00000124/202x_P2_G2934583W.JPG" alt="ｂａｃｋ　ｎｕｍｂｅｒ 「ＭＡＧＩＣ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">16</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：16</span>
+                <span class="charts_in">チャートイン：190</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                MAGIC                              </p>
+                            <p class="artist_name"><a href="/artists/detail/51850">back number</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/612881" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">190</td>
+                  </tr>
+                        
+                        <tr class="rank17">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>17</span>
+                        <span class="down">14</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/238484" ><img src="/scale/jackets/00000070/202x_P2_G2580402W.JPG" alt="バックナンバー 「スーパースター」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">17</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：14</span>
+                <span class="charts_in">チャートイン：146</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                スーパースター                              </p>
+                            <p class="artist_name"><a href="/artists/detail/51850">back number</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/238484" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">146</td>
+                  </tr>
+                        
+                        <tr class="rank18">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>18</span>
+                        <span class="cont">18</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/762489" ><img src="/scale/jackets/00000162/202x_P2_G3885345W.JPG" alt="藤井　風 「Ｐｒｅｍａ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">18</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：18</span>
+                <span class="charts_in">チャートイン：68</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Prema                              </p>
+                            <p class="artist_name"><a href="/artists/detail/903154">藤井風</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/762489" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">68</td>
+                  </tr>
+                        
+                        <tr class="rank19">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>19</span>
+                        <span class="down">15</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/721612" ><img src="/scale/jackets/00000152/202x_P2_H2037423W.JPG" alt="Ｖａｕｎｄｙ 「ｒｅｐｌｉｃａ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">19</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：15</span>
+                <span class="charts_in">チャートイン：161</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                replica                              </p>
+                            <p class="artist_name"><a href="/artists/detail/908728">Vaundy</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/721612" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">161</td>
+                  </tr>
+                        
+                        <tr class="rank20">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>20</span>
+                        <span class="down">19</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/714641" ><img src="/scale/jackets/00000151/202x_P2_G4745628W.JPG" alt="Ｍｒｓ．ＧＲＥＥＮ　ＡＰＰＬＥ 「ＡＮＴＥＮＮＡ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">20</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：19</span>
+                <span class="charts_in">チャートイン：181</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ANTENNA                              </p>
+                            <p class="artist_name"><a href="/artists/detail/688845">Mrs.GREEN APPLE</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/714641" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">181</td>
+                  </tr>
+                            <!-- バナー表示 -->
+          <tr>
+                        <td colspan="3" class="exbanner">
+                          
+                        <iframe seamless width="740px" height="120px" frameborder="0" src="/common/google_banner.html" style="margin:-10px -5px -20px -5px;html>/**/ border: 1px #ffffff solid;"></iframe>
+                          <p><a href="#" class="btn_pageUP">↑PageTop</a></p>
+            </td>
+          </tr>
+          <!-- /バナー表示 -->
+                        
+                        <tr class="rank21">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>21</span>
+                        <span class="cont">21</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/689966" ><img src="/scale/jackets/00000143/202x_P2_G3715342W.JPG" alt="藤井　風 「ＬＯＶＥ　ＡＬＬ　ＳＥＲＶＥ　ＡＬＬ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">21</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：21</span>
+                <span class="charts_in">チャートイン：244</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                LOVE ALL SERVE ALL                              </p>
+                            <p class="artist_name"><a href="/artists/detail/903154">藤井風</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/689966" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">244</td>
+                  </tr>
+                        
+                        <tr class="rank22">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>22</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000310/202x_image310744.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">22</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：1</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                SKZ-REPLAY 2026 Pt.2                              </p>
+                            <p class="artist_name"><a href="/artists/detail/901240">Stray Kids</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">1</td>
+                  </tr>
+                        
+                        <tr class="rank23">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>23</span>
+                        <span class="up">27</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/538672" ><img src="/scale/jackets/00000109/202x_P2_G5836640W.JPG" alt="ｂａｃｋ　ｎｕｍｂｅｒ 「アンコール」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">23</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：27</span>
+                <span class="charts_in">チャートイン：436</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                アンコール                              </p>
+                            <p class="artist_name"><a href="/artists/detail/51850">back number</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/538672" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">436</td>
+                  </tr>
+                        
+                        <tr class="rank24">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>24</span>
+                        <span class="up">48</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/477507" ><img src="/scale/jackets/00000095/202x_P2_G1925302W.JPG" alt="（オムニバス） ＶＩＸＸ Ｕ－ＫＩＳＳ ＧＩＲＬ’Ｓ　ＤＡＹ ＴＡＳＴＹ ＢＴＯＢ ＮＵ’ＥＳＴ Ｍ．Ｐｉｒｅ「Ｍ　ＣＯＵＮＴ　ＤＯＷＮ　Ｋ－ＰＯＰ　Ｇｅｎｅｒａｔｉｏｎ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">24</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：48</span>
+                <span class="charts_in">チャートイン：6</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Hot Baby                              </p>
+                            <p class="artist_name"><a href="/artists/list/1715596">BESTIE</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/477507" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">6</td>
+                  </tr>
+                        
+                        <tr class="rank25">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>25</span>
+                        <span class="cont">25</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000307/202x_image307354.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">25</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：25</span>
+                <span class="charts_in">チャートイン：4</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                RAPSTAR 2026 ROOTS STAGE                              </p>
+                            <p class="artist_name"><a href="/artists/detail/555812">(オムニバス)</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">4</td>
+                  </tr>
+                        
+                        <tr class="rank26">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>26</span>
+                        <span class="down">11</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000306/202x_image306361.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">26</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：11</span>
+                <span class="charts_in">チャートイン：5</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                PERFECT STORM                              </p>
+                            <p class="artist_name"><a href="/artists/detail/895907">TOMORROW X TOGETHER</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">5</td>
+                  </tr>
+                        
+                        <tr class="rank27">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>27</span>
+                        <span class="up">29</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/773170" ><img src="/scale/jackets/00000165/202x_P2_G4855037W.JPG" alt="ＨＡＮＡ 「ＨＡＮＡ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">27</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：29</span>
+                <span class="charts_in">チャートイン：43</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                HANA                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1080505">HANA</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/773170" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">43</td>
+                  </tr>
+                        
+                        <tr class="rank28">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>28</span>
+                        <span class="down">26</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000274/202x_image274528.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">28</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：26</span>
+                <span class="charts_in">チャートイン：34</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                MAMIHLAPINATAPAI                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1057561">ILLIT</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">34</td>
+                  </tr>
+                        
+                        <tr class="rank29">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>29</span>
+                        <span class="down">28</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/439458" ><img src="/scale/jackets/00000089/202x_P2_G2709612W.JPG" alt="ｂａｃｋ　ｎｕｍｂｅｒ 「ラブストーリー」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">29</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：28</span>
+                <span class="charts_in">チャートイン：178</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ラブストーリー                              </p>
+                            <p class="artist_name"><a href="/artists/detail/51850">back number</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/439458" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">178</td>
+                  </tr>
+                        
+                        <tr class="rank30">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>30</span>
+                        <span class="cont">30</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/623057" ><img src="/scale/jackets/00000127/202x_P2_G6408195W.JPG" alt="Ｍｒｓ．ＧＲＥＥＮ　ＡＰＰＬＥ 「Ａｔｔｉｔｕｄｅ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">30</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：30</span>
+                <span class="charts_in">チャートイン：227</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Attitude                              </p>
+                            <p class="artist_name"><a href="/artists/detail/688845">Mrs.GREEN APPLE</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/623057" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">227</td>
+                  </tr>
+                        
+                        <tr class="rank31">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>31</span>
+                        <span class="cont">31</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/643778" ><img src="/scale/jackets/00000131/202x_P2_G8445476W.JPG" alt="ＦＵＪＩＩ　ＫＡＺＥ 「ＨＥＬＰ　ＥＶＥＲ　ＨＵＲＴ　ＮＥＶＥＲ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">31</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：31</span>
+                <span class="charts_in">チャートイン：292</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                HELP EVER HURT NEVER                              </p>
+                            <p class="artist_name"><a href="/artists/detail/913712">藤井風</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/643778" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">292</td>
+                  </tr>
+                        
+                        <tr class="rank32">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>32</span>
+                        <span class="cont">32</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/707453" ><img src="/scale/jackets/00000147/202x_P2_G9004970W.JPG" alt="ｂａｃｋ　ｎｕｍｂｅｒ 「ユーモア」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">32</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：32</span>
+                <span class="charts_in">チャートイン：140</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ユーモア                              </p>
+                            <p class="artist_name"><a href="/artists/detail/51850">back number</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/707453" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">140</td>
+                  </tr>
+                        
+                        <tr class="rank33">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>33</span>
+                        <span class="up">35</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/650563" ><img src="/scale/jackets/00000132/202x_P2_G6419685W.JPG" alt="米津玄師 「ＳＴＲＡＹ　ＳＨＥＥＰ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">33</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：35</span>
+                <span class="charts_in">チャートイン：274</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                STRAY SHEEP                              </p>
+                            <p class="artist_name"><a href="/artists/detail/923835">米津玄師</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/650563" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">274</td>
+                  </tr>
+                        
+                        <tr class="rank34">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>34</span>
+                        <span class="down">12</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/787827" ><img src="/scale/jackets/00000168/202x_P2_H1377625W.JPG" alt="ＯＮＥ　Ｎ’　ＯＮＬＹ 「ＭＥＧＡ　ＧＯＬＤＥＮ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">34</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：12</span>
+                <span class="charts_in">チャートイン：3</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                MEGA GOLDEN                              </p>
+                            <p class="artist_name"><a href="/artists/detail/851442">ONE N&#039; ONLY</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/787827" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">3</td>
+                  </tr>
+                        
+                        <tr class="rank35">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>35</span>
+                        <span class="down">33</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/646818" ><img src="/scale/jackets/00000132/202x_P2_G4444233W.JPG" alt="Ｖａｕｎｄｙ 「ｓｔｒｏｂｏ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">35</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：33</span>
+                <span class="charts_in">チャートイン：227</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                strobo                              </p>
+                            <p class="artist_name"><a href="/artists/detail/908728">Vaundy</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/646818" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">227</td>
+                  </tr>
+                        
+                        <tr class="rank36">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>36</span>
+                        <span class="down">34</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000298/202x_image298409.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">36</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：34</span>
+                <span class="charts_in">チャートイン：8</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                RAPSTAR 2026 SELECTION CYPHER                              </p>
+                            <p class="artist_name"><a href="/artists/detail/555812">(オムニバス)</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">8</td>
+                  </tr>
+                        
+                        <tr class="rank37">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>37</span>
+                        <span class="up">39</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/common/202x_img_noimage.png" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">37</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：39</span>
+                <span class="charts_in">チャートイン：6</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                You're Under Arrest (Remixes)                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1057561">ILLIT</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">6</td>
+                  </tr>
+                        
+                        <tr class="rank38">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>38</span>
+                        <span class="up">44</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/568581" ><img src="/scale/jackets/00000115/202x_P2_G2889569W.JPG" alt="米津玄師 「ＢＯＯＴＬＥＧ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">38</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：44</span>
+                <span class="charts_in">チャートイン：290</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                BOOTLEG                              </p>
+                            <p class="artist_name"><a href="/artists/detail/71465">米津玄師</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/568581" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">290</td>
+                  </tr>
+                        
+                        <tr class="rank39">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>39</span>
+                        <span class="down">38</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/486259" ><img src="/scale/jackets/00000096/202x_P2_G5768470W.JPG" alt="Ｏｆｆｉｃｉａｌ髭男ｄｉｓｍ 「ラブとピースは君の中」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">39</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：38</span>
+                <span class="charts_in">チャートイン：11</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ラブとピースは君の中                              </p>
+                            <p class="artist_name"><a href="/artists/detail/690860">Official髭男dism</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/486259" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">11</td>
+                  </tr>
+                        
+                        <tr class="rank40">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>40</span>
+                        <span class="up">46</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/275199" ><img src="/scale/rankinfo/00000029/202x_image29818.jpg" alt="加藤ミリヤ 「Ｒｉｎｇ　Ｔｏｕｒ　２００９」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">40</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：46</span>
+                <span class="charts_in">チャートイン：21</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Ring                              </p>
+                            <p class="artist_name"><a href="/artists/detail/7432">加藤ミリヤ</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/275199" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">21</td>
+                  </tr>
+                            <!-- バナー表示 -->
+          <tr>
+                        <td colspan="3" class="exbanner">
+                          
+                        <iframe seamless width="740px" height="120px" frameborder="0" src="/common/google_banner.html" style="margin:-10px -5px -20px -5px;html>/**/ border: 1px #ffffff solid;"></iframe>
+                          <p><a href="#" class="btn_pageUP">↑PageTop</a></p>
+            </td>
+          </tr>
+          <!-- /バナー表示 -->
+                        
+                        <tr class="rank41">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>41</span>
+                        <span class="up">45</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/687437" ><img src="/scale/jackets/00000141/202x_P2_G8538877W.JPG" alt="優里 「壱」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">41</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：45</span>
+                <span class="charts_in">チャートイン：231</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                壱                              </p>
+                            <p class="artist_name"><a href="/artists/detail/944599">優里</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/687437" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">231</td>
+                  </tr>
+                        
+                        <tr class="rank42">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>42</span>
+                        <span class="down">40</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/770951" ><img src="/scale/jackets/00000164/202x_P2_G4849697W.JPG" alt="ＳｉｘＴＯＮＥＳ 「ＭＩＬＥＳｉｘＴＯＮＥＳ　－Ｂｅｓｔ　Ｔｒａｃｋｓ－」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">42</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：40</span>
+                <span class="charts_in">チャートイン：7</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                MILESixTONES -Best Tracks-                              </p>
+                            <p class="artist_name"><a href="/artists/detail/891688">SixTONES</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/770951" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">7</td>
+                  </tr>
+                        
+                        <tr class="rank43">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>43</span>
+                        <span class="up">60</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000268/202x_image268763.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">43</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：60</span>
+                <span class="charts_in">チャートイン：40</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ARIRANG                              </p>
+                            <p class="artist_name"><a href="/artists/detail/655344">BTS</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">40</td>
+                  </tr>
+                        
+                        <tr class="rank44">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>44</span>
+                        <span class="up">67</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/476612" ><img src="/scale/jackets/00000095/202x_P2_G1916903W.JPG" alt="アリアナ・グランデ 「クリスマス・キス」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">44</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：67</span>
+                <span class="charts_in">チャートイン：3</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                クリスマス・キス                              </p>
+                            <p class="artist_name"><a href="/artists/detail/578407">アリアナ・グランデ</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/476612" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">3</td>
+                  </tr>
+                        
+                        <tr class="rank45">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>45</span>
+                        <span class="down">43</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/362006" ><img src="/scale/jackets/00000078/202x_P2_G7326211W.JPG" alt="バックナンバー 「ブルース」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">45</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：43</span>
+                <span class="charts_in">チャートイン：71</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                blues                              </p>
+                            <p class="artist_name"><a href="/artists/detail/51851">back number</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/362006" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">71</td>
+                  </tr>
+                        
+                        <tr class="rank46">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>46</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/431482" ><img src="/scale/jackets/00000086/202x_P2_G1725781W.JPG" alt="マイケル・ブーブレ 「クリスマス（デラックス・エディション）」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">46</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：4</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                クリスマス                              </p>
+                            <p class="artist_name"><a href="/artists/detail/418337">マイケル・ブーブレ</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/431482" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">4</td>
+                  </tr>
+                        
+                        <tr class="rank47">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>47</span>
+                        <span class="down">42</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/749295" ><img src="/scale/jackets/00000159/202x_P2_G3863487W.JPG" alt="Ｓｎｏｗ　Ｍａｎ 「ＴＨＥ　ＢＥＳＴ　２０２０　－　２０２５」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">47</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：42</span>
+                <span class="charts_in">チャートイン：93</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                THE BEST 2020 - 2025                              </p>
+                            <p class="artist_name"><a href="/artists/detail/598306">Snow Man</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/749295" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">93</td>
+                  </tr>
+                        
+                        <tr class="rank48">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>48</span>
+                        <span class="up">74</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/238823" ><img src="/scale/jackets/00000070/202x_P2_G1591817W.JPG" alt="ジャスティン・ビーバー 「アンダー・ザ・ミスルトウ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">48</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：74</span>
+                <span class="charts_in">チャートイン：6</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                アンダー・ザ・ミスルトウ                              </p>
+                            <p class="artist_name"><a href="/artists/detail/272600">ジャスティン・ビーバー</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/238823" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">6</td>
+                  </tr>
+                        
+                        <tr class="rank49">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>49</span>
+                        <span class="down">36</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000205/202x_image205475.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">49</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：36</span>
+                <span class="charts_in">チャートイン：13</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                TBS系 日曜劇場 VIVANT ORIGINAL SOUNDTRACK                              </p>
+                            <p class="artist_name"><a href="/artists/detail/555814">(サウンドトラック)</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">13</td>
+                  </tr>
+                        
+                        <tr class="rank50">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>50</span>
+                        <span class="up">52</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/370937" ><img src="/scale/jackets/00000080/202x_P2_G6145466W.JPG" alt="サカナクション 「ｓａｋａｎａｃｔｉｏｎ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">50</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：52</span>
+                <span class="charts_in">チャートイン：62</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                sakanaction                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1942">サカナクション</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/370937" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">62</td>
+                  </tr>
+                        
+                        <tr class="rank51" id="rank100">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>51</span>
+                        <span class="down">49</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/777932" ><img src="/scale/jackets/00000166/202x_P2_G4868970W.JPG" alt="ＹＯＡＳＯＢＩ 「ＴＨＥ　ＢＯＯＫ　ｆｏｒ，」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">51</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：49</span>
+                <span class="charts_in">チャートイン：26</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                THE BOOK for,                              </p>
+                            <p class="artist_name"><a href="/artists/detail/932357">YOASOBI</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/777932" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">26</td>
+                  </tr>
+                        
+                        <tr class="rank52">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>52</span>
+                        <span class="down">50</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/640614" ><img src="/scale/jackets/00000131/202x_P2_G3628586W.JPG" alt="マカロニえんぴつ 「ｈｏｐｅ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">52</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：50</span>
+                <span class="charts_in">チャートイン：94</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                hope                              </p>
+                            <p class="artist_name"><a href="/artists/detail/787991">マカロニえんぴつ</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/640614" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">94</td>
+                  </tr>
+                        
+                        <tr class="rank53">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>53</span>
+                        <span class="up">55</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/753249" ><img src="/scale/jackets/00000161/202x_P2_G3877972W.JPG" alt="Ｍｒｓ．ＧＲＥＥＮ　ＡＰＰＬＥ 「１０」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">53</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：55</span>
+                <span class="charts_in">チャートイン：76</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                10                              </p>
+                            <p class="artist_name"><a href="/artists/detail/688845">Mrs.GREEN APPLE</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/753249" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">76</td>
+                  </tr>
+                        
+                        <tr class="rank54">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>54</span>
+                        <span class="up">68</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/738908" ><img src="/scale/jackets/00000157/202x_P2_H2079735W.JPG" alt="米津玄師 「ＬＯＳＴ　ＣＯＲＮＥＲ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">54</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：68</span>
+                <span class="charts_in">チャートイン：122</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                LOST CORNER                              </p>
+                            <p class="artist_name"><a href="/artists/detail/71465">米津玄師</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/738908" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">122</td>
+                  </tr>
+                        
+                        <tr class="rank55">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>55</span>
+                        <span class="down">53</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/607531" ><img src="/scale/jackets/00000124/202x_P2_G4411243W.JPG" alt="あいみょん 「瞬間的シックスセンス」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">55</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：53</span>
+                <span class="charts_in">チャートイン：237</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                瞬間的シックスセンス                              </p>
+                            <p class="artist_name"><a href="/artists/detail/700306">あいみょん</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/607531" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">237</td>
+                  </tr>
+                        
+                        <tr class="rank56">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>56</span>
+                        <span class="down">23</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/787298" ><img src="/scale/jackets/00000169/202x_P2_H9017260W.JPG" alt="ＣＵＴＩＥ　ＳＴＲＥＥＴ 「ＣＵＴＩＥ　ＬＡＮＤ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">56</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：23</span>
+                <span class="charts_in">チャートイン：3</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                CUTIE LAND                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1068766">CUTIE STREET</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/787298" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">3</td>
+                  </tr>
+                        
+                        <tr class="rank57">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>57</span>
+                        <span class="cont">57</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/common/202x_img_noimage.png" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">57</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：57</span>
+                <span class="charts_in">チャートイン：11</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                back number "Grateful Yesterdays Tour 2026" Live at NISSAN STADIUM                              </p>
+                            <p class="artist_name"><a href="/artists/detail/977642">back number</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">11</td>
+                  </tr>
+                        
+                        <tr class="rank58">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>58</span>
+                        <span class="cont">58</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/241573" ><img src="/scale/jackets/00000014/202x_P2_G4083426W.JPG" alt="宇多田ヒカル 「Ｆｉｒｓｔ　Ｌｏｖｅ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">58</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：58</span>
+                <span class="charts_in">チャートイン：99</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                First Love                              </p>
+                            <p class="artist_name"><a href="/artists/detail/3045">宇多田ヒカル</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/241573" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">99</td>
+                  </tr>
+                        
+                        <tr class="rank59">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>59</span>
+                        <span class="down">47</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000298/202x_image298407.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">59</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：47</span>
+                <span class="charts_in">チャートイン：8</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Unreleased Collection - Japan Exclusive                              </p>
+                            <p class="artist_name"><a href="/artists/detail/8834">ONE OK ROCK</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">8</td>
+                  </tr>
+                        
+                        <tr class="rank60">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>60</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/788485" ><img src="/scale/jackets/00000169/202x_P2_H9017205W.JPG" alt="Ｂｉａｌｙｓｔｏｃｋｓ 「Ｓａｖａｎｎａ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">60</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：1</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Savanna                              </p>
+                            <p class="artist_name"><a href="/artists/detail/943128">Bialystocks</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/788485" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">1</td>
+                  </tr>
+                            <!-- バナー表示 -->
+          <tr>
+                        <td colspan="3" class="exbanner">
+                          
+                        <iframe seamless width="740px" height="120px" frameborder="0" src="/common/google_banner.html" style="margin:-10px -5px -20px -5px;html>/**/ border: 1px #ffffff solid;"></iframe>
+                          <p><a href="#" class="btn_pageUP">↑PageTop</a></p>
+            </td>
+          </tr>
+          <!-- /バナー表示 -->
+                        
+                        <tr class="rank61">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>61</span>
+                        <span class="up">65</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/751835" ><img src="/scale/jackets/00000161/202x_P2_H2120566W.JPG" alt="原因は自分にある。 「核心触発イノベーション」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">61</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：65</span>
+                <span class="charts_in">チャートイン：12</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                核心触発イノベーション                              </p>
+                            <p class="artist_name"><a href="/artists/detail/883940">原因は自分にある。</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/751835" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">12</td>
+                  </tr>
+                        
+                        <tr class="rank62">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>62</span>
+                        <span class="down">56</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/533396" ><img src="/scale/jackets/00000107/202x_P2_G2813036W.JPG" alt="ＥＸＩＬＥ 「ＥＸＴＲＥＭＥ　ＢＥＳＴ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">62</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：56</span>
+                <span class="charts_in">チャートイン：54</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                EXTREME BEST                              </p>
+                            <p class="artist_name"><a href="/artists/detail/74586">EXILE</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/533396" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">54</td>
+                  </tr>
+                        
+                        <tr class="rank63">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>63</span>
+                        <span class="up">64</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000289/202x_image289626.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">63</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：64</span>
+                <span class="charts_in">チャートイン：17</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                FAME FLAME                              </p>
+                            <p class="artist_name"><a href="/artists/detail/235175">MIKADO</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">17</td>
+                  </tr>
+                        
+                        <tr class="rank64">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>64</span>
+                        <span class="up">76</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/571382" ><img src="/scale/jackets/00000117/202x_P2_G2904014W.JPG" alt="スキマスイッチ 「夏雲ノイズ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">64</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：76</span>
+                <span class="charts_in">チャートイン：23</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                夏雲ノイズ                              </p>
+                            <p class="artist_name"><a href="/artists/detail/108974">スキマスイッチ</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/571382" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">23</td>
+                  </tr>
+                        
+                        <tr class="rank65">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>65</span>
+                        <span class="up">77</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/784467" ><img src="/scale/jackets/00000167/202x_P2_G3937975W.JPG" alt="Ｋｉｎｇ　＆　Ｐｒｉｎｃｅ 「Ｓｏ　Ｈｏｎｅｙ　ＥＰ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">65</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：77</span>
+                <span class="charts_in">チャートイン：16</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                So Honey EP                              </p>
+                            <p class="artist_name"><a href="/artists/detail/833771">King &amp; Prince</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/784467" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">16</td>
+                  </tr>
+                        
+                        <tr class="rank66">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>66</span>
+                        <span class="up">83</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/474654" ><img src="/scale/jackets/00000094/202x_P2_G1912597W.JPG" alt="ＢＩＧＢＡＮＧ 「ＴＨＥ　ＢＥＳＴ　ＯＦ　ＢＩＧＢＡＮＧ　２００６－２０１４」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">66</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：83</span>
+                <span class="charts_in">チャートイン：84</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                THE BEST OF BIGBANG 2006-2014                              </p>
+                            <p class="artist_name"><a href="/artists/detail/415863">BIGBANG</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/474654" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">84</td>
+                  </tr>
+                        
+                        <tr class="rank67">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>67</span>
+                        <span class="down">61</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/563761" ><img src="/scale/jackets/00000114/202x_P2_G2884586W.JPG" alt="あいみょん 「青春のエキサイトメント」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">67</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：61</span>
+                <span class="charts_in">チャートイン：228</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                青春のエキサイトメント                              </p>
+                            <p class="artist_name"><a href="/artists/detail/700306">あいみょん</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/563761" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">228</td>
+                  </tr>
+                        
+                        <tr class="rank68">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>68</span>
+                        <span class="up">69</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/619778" ><img src="/scale/jackets/00000126/202x_P2_G4414047W.JPG" alt="ちゃんみな 「Ｎｅｖｅｒ　Ｇｒｏｗ　Ｕｐ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">68</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：69</span>
+                <span class="charts_in">チャートイン：107</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Never Grow Up                              </p>
+                            <p class="artist_name"><a href="/artists/detail/787594">ちゃんみな</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/619778" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">107</td>
+                  </tr>
+                        
+                        <tr class="rank69">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>69</span>
+                        <span class="up">70</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/785043" ><img src="/scale/jackets/00000167/202x_P2_G3937329W.JPG" alt="Ｍｙ　Ｈａｉｒ　ｉｓ　Ｂａｄ 「ｃａｔｓ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">69</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：70</span>
+                <span class="charts_in">チャートイン：15</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                cats                              </p>
+                            <p class="artist_name"><a href="/artists/detail/589933">My Hair is Bad</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/785043" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">15</td>
+                  </tr>
+                        
+                        <tr class="rank70">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>70</span>
+                        <span class="up">75</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/676952" ><img src="/scale/jackets/00000139/202x_P2_G6448376W.JPG" alt="Ｏｆｆｉｃｉａｌ髭男ｄｉｓｍ 「Ｅｄｉｔｏｒｉａｌ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">70</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：75</span>
+                <span class="charts_in">チャートイン：147</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Editorial                              </p>
+                            <p class="artist_name"><a href="/artists/detail/690860">Official髭男dism</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/676952" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">147</td>
+                  </tr>
+                        
+                        <tr class="rank71">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>71</span>
+                        <span class="down">66</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000288/202x_image288555.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">71</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：66</span>
+                <span class="charts_in">チャートイン：17</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                アイドルライフメガパック                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1019069">iLiFE!</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">17</td>
+                  </tr>
+                        
+                        <tr class="rank72">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>72</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000309/202x_image309819.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">72</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：1</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ジャスト・ユア・タイプ                              </p>
+                            <p class="artist_name">JYT</p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">1</td>
+                  </tr>
+                        
+                        <tr class="rank73">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>73</span>
+                        <span class="up">79</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/322474" ><img src="/scale/rankinfo/00000096/202x_image96891.jpg" alt="ＢＵＭＰ　ＯＦ　ＣＨＩＣＫＥＮ 「ｊｕｐｉｔｅｒ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">73</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：79</span>
+                <span class="charts_in">チャートイン：26</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                jupiter                              </p>
+                            <p class="artist_name"><a href="/artists/detail/30467">BUMP OF CHICKEN</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/322474" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">26</td>
+                  </tr>
+                        
+                        <tr class="rank74">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>74</span>
+                        <span class="up">88</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/361850" ><img src="/scale/jackets/00000076/202x_P2_G2630243W.JPG" alt="槇原敬之 「君は僕の宝物」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">74</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：88</span>
+                <span class="charts_in">チャートイン：16</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                君は僕の宝物                              </p>
+                            <p class="artist_name"><a href="/artists/detail/20315">槇原敬之</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/361850" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">16</td>
+                  </tr>
+                        
+                        <tr class="rank75">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>75</span>
+                        <span class="down">62</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000306/202x_image306365.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">75</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：62</span>
+                <span class="charts_in">チャートイン：5</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Grand Theft Auto VI: The Album                              </p>
+                            <p class="artist_name"><a href="/artists/detail/555816">(ゲーム・ミュージック)</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">5</td>
+                  </tr>
+                        
+                        <tr class="rank76">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>76</span>
+                        <span class="down">59</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/785974" ><img src="/scale/jackets/00000168/202x_P2_G3944199W.JPG" alt="ＳＴＡＲＧＬＯＷ 「Ａｕｒｏｒａ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">76</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：59</span>
+                <span class="charts_in">チャートイン：5</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Aurora                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1106047">STARGLOW</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/785974" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">5</td>
+                  </tr>
+                        
+                        <tr class="rank77">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>77</span>
+                        <span class="down">73</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/631693" ><img src="/scale/jackets/00000129/202x_P2_G3613257W.JPG" alt="Ｋｉｎｇ　Ｇｎｕ 「ＣＥＲＥＭＯＮＹ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">77</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：73</span>
+                <span class="charts_in">チャートイン：229</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                CEREMONY                              </p>
+                            <p class="artist_name"><a href="/artists/detail/802246">King Gnu</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/631693" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">229</td>
+                  </tr>
+                        
+                        <tr class="rank78">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>78</span>
+                        <span class="cont">78</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/692536" ><img src="/scale/jackets/00000143/202x_P2_G3715376W.JPG" alt="Ｍｙ　Ｈａｉｒ　ｉｓ　Ｂａｄ 「ａｎｇｅｌｓ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">78</p>
+                            <p class="cont"></p>
+              <p class="txt">
+                <span class="last">前回：78</span>
+                <span class="charts_in">チャートイン：26</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                angels                              </p>
+                            <p class="artist_name"><a href="/artists/detail/589933">My Hair is Bad</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/692536" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">26</td>
+                  </tr>
+                        
+                        <tr class="rank79">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>79</span>
+                        <span class="down">72</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/535819" ><img src="/scale/jackets/00000109/202x_P2_G5833952W.JPG" alt="ＲＡＤＷＩＭＰＳ 「人間開花」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">79</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：72</span>
+                <span class="charts_in">チャートイン：94</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                人間開花                              </p>
+                            <p class="artist_name"><a href="/artists/detail/177346">RADWIMPS</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/535819" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">94</td>
+                  </tr>
+                        
+                        <tr class="rank80">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>80</span>
+                        <span class="up">86</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/275480" ><img src="/scale/common/202x_img_noimage.png" alt="加藤ミリヤ 「Ｍ　ＢＥＳＴ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">80</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：86</span>
+                <span class="charts_in">チャートイン：2</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                M BEST                              </p>
+                            <p class="artist_name"><a href="/artists/detail/7435">加藤ミリヤ</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/275480" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">2</td>
+                  </tr>
+                            <!-- バナー表示 -->
+          <tr>
+                        <td colspan="3" class="exbanner">
+                          
+                        <iframe seamless width="740px" height="120px" frameborder="0" src="/common/google_banner.html" style="margin:-10px -5px -20px -5px;html>/**/ border: 1px #ffffff solid;"></iframe>
+                          <p><a href="#" class="btn_pageUP">↑PageTop</a></p>
+            </td>
+          </tr>
+          <!-- /バナー表示 -->
+                        
+                        <tr class="rank81">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>81</span>
+                        <span class="up">98</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/783216" ><img src="/scale/jackets/00000167/202x_P2_G4883068W.JPG" alt="ａｅｓｐａ 「ＫＩＳＳ　Ｎ　ＴＥＬＬ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">81</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：98</span>
+                <span class="charts_in">チャートイン：11</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                KISS N TELL                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1049293">aespa</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/783216" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">11</td>
+                  </tr>
+                        
+                        <tr class="rank82">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>82</span>
+                        <span class="up">91</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/442608" ><img src="/scale/jackets/00000090/202x_P2_G1798584W.JPG" alt="米津玄師 「ＹＡＮＫＥＥ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">82</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：91</span>
+                <span class="charts_in">チャートイン：294</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                YANKEE                              </p>
+                            <p class="artist_name"><a href="/artists/detail/71465">米津玄師</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/442608" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">294</td>
+                  </tr>
+                        
+                        <tr class="rank83">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>83</span>
+                        <span class="down">80</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000281/202x_image281557.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">83</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：80</span>
+                <span class="charts_in">チャートイン：26</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                GOLDEN HOUR : Part.5                              </p>
+                            <p class="artist_name"><a href="/artists/detail/877091">ATEEZ</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">26</td>
+                  </tr>
+                        
+                        <tr class="rank84">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>84</span>
+                        <span class="up">85</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/735760" ><img src="/scale/jackets/00000156/202x_P2_G9015283W.JPG" alt="Ｏｆｆｉｃｉａｌ髭男ｄｉｓｍ 「Ｒｅｊｏｉｃｅ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">84</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：85</span>
+                <span class="charts_in">チャートイン：49</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Rejoice                              </p>
+                            <p class="artist_name"><a href="/artists/detail/690860">Official髭男dism</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/735760" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">49</td>
+                  </tr>
+                        
+                        <tr class="rank85">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>85</span>
+                        <span class="down">63</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/618081" ><img src="/scale/jackets/00000126/202x_P2_G8387538W.JPG" alt="ＢＡＳＩ 「切愛」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">85</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：63</span>
+                <span class="charts_in">チャートイン：5</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                切愛                              </p>
+                            <p class="artist_name"><a href="/artists/detail/35772">BASI</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/618081" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">5</td>
+                  </tr>
+                        
+                        <tr class="rank86">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>86</span>
+                        <span class="down">41</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000308/202x_image308928.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">86</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：41</span>
+                <span class="charts_in">チャートイン：2</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ニトラス                              </p>
+                            <p class="artist_name"><a href="/artists/detail/856074">ドン・トリヴァー</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">2</td>
+                  </tr>
+                        
+                        <tr class="rank87">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>87</span>
+                        <span class="down">81</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/676828" ><img src="/scale/jackets/00000140/202x_P2_G4546612W.JPG" alt="ちゃんみな 「ハレンチ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">87</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：81</span>
+                <span class="charts_in">チャートイン：108</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ハレンチ                              </p>
+                            <p class="artist_name"><a href="/artists/detail/787594">ちゃんみな</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/676828" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">108</td>
+                  </tr>
+                        
+                        <tr class="rank88">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>88</span>
+                        <span class="up">93</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/714069" ><img src="/scale/jackets/00000150/202x_P2_G4731836W.JPG" alt="Ｍ！ＬＫ 「Ｊｅｗｅｌ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">88</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：93</span>
+                <span class="charts_in">チャートイン：42</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Jewel                              </p>
+                            <p class="artist_name"><a href="/artists/detail/701819">M!LK</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/714069" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">42</td>
+                  </tr>
+                        
+                        <tr class="rank89">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>89</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/common/202x_img_noimage.png" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">89</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：1</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                BIGBANG BEST COLLECTION -Korea Edition-                              </p>
+                            <p class="artist_name"><a href="/artists/detail/325091">BIGBANG</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">1</td>
+                  </tr>
+                        
+                        <tr class="rank90">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>90</span>
+                        <span class="down">84</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/778195" ><img src="/scale/jackets/00000167/202x_P2_H1365735W.JPG" alt="ＳＵＰＥＲ　ＢＥＡＶＥＲ 「人生」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">90</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：84</span>
+                <span class="charts_in">チャートイン：26</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                人生                              </p>
+                            <p class="artist_name"><a href="/artists/detail/147549">SUPER BEAVER</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/778195" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">26</td>
+                  </tr>
+                        
+                        <tr class="rank91">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>91</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/409431" ><img src="/scale/jackets/00000086/202x_P2_G6229089W.JPG" alt="ケリー・クラークソン 「ラップト・イン・レッド」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">91</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：2</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ラップト・イン・レッド                              </p>
+                            <p class="artist_name"><a href="/artists/detail/248056">ケリー・クラークソン</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/409431" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">2</td>
+                  </tr>
+                        
+                        <tr class="rank92">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>92</span>
+                        <span class="down">71</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000274/202x_image274807.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">92</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：71</span>
+                <span class="charts_in">チャートイン：11</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                GREENGREEN                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1092050">CORTIS</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">11</td>
+                  </tr>
+                        
+                        <tr class="rank93">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>93</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a class='no-pointer'><img src="/scale/rankinfo/00000277/202x_image277028.jpg" alt=""/></a>                        <div class="rank_detail sp_obj">
+              <p class="rank">93</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：25</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                ‘PUREFLOW’ pt.1                              </p>
+                            <p class="artist_name"><a href="/artists/detail/1022827">LE SSERAFIM</a></p>
+              <div class="right_detail">
+                                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">25</td>
+                  </tr>
+                        
+                        <tr class="rank94">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>94</span>
+                        <span class="down">82</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/658098" ><img src="/scale/jackets/00000135/202x_P2_G6433211W.JPG" alt="ＹＯＡＳＯＢＩ 「ＴＨＥ　ＢＯＯＫ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">94</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：82</span>
+                <span class="charts_in">チャートイン：250</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                THE BOOK                              </p>
+                            <p class="artist_name"><a href="/artists/detail/932357">YOASOBI</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/658098" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">250</td>
+                  </tr>
+                        
+                        <tr class="rank95">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>95</span>
+                        <span class="down">90</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/58472" ><img src="/scale/jackets/00000062/202x_P2_G5563994W.JPG" alt="ＯＮＥ　ＯＫ　ＲＯＣＫ 「Ｎｉｃｈｅシンドローム」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">95</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：90</span>
+                <span class="charts_in">チャートイン：277</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Nicheシンドローム                              </p>
+                            <p class="artist_name"><a href="/artists/detail/8834">ONE OK ROCK</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/58472" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">277</td>
+                  </tr>
+                        
+                        <tr class="rank96">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>96</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/654675" ><img src="/scale/jackets/00000133/202x_P2_G6421406W.JPG" alt="￥ｅｌｌｏｗ　Ｂｕｃｋｓ 「Ｊｕｎｇｌｅ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">96</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：9</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                Jungle                              </p>
+                            <p class="artist_name"><a href="/artists/detail/893724">\ellow Bucks</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/654675" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">9</td>
+                  </tr>
+                        
+                        <tr class="rank97">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>97</span>
+                        <span class="down">92</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/588998" ><img src="/scale/jackets/00000119/202x_P2_G5971457W.JPG" alt="Ｏｆｆｉｃｉａｌ髭男ｄｉｓｍ 「エスカパレード」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">97</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：92</span>
+                <span class="charts_in">チャートイン：186</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                エスカパレード                              </p>
+                            <p class="artist_name"><a href="/artists/detail/690860">Official髭男dism</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/588998" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">186</td>
+                  </tr>
+                        
+                        <tr class="rank98">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>98</span>
+                        <span class="new"></span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/618769" ><img src="/scale/jackets/00000126/202x_P2_G4413595W.JPG" alt="嵐 「５×２０　Ａｌｌ　ｔｈｅ　ＢＥＳＴ！！　１９９９－２０１９」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">98</p>
+                            <p class="new"></p>
+              <p class="txt">
+                <span class="last">前回：-</span>
+                <span class="charts_in">チャートイン：146</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                5×20 All the BEST!! 1999-2019                              </p>
+                            <p class="artist_name"><a href="/artists/detail/125643">嵐</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/618769" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">146</td>
+                  </tr>
+                        
+                        <tr class="rank99">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>99</span>
+                        <span class="up">100</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/614602" ><img src="/scale/jackets/00000126/202x_P2_G6405889W.JPG" alt="サカナクション 「８３４．１９４」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">99</p>
+                            <p class="up"></p>
+              <p class="txt">
+                <span class="last">前回：100</span>
+                <span class="charts_in">チャートイン：103</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                834.194                              </p>
+                            <p class="artist_name"><a href="/artists/detail/728544">サカナクション</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/614602" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">103</td>
+                  </tr>
+                        
+                        <tr class="rank100">
+          
+          <td headers="rank" class="rank_td pc_obj">
+            <span>100</span>
+                        <span class="down">99</span>
+                      </td>
+          <td headers="name" class="name_td">
+                        <a href="/goods/detail/568863" ><img src="/scale/jackets/00000116/202x_P2_G6376489W.JPG" alt="Ｍｙ　Ｈａｉｒ　ｉｓ　Ｂａｄ 「ｍｏｔｈｅｒｓ」"/></a>
+                        <div class="rank_detail sp_obj">
+              <p class="rank">100</p>
+                            <p class="down"></p>
+              <p class="txt">
+                <span class="last">前回：99</span>
+                <span class="charts_in">チャートイン：25</span>
+              </p>
+                          </div>
+            <div class="name_detail">
+                            <p class="musuc_title">
+                                mothers                              </p>
+                            <p class="artist_name"><a href="/artists/detail/589933">My Hair is Bad</a></p>
+              <div class="right_detail">
+                                                <a href="/goods/detail/568863" class="btn_chartbuy">詳細・購入はこちら</a>
+                              </div>
+              <!-- / .right_detail -->
+            </div>
+            <!-- / .name_detail -->
+          </td>
+                    <td headers="times" class="times_td pc_obj">25</td>
+                  </tr>
+                  </tbody>
+  </table>
+  
+  <div class="newsPager">
+    <ul>
+                  <li><a href="/charts/detail?a=hot_albums&amp;year=2026&amp;month=12&amp;day=21">＜&nbsp;LastWeek</a></li>
+            <li><a href="/charts/detail?a=hot_albums">Newest</a></li>
+              <li>NextWeek&nbsp;＞</li>
+              </ul>
+  </div>
+  <!-- / .bottom -->
+
+  <div class="pc_obj">
+    <span id="js_sns_comment"></span>
+  </div>
+</div>
+<!-- leftBox -->
+      <div class="rightBox">
+
+        
+          <section class="access_rank">
+    <h3 class="ttl_01">ACCESS RANKING<p class="sp_obj">アクセスランキング</p></h3>
+    <ol>
+          <li>
+        <a href="/d_news/detail/168727/" class="hover">
+          <p class="lank">1</p>
+          <p>MAZZELが“コツコツ”積み上げてきた3年間　2026年度の再生数はデビュー年度の6倍超へ＜2026年の聴かれ方＞</p>
+        </a>
+      </li>
+          <li>
+        <a href="/d_news/detail/168735/" class="hover">
+          <p class="lank">2</p>
+          <p>=LOVE　再生数は2年で約10倍――「とくべチュ、して」のバズを起点に、新曲も過去曲も聴かれるグループへ＜2026年の聴かれ方＞</p>
+        </a>
+      </li>
+          <li>
+        <a href="/d_news/detail/168724/" class="hover">
+          <p class="lank">3</p>
+          <p>ありがとう、嵐！　ラストライブ後に楽曲再生数が8倍超へ――海外にも連動した感謝の波＜2026年の聴かれ方＞</p>
+        </a>
+      </li>
+          <li>
+        <a href="/d_news/detail/168923/" class="hover">
+          <p class="lank">4</p>
+          <p>【ビルボード】JO1『ANIMAL』6.3万枚でアルバム・セールス首位獲得　ATEEZ／Adoが続く</p>
+        </a>
+      </li>
+          <li>
+        <a href="/d_news/detail/168728/" class="hover">
+          <p class="lank">5</p>
+          <p>SixTONES　「マイオンリー」のヒットと全曲解禁で、再生数は“こっから”さらに上へ＜2026年の聴かれ方＞</p>
+        </a>
+      </li>
+        </ol>
+  </section>
+  <!-- / .access_rank -->
+        
+        <div class="pc_obj"></div><!-- PC rectangle -->
+        
+          <div class="special">
+    <h3 class="ttl_01">SPECIAL<p class="sp_obj">インタビュー・タイムマシン</p></h3>
+    <p class="moreBtn pc_obj"><a href="/special/" class="hover">more</a></p>
+    <ul class="special__list">
+                      <li class="list__item"><a href="https://www.billboard-japan.com/special/detail/5563" class="hover">
+          <div class="img"><img src="/scale/specialbanner/1714/130x130_image_s_1.jpg" alt="【MONTHLY FEATURE】西川貴教と振り返る、夏を刺激した「HOT LIMIT」現象"></div>
+          <div class="textBox">【MONTHLY FEATURE】西川貴教と振り返る、夏を刺激した「HOT LIMIT」現象            <p class="subttl pc_obj"></p>
+          </div>
+        </a></li>
+                      <li class="list__item"><a href="https://www.billboard-japan.com/special/detail/5571" class="hover">
+          <div class="img"><img src="/scale/specialbanner/1714/130x130_image_s_2.jpg" alt="亀田誠治＆高プロデューサー、『SUKIYAKI 上を向いて歩こう』が描く音楽の力に迫る"></div>
+          <div class="textBox">亀田誠治＆高プロデューサー、『SUKIYAKI 上を向いて歩こう』が描く音楽の力に迫る            <p class="subttl pc_obj"></p>
+          </div>
+        </a></li>
+                      <li class="list__item"><a href="https://www.billboard-japan.com/special/detail/5569" class="hover">
+          <div class="img"><img src="/scale/specialbanner/1714/130x130_image_s_3.jpg" alt="ビルボード史上最多1位、偉業尽くしの「チュージン・テキサス」に魅了される理由"></div>
+          <div class="textBox">ビルボード史上最多1位、偉業尽くしの「チュージン・テキサス」に魅了される理由            <p class="subttl pc_obj"></p>
+          </div>
+        </a></li>
+                      <li class="list__item"><a href="https://www.billboard-japan.com/special/detail/5560" class="hover">
+          <div class="img"><img src="/scale/specialbanner/1714/130x130_image_s_4.jpg" alt="米津玄師　「春が灯り」で見つめた“受け継がれるもの”の行方"></div>
+          <div class="textBox">米津玄師　「春が灯り」で見つめた“受け継がれるもの”の行方            <p class="subttl pc_obj"></p>
+          </div>
+        </a></li>
+          </ul>
+    <p class="btn sp_obj"><a href="/special/" class="hover">more</a></p>
+  </div>
+        
+        
+          <section class="hot_images">
+    <h3 class="ttl_01">HOT IMAGES<p class="sp_obj">注目の画像</p></h3>
+    <ul class="cf">
+                        <li><a class="hover" href="/d_news/detail/168924/"><img src="/scale/news/00000168/168924/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/168742/"><img src="/scale/news/00000168/168742/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/168899/"><img src="/scale/news/00000168/168899/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/53695/"><img src="/scale/news/00000053/53695/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/168932/"><img src="/scale/news/00000168/168932/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/168862/"><img src="/scale/news/00000168/168862/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/168906/"><img src="/scale/news/00000168/168906/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/168860/"><img src="/scale/news/00000168/168860/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/73731/"><img src="/scale/news/00000073/73731/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/84581/"><img src="/scale/news/00000084/84581/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/22978/"><img src="/scale/news/00000022/22978/80x_image.jpg" alt=""></a></li>
+                              <li><a class="hover" href="/d_news/detail/167942/"><img src="/scale/news/00000167/167942/80x_image.JPG" alt=""></a></li>
+                </ul>
+  </section>
+<!-- / .hot_images -->
+        
+        <div class="pc_obj"></div><!-- PC article_right_2 -->
+        
+
+      </div>
+      <!-- / .rightBox -->
+            <div class="contents_banner"><!-- googleバナー -->
+        <!-- SP -->
+        <div class="sp_obj"></div>
+	  
+        <!-- PC -->
+        <div class="pc_obj"></div>
+	  
+		  
+      <!-- Contents Banner -->
+            <!-- yahoo AD ここから -->
+      <!-- 広告配信用JSファイルの読み込み -->
+	 <script type="text/javascript" src="https://yads.c.yimg.jp/js/yads-async.js"></script>
+	  <script type="text/javascript"src="https://s.yimg.jp/images/listing/tool/yads/yads-timeline-ex.js"></script>
+
+<div class="y_add">
+<script type="text/javascript" language="JavaScript">
+yads_ad_ds = '16441_233808';
+</script>
+<script type="text/javascript" language="JavaScript" src="//yads.c.yimg.jp/js/yads.js"></script>
+</div>    </div>
+    <!-- / .inner -->
+  </div>
+  <!-- / #content2 .cf -->
+</div>
+<!-- #wrapper -->
+<!--nocache-->
+<div id="footer"><!-- フッターここから -->
+  <p id="pagetop"><a href="#" class="hover"><img class="js_img_switch" src="/common/img/pagetop_sp.gif" alt="TOP"></a></p>
+  <footer class="footer_inner cf">
+    <div class="menu_wrapper cf">
+      <div class="f_menu_01 cf">
+        <ul class="cf">
+          <li class="pc_chart"><a href="/chart_insight/" class="hover">CHART INSIGHT</a></li>
+          <li class="sp_chart"><a href="/chart_insight/" class="hover">CHART INSIGHT</a></li>
+          <li><a href="/chart_insight_global/" class="hover">CHART INSIGHT GLOBAL</a></li>
+          <li><a href="/chart_insight_books/" class="hover">BOOK CHART INSIGHT</a></li>
+          <li class="accordion">
+            <p class="aco_ttl"><a href="javascript:void(0);" class="sp_nolink hover">MUSIC CHARTS</a><span>＋</span></p>
+            <ul class="aco_content">
+              <li><a href="/charts/" class="hover">JAPAN CHARTS</a></li>
+              <li><a href="/charts/oversea/" class="hover">WORLD CHARTS</a></li>
+              <li><a href="/charts/year_end/" class="hover">YEAR END (JAPAN)</a></li>
+              <li><a href="/charts/year_end_oversea/" class="hover">YEAR END (WORLD)</a></li>
+            </ul>
+            <!-- / .aco_content -->
+          </li>
+          <!-- / .accordion -->
+        </ul>
+        <ul class="cf">
+          <li class="accordion">
+            <p class="aco_ttl"><a href="javascript:void(0);" class="sp_nolink hover">BOOKS CHARTS</a><span>＋</span></p>
+            <ul class="aco_content">
+              <li><a href="/charts/book/">JAPAN CHARTS</a></li>
+              <li><a href="/charts/year_end_books/">YEAR END</a></li>
+            </ul>
+            <!-- / .aco_content -->
+          </li>
+          <li class="accordion">
+            <p class="aco_ttl"><a href="/d_news/" class="sp_nolink hover">NEWS</a><span>＋</span></p>
+            <ul class="aco_content">
+              <li><a href="/d_news/" class="hover">ALL</a></li>
+              <li><a href="/d_news/jpn/" class="hover">JAPAN</a></li>
+              <li><a href="/d_news/overseas/" class="hover">OVERSEAS</a></li>
+            </ul>
+            <!-- / .aco_content -->
+          </li>
+          <!-- / .accordion -->
+          <li><a href="/special/" class="hover">SPECIAL</a></li>
+        </ul>
+        <ul class="cf">
+          <li><a href="https://www.billboard-japan.com/wim/" target="_blank" class="blank hover">WOMEN IN MUSIC</a></li>
+          <li><a href="https://www.billboard-japan.com/bbj-book/" target="_blank" class="blank hover">BOOK</a></li>
+          <li class="pc_shopcart"><a href="http://www.vanda.co.jp/billboard/cart/" class="btn_shopcart hover">SHOPPING CART</a></li>
+          <li class="sp_shopcart"><a href="http://www.vanda.co.jp/billboard/sp/cart/" class="btn_shopcart hover">SHOPPING CART</a></li>
+        </ul>
+      </div>
+      <!-- / .f_menu_01 -->
+      
+      <ul id="utility2" class="f_menu_02 inner cf">
+        <li><a href="/contacts/">お問い合わせ</a></li>
+        <li class="selectmenu_plus_wrap"><a href="javascript:void(0);">Billboard Liveへの<br class="sp_obj">お問い合わせ | ▼</a>
+          <ul class="selectmenu_plus">
+            <li><a href="https://www.billboard-live.com/contact_detail?area=tokyo" target="_blank">東京</a></li>
+            <li><a href="https://www.billboard-live.com/contact_detail?area=osaka" target="_blank">大阪</a></li>
+            <li><a href="https://www.billboard-live.com/contact_detail?area=yokohama" target="_blank">横浜</a></li>
+          </ul>
+        </li>
+        <li><a href="/common/artistlist/">アーティストリスト</a></li>
+        <li><a href="/common/pressrelease/">プレスリリース受付</a></li>
+        <li><a href="/common/cslink/">リンク</a></li>
+        <li><a href="http://www.billboard-japan.com/common/kiyaku/p.html" target="_blank">プライバシーポリシー</a></li>
+        <li><a href="https://www.billboard-japan.com/common/saiyou/index.html" target="_blank">求人情報</a></li>
+        <li><!-- google翻訳 -->
+          <!-- 言語指定版 -->
+          <div id="google_translate_element"></div><script type="text/javascript">
+          function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: 'ja', includedLanguages: 'en,ja,ko,ru,zh-CN,zh-TW', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+          }
+          </script><script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+        <!-- 言語指定版 -->
+        </li>
+      </ul>
+      <!-- / #utility2 .f_menu_02 -->
+    </div>
+    <!-- / .menu_wrappr -->
+
+    <ul class="f_menu_03 inner cf">
+      <li><a class="hover" href="http://www.billboard-live.com/" target="_blank">Billboard Live</a></li>
+      <li><a class="hover" href="http://billboard-cc.com/" target="_blank">Billboard Classics</a></li>
+      <li><a class="hover" href="http://billboardrec.com/" target="_blank">Billboard Records</a></li>
+      <li><a class="hover" href="https://www.billboard-japan.com/luminate/" target="_blank">Luminate</a></li>
+      <li class="last"><a class="hover" href="https://billboard-official.dwango.jp/" target="_blank">Billboard x dwango</a></li>
+    </ul>
+    <!-- / .f_menu_03 -->
+    
+    <div id="copy" class="inner">
+      <p class="logo"><a class="hover" href="/"><img src="/common/img/img_footer_sitelogo.png" width="100%" alt="Billboard JAPAN"></a></p>
+      <address>&copy; 2024 <a href="http://hcl-c.com/outline/summary.html" target="_blank">Hanshin Contents Link Corporation</a> &amp; Billboard Media, LLC.<br>“Billboard”&reg;, name and logo used by permission of Billboard IP Holdings, LLC. The Billboard charts and content used by permission of Billboard Media, LLC. All Rights Reserved.<br>Published by Hanshin Contents Link Corporation under license from Billboard Media, LLC, a subsidiary of Penske Media Corporation.</address>
+      <p><img src="/common/img/img_ELmark.png" alt="エルマーク">このエルマークは、レコード会社・映像制作会社が提供する<br class="sp_obj">コンテンツを示す登録商標です RIAJ80010003</p>
+    </div>
+    <!-- / #copy -->
+    
+  </footer>
+  <!-- / .footer_inner -->
+</div>
+<!-- #footer -->
+
+<script type="text/javascript">
+/* <![CDATA[ */
+var google_conversion_id = 947499321;
+var google_custom_params = window.google_tag_params;
+var google_remarketing_only = true;
+/* ]]> */
+</script>
+<script type="text/javascript"
+src="//www.googleadservices.com/pagead/conversion.js">
+</script>
+<noscript>
+<div style="display:inline;">
+<img height="1" width="1" style="border-style:none;" alt=""
+src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/947499321/?v
+alue=0&amp;guid=ON&amp;script=0"/>
+</div>
+</noscript>
+<!-- フッターここまで -->
+
+  <!--Taboola-->
+<script type="text/javascript">
+  window._taboola = window._taboola || [];
+  _taboola.push({flush: true});
+</script>
+  <!--Taboola-->
+
+<script type="text/javascript">(function(d,u){var b=d.getElementsByTagName("script")[0],j=d.createElement("script");j.async=true;j.src=u;b.parentNode.insertBefore(j,b);})(document,"//img.ak.impact-ad.jp/ut/9c56b721b1bc0578_5351.js");</script>
+</div>
+
+
+</body>
+</html>

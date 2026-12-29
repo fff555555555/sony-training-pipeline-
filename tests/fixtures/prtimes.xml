@@ -1,0 +1,2269 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rdf:RDF xml:language="ja" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:foaf="http://xmlns.com/foaf/0.1/"><channel rdf:about="https://prtimes.jp/index.rdf">
+<title>PR TIMES</title>
+<link>https://prtimes.jp</link>
+<dc:create>info@prtimes.jp</dc:create>
+<dc:rights>Copyright (c) PR TIMES Inc. All Rights Reserved.</dc:rights>
+<dc:date>2026-12-29T18:15:15+09:00</dc:date>
+<dc:language>ja-JP</dc:language><description>PR TIMES - RSS Release Feed.</description><items>
+<rdf:Seq>
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000274.000145472.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000106.000023255.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000121.000121749.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000176.000060273.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000301.000144334.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000716.000023172.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000119.000038544.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000007978.000010088.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000019.000123386.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000382.000101737.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000122.000121749.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000050.000080375.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000134.000058823.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000172.000140798.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000265.000170825.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000009.000192748.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000106.000182000.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000340.000137731.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000232.000073476.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000007.000166439.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000060.000173933.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000060.000063744.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000383.000033130.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000002.000196776.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000004.000168822.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000029.000093224.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000118.000116196.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000171.000039857.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000010.000157672.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000004.000190222.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000140.000163436.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000316.000137731.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000005.000159367.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000091.000085091.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000002.000197412.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000009.000100853.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000022.000157421.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000176.000080785.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000637.000158730.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000134.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000001.000195427.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000161.000037916.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000129.000037916.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000119.000037916.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000094.000037916.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000069.000037916.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000059.000037916.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000056.000037916.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000134.000121749.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000003.000188691.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000020.000194811.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000236.000046857.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001545.000013125.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000006694.000032953.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000004.000188674.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000934.000061261.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000400.000139789.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000006696.000032953.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000027.000168683.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000156.000033882.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000001.000195948.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004232.000003639.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001477.000056982.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000573.000040769.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000002995.000011305.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000006701.000032953.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000156.000008991.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000718.000004256.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000016.000110956.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001478.000056982.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000020932.000007006.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004490.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000770.000060406.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004489.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000002.000196485.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001538.000043465.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000107.000039299.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000057.000102769.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000095.000059475.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000125.000071607.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004488.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000310.000096552.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001326.000079792.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000003.000195869.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000475.000073671.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000080.000150164.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004487.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000173.000110773.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000174.000053963.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000990.000046341.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000028.000116574.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000254.000101362.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000005633.000029501.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000076.000034424.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000007.000090608.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000040.000009020.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000006.000175235.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000212.000018498.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000956.000032901.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000210.000024774.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001292.000012419.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000056.000043818.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000330.000080352.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000312.000038159.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000003442.000021078.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000007954.000005397.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000036.000079667.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000004.000193753.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000007952.000005397.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000351.000110808.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004486.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004485.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004300.000003860.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000002.000166148.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001188.000006324.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000004.000184410.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000318.000039659.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004141.000025003.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000009.000141746.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004484.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000019.000174088.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000360.000067873.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000009.000129836.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004483.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000217.000059603.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000076.000155520.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000054.000138121.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000635.000141380.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000001.000197344.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000477.000038948.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000091.000118153.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000039.000173985.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001561.000036112.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000001.000197503.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000645.000158730.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000275.000019564.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000142.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000001.000197499.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000041.000041586.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000037.000176317.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000351.000020935.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004482.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000129.000121749.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004481.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000036.000168621.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000139.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000636.000158730.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000238.000031814.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000180.000122970.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000050.000051991.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000102.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000101.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000632.000158730.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000098.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000627.000158730.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000074.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000073.000183816.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000060.000195288.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000007.000196235.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000058.000095936.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000004480.000072793.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000280.000105663.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000067.000078222.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000605.000036932.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000085.000030640.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000571.000027275.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000437.000024989.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001033.000028066.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000292.000161189.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000644.000158730.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000961.000028894.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000036.000146269.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000340.000047083.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000163.000044417.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000003.000171633.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000905.000033166.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001792.000006302.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000022.000121888.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000291.000161189.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000926.000062166.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000690.000004256.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000010051.000016064.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001416.000095932.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000290.000161189.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000150.000107958.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000041.000151822.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000001479.000056982.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000019.000135441.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000047.000155880.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000027.000161944.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000009974.000014827.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000175.000047782.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000056.000176600.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000030.000163268.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000149.000121091.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000148.000121091.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000147.000121091.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000146.000121091.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000019.000081678.html" />
+<rdf:li rdf:resource="https://prtimes.jp/main/html/rd/p/000000289.000161189.html" />
+</rdf:Seq>
+</items>
+</channel>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000274.000145472.html">
+<title>新春の運試しで「白州25年」が当たる！「2027 超福袋みくじ」566口限定、本日12月29日より予約受付開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000274.000145472.html</link>
+<description>[株式会社アップライジング]
+[画像1: https://prcdn.freetls.fastly.net/release_image/145472/274/145472-274-f3a5fe5ee5be603a8f59c7a8d3d09fbf-2000x2000.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社アップライジング</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000106.000023255.html">
+<title>「行ってみたい日本のパワースポット34選 2027年版」出雲大社が1位に浮上</title>
+<link>https://prtimes.jp/main/html/rd/p/000000106.000023255.html</link>
+<description>[TORANOTEC株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/23255/106/23255-106-0ea3013636ef4d0ea1e76b930a9630b0-1600x1200.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>TORANOTEC株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000121.000121749.html">
+<title>補助金を2回以上採択された会社の割合を、都道府県別に公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000121.000121749.html</link>
+<description>[株式会社Emposy]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121749/121/121749-121-16096a54d3397ec27865cde0b48aae0f-2400x1260.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社Emposy</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000176.000060273.html">
+<title>スタジオTVB 神戸ハーバーランド店、冬から春のウェディングフォト相談会を開催！神戸・淡路島の4ロケーションをご提案</title>
+<link>https://prtimes.jp/main/html/rd/p/000000176.000060273.html</link>
+<description>[株式会社デコルテ・ホールディングス]
+ウェディングフォトスタジオ「スタジオTVB（スタジオティヴビー）」を運営する株式会社デコルテ（本社：兵庫県神戸市、代表取締役社長：水間 寿也）は、スタジオTVB 神戸ハーバーランド店（神戸市中央区、JR「神...</description>
+<dc:corp>株式会社デコルテ・ホールディングス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000301.000144334.html">
+<title>欲しかった商品が売り切れ…あなたなら諦める？約45％が商品を探し続ける、または再販を待つと回答</title>
+<link>https://prtimes.jp/main/html/rd/p/000000301.000144334.html</link>
+<description>[創作品モール「あるる」]
+株式会社システムリサーチ（本社：愛知県名古屋市）が運営する創作品モール「あるる」（以下、あるるモール）は、全国の24～39歳の男女200名を対象に、「欲しかった商品が手に入らなかった際の行動について」のア...</description>
+<dc:corp>創作品モール「あるる」</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000716.000023172.html">
+<title>新年一発目の1月マンスリーDJは友近！ スペシャルゲストに、トニーフランク、おいでやす小田が登場。 メロディーに乗せて、友近劇場が開幕！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000716.000023172.html</link>
+<description>[JFNC]
+株式会社ジャパンエフエムネットワーク（以下、JFNC）が制作する全国JFN系列で放送中の番組「MUSIC LAUGH MIX（読み方：ミュージックラフミックス）」（日曜 19:00-19:55ほか、6日遅れ土曜 28:00-29:00）、1月度...</description>
+<dc:corp>JFNC</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000119.000038544.html">
+<title>リアルタイム陣取りバトルゲーム「天下統一オンライン」が16周年！皆さまのご愛顧に感謝し「16周年記念キャンペーン」を開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000119.000038544.html</link>
+<description>[株式会社マイネット]
+株式会社マイネット（東京都港区、代表取締役社長：岩城 農）は、スマートフォン向けゲームの運営・開発を行う子会社の株式会社マイネットゲームス（東京都港区、代表取締役社長：岩城 農）が運営する「天下統一...</description>
+<dc:corp>株式会社マイネット</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000007978.000010088.html">
+<title>【JAF和歌山】世界遺産・那智山青岸渡寺でJAF会員優待開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000007978.000010088.html</link>
+<description>[JAF]
+JAF（一般社団法人日本自動車連盟）和歌山支部（支部長　中谷久生）は、2026年12月1日（火）から、和歌山県東牟婁郡那智勝浦町にある「那智山青岸渡寺」において、新たにJAF会員を対象とした優待サービスを開始し...</description>
+<dc:corp>JAF</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000019.000123386.html">
+<title>【ワールド・スポーツ・サミット】世界スポーツ都市指標1位はロンドン、東京は15位（初日レポート）</title>
+<link>https://prtimes.jp/main/html/rd/p/000000019.000123386.html</link>
+<description>[Pen＆Co.株式会社]
+「スポーツを通じて世界を一つに」のテーマを掲げ、ドバイスポーツ評議会が主催する「ワールド・スポーツ・サミット」は2026年12月28日に開幕、初日の8セッションを終えました。世界50都市の「スポーツ力」を格付...</description>
+<dc:corp>Pen＆Co.株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T10:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000382.000101737.html">
+<title>2027/1/8(金)公開 ナショナル・シアター・ライブ『ゴールデン・ボーイ』について、日本演劇界からコメントが到着！＆キャストインタビュー動画字幕付も公開になりました。</title>
+<link>https://prtimes.jp/main/html/rd/p/000000382.000101737.html</link>
+<description>[カルチャヴィル合同会社]
+イギリスで話題の舞台をこだわりのカメラワークで収録して世界の映画館で上映する劇場企画ナショナル・シアター・ライブ（NTLive）。その2027年新作第一弾となる『ゴールデン・ボーイ』が、1月8日（金）からＴＯ...</description>
+<dc:corp>カルチャヴィル合同会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000122.000121749.html">
+<title>営業電話が担当者につながりやすい曜日と時間帯を、3,990件の架電記録から公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000122.000121749.html</link>
+<description>[株式会社Emposy]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121749/122/121749-122-4af53c1305b7aee89f38041423cd024e-2400x1260.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社Emposy</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T15:03:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000050.000080375.html">
+<title>L&amp;B、受賞・選出実績特設ページを開設</title>
+<link>https://prtimes.jp/main/html/rd/p/000000050.000080375.html</link>
+<description>[株式会社L&amp;B]
+[画像: https://prcdn.freetls.fastly.net/release_image/80375/50/80375-50-b0d19394009befe2d24f09fb121150d7-1200x675.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp;...</description>
+<dc:corp>株式会社L&amp;B</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T13:45:20+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000134.000058823.html">
+<title>「Voicy」チャンネル「ふるコミ　地域活性化宣言」今後の配信スケジュール（12/30～2027/1/20）</title>
+<link>https://prtimes.jp/main/html/rd/p/000000134.000058823.html</link>
+<description>[株式会社パンクチュアル]
+地域商社の株式会社パンクチュアル（本社：高知県須崎市、代表取締役社長：守時 健）は、2026年8月5日より音声プラットフォーム「Voicy」にてチャンネル「ふるコミ　地域活性化宣言」を開設し、毎週水曜18時に新...</description>
+<dc:corp>株式会社パンクチュアル</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000172.000140798.html">
+<title>＜FIRME＞iPhone 18 Pro / iPhone 17 Pro 対応 カメラ台座を擦り傷から守る！極薄カメラ周辺保護フィルムを販売開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000172.000140798.html</link>
+<description>[株式会社 MY WAY SMART]
+[画像1: https://prcdn.freetls.fastly.net/release_image/140798/172/140798-172-401540b42a0f01f7d8ad3cb02a1086d7-400x120.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社 MY WAY SMART</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000265.000170825.html">
+<title>今井翼、東京・大阪でFC限定イベント開催！チケプラにてFC２次先行（先着）受付中！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000265.000170825.html</link>
+<description>[株式会社チケットプラス]
+音楽アーティストのファンサイト運営を手掛ける株式会社Fanplusと電子チケットサービス「チケプラ」や主催者公認の公式リセールサービス「チケプラTrade」を提供する株式会社チケットプラスは、2027年1月31日（日...</description>
+<dc:corp>株式会社チケットプラス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000009.000192748.html">
+<title>あなたの会社に、月給0円の用心棒！迷惑広告を10種類の武器で撃退する猫のAI社員「広告打男（こうこくうちお）」が誕生！先着100社限定で無料配属</title>
+<link>https://prtimes.jp/main/html/rd/p/000000009.000192748.html</link>
+<description>[ゴールデンタートルズラボ（カ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/192748/9/192748-9-c610c24d33292aaff54fa76cf3e3d70f-160x160.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp;...</description>
+<dc:corp>ゴールデンタートルズラボ（カ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000106.000182000.html">
+<title>【12月30日まで】スマートロック「Chatlock T10・T10 Face・T30 Basic」がAmazonで10％ポイント還元</title>
+<link>https://prtimes.jp/main/html/rd/p/000000106.000182000.html</link>
+<description>[チャットロック株式会社]
+チャットロック株式会社（本社：東京都中央区）は、Amazon.co.jpにて販売中のスマートロック「Chatlock T10」「Chatlock T10 Face」「Chatlock T30 Basic」を対象に、10％のポイント還元を実施しています。
+対象...</description>
+<dc:corp>チャットロック株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000340.000137731.html">
+<title>「AI分身の作り方」講演に161名がお申込み。Uravation代表・佐藤傑がSBイノベンチャー「イノベンチャーラボ」で、新刊『AI分身仕事術』をもとに90分のオンライン講演</title>
+<link>https://prtimes.jp/main/html/rd/p/000000340.000137731.html</link>
+<description>[株式会社Uravation]
+[画像1: https://prcdn.freetls.fastly.net/release_image/137731/340/137731-340-ec767f9f63ba966b7c40644bb9e3ce25-1920x1080.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社Uravation</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000232.000073476.html">
+<title>アドバンテック、絶縁I/O搭載のコンパクトDINレール対応オートメーションコントローラ「UNO-137 V3」を発表</title>
+<link>https://prtimes.jp/main/html/rd/p/000000232.000073476.html</link>
+<description>[アドバンテック株式会社]
+アドバンテック、絶縁I/O搭載のコンパクトDINレール対応オートメーションコントローラ「UNO-137 V3」を発表
+
+
+　アドバンテック株式会社（本社：東京都台東区、以下 アドバンテック）は、データ収集およびマシン...</description>
+<dc:corp>アドバンテック株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000007.000166439.html">
+<title>AssistBnBがAirbnb Partners ホストEXPO 2026に出展 約80%を自動返信するメッセージ対応AIを実演</title>
+<link>https://prtimes.jp/main/html/rd/p/000000007.000166439.html</link>
+<description>[株式会社B-Curve]
+[画像: https://prcdn.freetls.fastly.net/release_image/166439/7/166439-7-e71f2f3a8f81d191afdf0df31d18519e-2880x1920.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp...</description>
+<dc:corp>株式会社B-Curve</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:15:21+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000060.000173933.html">
+<title>【RebotAi楽天市場店新登場】子ども向け10インチタブレット「RebotAi K101」が新店オープン記念で7,000円OFF！クーポン利用で11,999円に、手触り感シリコンケース付属</title>
+<link>https://prtimes.jp/main/html/rd/p/000000060.000173933.html</link>
+<description>[Shenzhen Yipuda Digital Technology Co., Ltd.]
+RebotAiは、楽天市場の公式ショップにて、子ども向け10インチタブレット「RebotAi K101」の販売を開始しました。
+楽天市場への新規出店を記念して、現在、全商品を対象とした7,000円OFFクーポンを配布中です。
+通...</description>
+<dc:corp>Shenzhen Yipuda Digital Technology Co., Ltd.</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:15:21+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000060.000063744.html">
+<title>ホームページの「作って終わり」を終わらせる。プロパゲート、制作費0円・月額9,800円からの「サブスクWEB制作」を全面リニューアル</title>
+<link>https://prtimes.jp/main/html/rd/p/000000060.000063744.html</link>
+<description>[株式会社プロパゲート]
+[画像1: https://prcdn.freetls.fastly.net/release_image/63744/60/63744-60-a3eb4c189e1f28e5ec4db6fcc1c08ac6-2400x1260.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>株式会社プロパゲート</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T15:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000383.000033130.html">
+<title>【Neakasa 2027新春初売り】全自動猫トイレが最大30,000円OFF！本体価格＋3,000円からの新春限定福袋3種が登場</title>
+<link>https://prtimes.jp/main/html/rd/p/000000383.000033130.html</link>
+<description>[ジェンハイジャパン]
+ジェンハイ株式会社が展開するスマートペット家電・生活家電ブランド「Neakasa（ネアカサ）」は、日本公式オンラインストアにて、2026年12月28日（月）から2027年1月3日（日）まで、「Neakasa 2027新春福袋・初売...</description>
+<dc:corp>ジェンハイジャパン</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T15:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000002.000196776.html">
+<title>アスタス、1月4日から「Shopify移行診断」と移行費用の見積もりを無料で提供　ショップサーブからの移行にも対応</title>
+<link>https://prtimes.jp/main/html/rd/p/000000002.000196776.html</link>
+<description>[株式会社アスタス]
+株式会社アスタス（東京都渋谷区、代表取締役 福井 貴）は、2027年1月4日（月）から、ショップサーブをはじめとする他社ECカートを利用中の事業者を対象に、「Shopify移行診断」を無料で提供します。
+現在の店舗...</description>
+<dc:corp>株式会社アスタス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T15:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000004.000168822.html">
+<title>新年の目標を、意志ではなく仕組みで続ける。毎日1分の目標達成アプリ「Turning Point Journey」、アプリだけで始められる新プランを提供開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000004.000168822.html</link>
+<description>[株式会社心]
+[画像1: https://prcdn.freetls.fastly.net/release_image/168822/4/168822-4-4a9e8cb4b6f773c4635eef1f4fbf180b-1380x723.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp...</description>
+<dc:corp>株式会社心</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T14:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000029.000093224.html">
+<title>いえいろは、北海道中川郡音威子府村と大規模災害時に日本全国から専門職人が駆けつける防災協定を締結。災害時の外装復旧を迅速サポート</title>
+<link>https://prtimes.jp/main/html/rd/p/000000029.000093224.html</link>
+<description>[いえいろは株式会社]
+　屋根・外壁工事店とエンドユーザーをつなぐポータルサイト「やねいろは」「かべいろは」を運営する、いえいろは株式会社（本社：岡山県岡山市南区・代表取締役社長：白神 康一郎、以下「いえいろは」）は、北海...</description>
+<dc:corp>いえいろは株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T14:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000118.000116196.html">
+<title>【協定締結】株式会社BE Messengerと就労支援に関する協定を締結</title>
+<link>https://prtimes.jp/main/html/rd/p/000000118.000116196.html</link>
+<description>[株式会社アーラリンク]
+株式会社アーラリンク（本社：東京都豊島区、代表取締役：高橋翼）は、2026年11月5日、株式会社BE Messenger（本社：東京都豊島区、代表取締役：湯本厚志）と就労支援に関する協定を締結しました。
+本協定により...</description>
+<dc:corp>株式会社アーラリンク</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T14:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000171.000039857.html">
+<title>【FIVESTAR WEDDING】国際フォトコンテストで26作品が受賞、4部門で世界1位を獲得！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000171.000039857.html</link>
+<description>[株式会社日本セレモ二ー]
+[画像1: https://prcdn.freetls.fastly.net/release_image/39857/171/39857-171-52c2c8d15e8c1b3e24a063de417ad5cf-1909x2700.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社日本セレモ二ー</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T14:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000010.000157672.html">
+<title>いつメンの推し活が地図に飛んでくる！友だち同士で楽しむ推し活共有SNS「Aster」新バージョンをリリース</title>
+<link>https://prtimes.jp/main/html/rd/p/000000010.000157672.html</link>
+<description>[Otaac株式会社]
+Otaac（オターク）株式会社（本社：東京都渋谷区、代表取締役：浜野 秋仁、以下「当社」）は、推し活共有SNS「Aster（アスター）」の新バージョンをリリースしました。Asterは、仲の良い友だちとだけ推し活を見せ...</description>
+<dc:corp>Otaac株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T13:40:41+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000004.000190222.html">
+<title>【個人向け・第1次募集】既婚者・離婚経験者・シングルペアレントのマッチング・コミュニティサイト「marikon」、全国47都道府県で一次代理店を各数名限定募集</title>
+<link>https://prtimes.jp/main/html/rd/p/000000004.000190222.html</link>
+<description>[スマッチー株式会社]
+既婚者・離婚経験者・シングルペアレントのためのマッチング・コミュニティサイト「marikon（マリコン）」を運営するスマッチー株式会社（本社：東京都渋谷区、代表取締役社長 CEO：五十嵐敏子）は、独自の会員獲...</description>
+<dc:corp>スマッチー株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T13:40:41+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000140.000163436.html">
+<title>【“現場主動”アイデア企画】今年は豪華にリニューアル！ノジマ見附店大抽選会開催！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000140.000163436.html</link>
+<description>[株式会社ノジマ]
+株式会社ノジマ（代表執行役社長・野島廣司、以下「ノジマ」）は、お客様に最も近い現場の従業員がアイデアを出し、行動する「現場主動」の取り組みを推進しており、各店舗で働くスタッフが独自に発案したイベン...</description>
+<dc:corp>株式会社ノジマ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T13:40:41+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000316.000137731.html">
+<title>【生成AI関連の雑誌記事4,941件を集計】題名に「生成AI」などを含む記事は2026年1～11月で1,452件、前年1年分を超える。「ChatGPT」は2023年の386件から2025年は118件に</title>
+<link>https://prtimes.jp/main/html/rd/p/000000316.000137731.html</link>
+<description>[株式会社Uravation]
+[画像1: https://prcdn.freetls.fastly.net/release_image/137731/316/137731-316-996815211e05837f372f2f4fb9cffd79-1920x1080.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社Uravation</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T13:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000005.000159367.html">
+<title>家族で楽しむ「わが家の早見表」と、家族の情報を守る新しいログイン。家族アプリ「ファミリスト」が年末年始に向けて提供開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000005.000159367.html</link>
+<description>[株式会社チームアットネット]
+株式会社チームアットネット（本社：福岡県福岡市）は、家族アプリ「ファミリスト」で、家族みんなの年齢と学年を1枚の画像にまとめる「わが家の早見表」を、2026年12月24日に提供開始しました。どなたでも無料で...</description>
+<dc:corp>株式会社チームアットネット</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T13:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000091.000085091.html">
+<title>スペック過剰すぎる商品のショーケースを公開しました｜性能と値段の関係を紹介する新企画 - 株式会社Lister</title>
+<link>https://prtimes.jp/main/html/rd/p/000000091.000085091.html</link>
+<description>[株式会社Lister]
+株式会社Listerは「スペック過剰すぎる商品ショーケース」を公開しました。
+水深11,000m防水のお風呂のアヒルや時速320kmで走れる買い物カートなど、必要以上の性能を持った商品を集めました。
+
+▼ スペック過剰す...</description>
+<dc:corp>株式会社Lister</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T13:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000002.000197412.html">
+<title>操作を覚えなくていい産業動物獣医師向け電子カルテ　日本初・国内唯一※のMCP対応</title>
+<link>https://prtimes.jp/main/html/rd/p/000000002.000197412.html</link>
+<description>[ハングアウトクリエーション株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/197412/2/197412-2-2310c70f192d2deebd5808cd5304d0ce-2048x1365.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>ハングアウトクリエーション株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T12:40:40+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000009.000100853.html">
+<title>「ブルーレッドおすだけ」子どもも受験生も社長も、押すだけで学習も仕事も進む</title>
+<link>https://prtimes.jp/main/html/rd/p/000000009.000100853.html</link>
+<description>[CAPXLE]
+[画像1: https://prcdn.freetls.fastly.net/release_image/100853/9/100853-9-7e78467c4505256d0ff4804f291bc000-1920x1280.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>CAPXLE</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T12:40:40+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000022.000157421.html">
+<title>デザインから始まる、宇宙開発の幕開け。スペースエントリー、業界や地域を越えた共創への入口を構築 ～全国に仲間の輪を広げ、宇宙開発を「知る」から「体験」へ～</title>
+<link>https://prtimes.jp/main/html/rd/p/000000022.000157421.html</link>
+<description>[スペースエントリー株式会社]
+スペースエントリー株式会社(https://space-entry.co.jp/)（本社：茨城県つくば市、代表取締役CEO：熊谷亮一）は、本年クラウドファンディングを通じて、子どもから大人まで幅広い世代の962名の仲間と出会い、宇...</description>
+<dc:corp>スペースエントリー株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T12:15:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000176.000080785.html">
+<title>EWINより、タッチパッドをテンキーに切り替えられる三つ折り式ワイヤレスキーボード「Notestyle」が登場</title>
+<link>https://prtimes.jp/main/html/rd/p/000000176.000080785.html</link>
+<description>[株式会社アースリボーン]
+[画像1: https://prcdn.freetls.fastly.net/release_image/80785/176/80785-176-2b85371ade6f0a8aa659396649937be0-1464x600.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>株式会社アースリボーン</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T11:40:41+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000637.000158730.html">
+<title>少数株ドットコム、創業者・山中裕　読書会「落合康裕『事業承継の経営学』を読む」を2月3日に開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000637.000158730.html</link>
+<description>[少数株ドットコム株式会社]
+非上場企業の株式流動化プラットフォームを運営する少数株ドットコム株式会社（本社：東京都練馬区、代表取締役会長：山中 裕、以下「当社」）は、2027年2月3日17時より、『事業承継の経営学　企業はいかに後継者...</description>
+<dc:corp>少数株ドットコム株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T18:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000134.000183816.html">
+<title>『日本の常識は欧米の非常識 新聞やテレビでは学べない世界の現実』谷本真由美 著 読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000134.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は、谷本真由美氏の著書『日本の常識は欧米の非常識 新聞やテレビでは学べない世界の現実』（コアマガジン、2026年）をテーマとした読書会を開催いたし...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T18:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000001.000195427.html">
+<title>大阪で間借り開業、初期費用ゼロで飲食店に挑戦。「間借りオーディション」第一弾を新町のカフェで開催、朝昼・夜の2枠を募集</title>
+<link>https://prtimes.jp/main/html/rd/p/000000001.000195427.html</link>
+<description>[株式会社HubHug]
+[画像1: https://prcdn.freetls.fastly.net/release_image/195427/1/195427-1-9164d9a4a05efdb7ddca8c51951c6ba5-1920x1280.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>株式会社HubHug</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000161.000037916.html">
+<title>ソーシャルメディア時代における“モノを買う”体験とは？「学ぶプログラムWe Lab.」にてご紹介！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000161.000037916.html</link>
+<description>[AIQ]
+&amp;quot;私の「本当の好き」が、あなたの「価値」に変わる社会&amp;quot;を目指すAIQ（アイキュー）株式会社（本社：東京都文京区、代表取締役社長CEO兼COO 渡辺求）は、西日本電信電話株式会社（本社：大阪府大阪市都...</description>
+<dc:corp>AIQ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2023-09-21T14:15:02+09:00</dc:date>
+<date>2023-09-21</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000129.000037916.html">
+<title>当社取締役 渡辺が代表取締役に就任。共同代表制を採用。</title>
+<link>https://prtimes.jp/main/html/rd/p/000000129.000037916.html</link>
+<description>[AIQ]
+[画像: https://prtimes.jp/i/37916/129/resize/d37916-129-63ab6d89d9ae91a1feca-0.png ]
+
+
+INSIDE TECHで&amp;ldquo;ヒトのさらなる可能性&amp;rdquo;を拡張するAIQ（アイキュー）株式会社（本社：東京都新宿区、代表取...</description>
+<dc:corp>AIQ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2021-10-11T12:45:02+09:00</dc:date>
+<date>2021-10-11</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000119.000037916.html">
+<title>『【アパレルマーケ必見】SNSをAIで分析する2社が語る、Instagramとの付き合い方 - Fashion Frontiers by Newrope #9』に当社渡辺が登壇</title>
+<link>https://prtimes.jp/main/html/rd/p/000000119.000037916.html</link>
+<description>[AIQ]
+[画像: https://prtimes.jp/i/37916/119/resize/d37916-119-30e83768130334eb5fa8-0.jpg ]
+
+INSIDE TECHで&amp;ldquo;ヒトのさらなる可能性&amp;rdquo;を拡張するAIQ（アイキュー）株式会社（本社：東京都新宿区、代表取...</description>
+<dc:corp>AIQ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2021-07-20T17:15:02+09:00</dc:date>
+<date>2021-07-20</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000094.000037916.html">
+<title>取締役及び監査役就任のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000094.000037916.html</link>
+<description>[AIQ]
+[画像: https://prtimes.jp/i/37916/94/resize/d37916-94-174006-0.jpg ]
+
+プロファイリングAIでマーケットインサイトを分析し、LTVが高い潜在顧客の獲得を実現するAIQ（アイキュー）株式会社（本社：東京都千代...</description>
+<dc:corp>AIQ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2020-12-08T17:45:02+09:00</dc:date>
+<date>2020-12-08</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000069.000037916.html">
+<title>【購買体験はこう変わる】今をアップデートするピッチイベント vol.4</title>
+<link>https://prtimes.jp/main/html/rd/p/000000069.000037916.html</link>
+<description>[AIQ]
+[画像: https://prtimes.jp/i/37916/69/resize/d37916-69-718062-0.png ]
+
+プロファイリングAIでマーケットインサイトを分析し、LTVが高い潜在顧客の獲得を実現するAIQ（アイキュー）株式会社（本社：東京都千代...</description>
+<dc:corp>AIQ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2020-07-02T10:40:02+09:00</dc:date>
+<date>2020-07-02</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000059.000037916.html">
+<title>【6月24日開催】ポジティブ消費者ベネフィットAIリサーチサービスAigenicリリース直前イベント</title>
+<link>https://prtimes.jp/main/html/rd/p/000000059.000037916.html</link>
+<description>[AIQ]
+[画像1: https://prtimes.jp/i/37916/59/resize/d37916-59-586004-0.jpg ]
+
+
+プロファイリングAIでマーケットインサイトを分析し、LTVが高い潜在顧客の獲得を実現するAIQ（アイキュー）株式会社（本社：東京都千...</description>
+<dc:corp>AIQ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000056.000037916.html">
+<title>5月21日開催の「Morning Pitch （AI特集）」に当社取締役 渡辺が登壇いたしました。</title>
+<link>https://prtimes.jp/main/html/rd/p/000000056.000037916.html</link>
+<description>[AIQ]
+プロファイリングAIでマーケットインサイトを分析し、LTVが高い潜在顧客の獲得を実現するAIQ（アイキュー）株式会社（本社：東京都千代田区、代表取締役 高松睦、以下AIQ）は、ベンチャー企業と大企業の事業提携...</description>
+<dc:corp>AIQ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2020-05-21T17:45:12+09:00</dc:date>
+<date>2020-05-21</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000134.000121749.html">
+<title>国内企業のAI導入事例64件を、使われた業務別に分類した結果を公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000134.000121749.html</link>
+<description>[株式会社Emposy]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121749/134/121749-134-f8330619ba5bd128a1f8bf84bc67e682-2400x1260.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社Emposy</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000003.000188691.html">
+<title>個人情報漏洩に関する改めてのお詫びと、セキュリティ対策完了・確認方法のご案内について</title>
+<link>https://prtimes.jp/main/html/rd/p/000000003.000188691.html</link>
+<description>[株式会社アクセルファクター]
+株式会社アクセルファクター（本社：東京都豊島区、代表取締役：本成　善大、以下「当社」）は、2026年9月24日に発生した当社Webサイトサーバーへの不正アクセスによる個人情報漏洩につきまして、漏洩後の対応や...</description>
+<dc:corp>株式会社アクセルファクター</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000020.000194811.html">
+<title>外壁塗装の相場は、家の広さでどう変わる？名古屋の塗り替えショップ、4つの質問で金額の目安がわかるページを12月20日に公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000020.000194811.html</link>
+<description>[株式会社グラッド]
+[画像1: https://prcdn.freetls.fastly.net/release_image/194811/20/194811-20-7f86f394c6584cbbea15182a7497bbe1-1200x630.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>株式会社グラッド</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000236.000046857.html">
+<title>あなたのひと言に、AIライバーが声で応える。コメントから会話が広がるライブ配信アプリ「AI CAST」公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000236.000046857.html</link>
+<description>[株式会社Pictoria]
+[画像1: https://prcdn.freetls.fastly.net/release_image/46857/236/46857-236-e0de77b09c397e4ca02aea4b5cbbe09e-1672x941.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>株式会社Pictoria</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001545.000013125.html">
+<title>【グラッシェル札幌ステラプレイス店】2027年1月2日（土）より、ルタオのアントルメグラッセ専門店が贈る、「パルフェ ジャポネ -抹茶ベリー-」が新登場。</title>
+<link>https://prtimes.jp/main/html/rd/p/000001545.000013125.html</link>
+<description>[株式会社ケイシイシイ]
+　小樽洋菓子舗ルタオ（株式会社ケイシイシイ）がプロデュースするアントルメグラッセ・グラス専門店『グラッシェル』は、2027年1月2日（土）より、「パルフェ ジャポネ -抹茶ベリー-」の販売を開始いたします。...</description>
+<dc:corp>株式会社ケイシイシイ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000006694.000032953.html">
+<title>最大50連無料＆神聖結晶最大30個プレゼント！晴れ着姿の新ユニットも登場する年末年始キャンペーンをDMM GAMES『千年戦争アイギス』シリーズにて開催中！</title>
+<link>https://prtimes.jp/main/html/rd/p/000006694.000032953.html</link>
+<description>[合同会社EXNOA]
+[画像1: https://prcdn.freetls.fastly.net/release_image/32953/6694/32953-6694-153b54d52823b1f7ad4e8843a6d25a8a-1200x630.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds...</description>
+<dc:corp>合同会社EXNOA</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000004.000188674.html">
+<title>アーチェリー界に新たな応援文化を！愛知県アーチェリー協会×dela、公式応援ソング「放て！！」誕生</title>
+<link>https://prtimes.jp/main/html/rd/p/000000004.000188674.html</link>
+<description>[愛知県アーチェリー協会]
+[画像1: https://prcdn.freetls.fastly.net/release_image/188674/4/188674-4-3083e01f0961cd3b235a00a5403bb2d7-3508x2480.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>愛知県アーチェリー協会</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000934.000061261.html">
+<title>株式会社エンドレス　不用アクセサリー類回収・寄付のご報告（2026年11月）</title>
+<link>https://prtimes.jp/main/html/rd/p/000000934.000061261.html</link>
+<description>[株式会社エンドレス]
+ビーズやアクセサリーパーツなどの企画・製造・販売をする株式会社エンドレス（本社：東京都台東区、代表取締役：蕭(しょう)易風(えきふう)）では、SDGs（持続可能な開発目標）への取り組みの一環として、不用な...</description>
+<dc:corp>株式会社エンドレス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000400.000139789.html">
+<title>2027年初【PARCELLE JEWELRY】大丸札幌店（北海道札幌市）でPOP UP SHOPを開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000400.000139789.html</link>
+<description>[株式会社 PARCELLE]
+[画像1: https://prcdn.freetls.fastly.net/release_image/139789/400/139789-400-8a488402a8b0f6c6839a4057931f9e39-1638x1638.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社 PARCELLE</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000006696.000032953.html">
+<title>『御城プロジェクト:RE』謹賀新年キャンペーン開催！正月衣装の新城娘が登場！ログインで霊珠最大35個＆城娘2体をプレゼント！</title>
+<link>https://prtimes.jp/main/html/rd/p/000006696.000032953.html</link>
+<description>[合同会社EXNOA]
+[画像1: https://prcdn.freetls.fastly.net/release_image/32953/6696/32953-6696-50ca42200826ce26188937861d38b2c3-1200x630.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds...</description>
+<dc:corp>合同会社EXNOA</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000027.000168683.html">
+<title>サロン生まれのシャンプー「つるりんちょ。」×「うめきた温泉 蓮」。新しくなった3タイプを大浴場で試せる「つるりんちょ。の湯」を、大阪・うめきたで7日間開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000027.000168683.html</link>
+<description>[株式会社髪にドラマを]
+株式会社髪にドラマを（本社：大阪府大阪市阿倍野区、代表取締役：川畑賢太）は、2027年1月13日（水）から19日（火）までの7日間、うめきた温泉 蓮 Wellbeing Park（大阪市北区・グラングリーン大阪 南館）にて、...</description>
+<dc:corp>株式会社髪にドラマを</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000156.000033882.html">
+<title>450年続く横手のかまくらを次世代へ「ゆきんこキズナの雪国えんにち」開催に向け2027年1月1日から支援募集</title>
+<link>https://prtimes.jp/main/html/rd/p/000000156.000033882.html</link>
+<description>[Activ8株式会社]
+[画像: https://prcdn.freetls.fastly.net/release_image/33882/156/33882-156-e6abd7912a89eb40998f90647b33c139-2400x1600.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>Activ8株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000001.000195948.html">
+<title>【タイ国際航空】 セントレア発深夜便「TGでら夜便」の運航再開を記念し、 搭乗ゲートで記念品配布イベントを実施</title>
+<link>https://prtimes.jp/main/html/rd/p/000000001.000195948.html</link>
+<description>[タイ国際航空]
+[画像1: https://prcdn.freetls.fastly.net/release_image/195948/1/195948-1-2b3bbe5e808ae1ef2fca86ae323e02bb-1566x1046.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>タイ国際航空</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004232.000003639.html">
+<title>小説家・桐野夏生をスペシャルゲストに迎え、展覧会「Queer Art Lessons クィアな生とアートの星座」新春スペシャルトークイベントを開催！</title>
+<link>https://prtimes.jp/main/html/rd/p/000004232.000003639.html</link>
+<description>[株式会社パルコ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/3639/4232/3639-4232-4d2c9b255c0d07525d3595315777b8a7-1181x1476.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社パルコ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001477.000056982.html">
+<title>山崎夢羽、立石俊樹、滝澤諒、千歳まちが生出演！ミュージカル「仮面ライダーガヴ」開幕直前特番を1月3日（日）19時よりニコニコ生放送にて配信決定！</title>
+<link>https://prtimes.jp/main/html/rd/p/000001477.000056982.html</link>
+<description>[株式会社ドワンゴ ニコニコ事業本部]
+[画像: https://prcdn.freetls.fastly.net/release_image/56982/1477/56982-1477-d89409a736f9b1e2c66eb40c8fdfdfc0-1920x1080.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds...</description>
+<dc:corp>株式会社ドワンゴ ニコニコ事業本部</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000573.000040769.html">
+<title>『黒い砂漠MOBILE』新地域「ウルキタ」と神聖等級の原初の装備が登場</title>
+<link>https://prtimes.jp/main/html/rd/p/000000573.000040769.html</link>
+<description>[株式会社Pearl Abyss JP]
+韓国のゲーム開発会社Pearl Abyssは、同社が開発・サービスを手がける『黒い砂漠MOBILE』にて、12月29日（火）、新たなオープンワールド地域「ウルキタ」、神聖等級の「原初の装備」、そして新たな競争型PvEコン...</description>
+<dc:corp>株式会社Pearl Abyss JP</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000002995.000011305.html">
+<title>【モクシー東京錦糸町】 環境に配慮した宿泊施設に授与される国際エコラベル「グリーンキー (Green Key)」を2年連続で取得</title>
+<link>https://prtimes.jp/main/html/rd/p/000002995.000011305.html</link>
+<description>[マリオット・インターナショナル　ジャパン]
+マリオット・インターナショナルが展開するライフスタイルホテルモクシー東京錦糸町（東京都墨田区江東橋3-4-2、総支配人：高田恵）は、世界で最も歴史あるサステナビリティ認証制度のひとつである国際エコラベル...</description>
+<dc:corp>マリオット・インターナショナル　ジャパン</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000006701.000032953.html">
+<title>『モンスター娘TD～ボクは絶海の孤島でモン娘たちに溺愛されて困っています～』お正月イベント開催中！</title>
+<link>https://prtimes.jp/main/html/rd/p/000006701.000032953.html</link>
+<description>[合同会社EXNOA]
+[画像1: https://prcdn.freetls.fastly.net/release_image/32953/6701/32953-6701-39ff836c0dba83d69c9dd6bb46719fd8-1200x630.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds...</description>
+<dc:corp>合同会社EXNOA</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000156.000008991.html">
+<title>ボークス、「ファレホ スキッドマーカラー」全72色を発売！ 鮮やかな発色と自由な色作りを楽しめる、新しい水性ホビー用塗料</title>
+<link>https://prtimes.jp/main/html/rd/p/000000156.000008991.html</link>
+<description>[ボークス]
+　プラモデル・ホビー商品の企画、製造、小売を手掛けるボークス株式会社（本社・京都市下京区、1972年創業）は、スペインの塗料メーカー・ファレホ社が開発した新しい水性ホビー用塗料「ファレホ スキッドマーカ...</description>
+<dc:corp>ボークス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000718.000004256.html">
+<title>【愛媛・松山】P・SPO、水素カプセルを初導入　姫原店で12月26日から会員は追加料金なしで利用可能</title>
+<link>https://prtimes.jp/main/html/rd/p/000000718.000004256.html</link>
+<description>[三福グループ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/4256/718/4256-718-26391a338dc7c0ac76f1a275d58dba65-2639x1979.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>三福グループ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000016.000110956.html">
+<title>【1/30（土）、31（日）限定】福井県在住の小学生以下のお子様全員無料ご招待！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000016.000110956.html</link>
+<description>[株式会社福井ブローウィンズ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/110956/16/110956-16-6bfb36f136a2ae2dc655f5e2d0b0a32b-1921x1080.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社福井ブローウィンズ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001478.000056982.html">
+<title>access、sukekiyo、大槻ケンヂ、アイドル甲子園ほか追加決定！計45番組のライブがニコ生で配信【冬の音楽ライブ特集 ’26-’27】</title>
+<link>https://prtimes.jp/main/html/rd/p/000001478.000056982.html</link>
+<description>[株式会社ドワンゴ ニコニコ事業本部]
+[画像: https://prcdn.freetls.fastly.net/release_image/56982/1478/56982-1478-c5ca510b5e6701971952ab06d9654b4f-1920x1080.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds...</description>
+<dc:corp>株式会社ドワンゴ ニコニコ事業本部</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000020932.000007006.html">
+<title>1月より連載開始の人気ゲームコミカライズ作品『勝利の女神：NIKKE ～OVER ZONE～』オリジナルPVが、連載に先立ち公開！</title>
+<link>https://prtimes.jp/main/html/rd/p/000020932.000007006.html</link>
+<description>[株式会社KADOKAWA]
+株式会社KADOKAWA（本社：東京都千代田区）は、累計ダウンロード数4500万回突破の地上奪還ガンガールRPG『勝利の女神：NIKKE』初のゲーム内ストーリーを原作とする本格公式コミカライズ『勝利の女神：NIKKE ～OVE...</description>
+<dc:corp>株式会社KADOKAWA</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004490.000072793.html">
+<title>【岡山大学】事務職員から高度専門職（URA）への異動の辞令を交付～複線型人事制度の加速による職員の高度化を強化推進へ～</title>
+<link>https://prtimes.jp/main/html/rd/p/000004490.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4490/72793-4490-2dd5ae4c2a00fd8f9651964caa3143ac-1966x1122.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:32+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000770.000060406.html">
+<title>【香川ファイブアローズ】チュクゥディエベレ・マドゥアバム選手 契約満了のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000770.000060406.html</link>
+<description>[香川ファイブアローズ]
+いつも香川ファイブアローズを応援していただき、誠にありがとうございます。
+このたび、香川ファイブアローズでは、2026年12月29日をもちまして#28チュクゥディエベレ・マドゥアバム選手との契約が満了となりま...</description>
+<dc:corp>香川ファイブアローズ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004489.000072793.html">
+<title>【岡山大学】文部科学省・JST「先端研究基盤刷新事業（EPOCH）」の中国・四国地域の連携に向けた採択3大学意見交換会を開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000004489.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4489/72793-4489-a5f3cdc8ce910f08f35ccb905dd8062c-1960x1107.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000002.000196485.html">
+<title>平均年収1,000万円以上の上場企業96社のうち60社で、女性の平均賃金が男性の7割未満（正規雇用）</title>
+<link>https://prtimes.jp/main/html/rd/p/000000002.000196485.html</link>
+<description>[株式会社ＮＥＮＫＡ　ＪＡＰＡＮ]
+株式会社ＮＥＮＫＡ　ＪＡＰＡＮ（本社：大阪市港区、代表取締役：何 昌全）が運営する企業情報サイト「企業ごと」は、上場企業1,718社の有価証券報告書をもとに、企業の平均年収別に、正規雇用労働者の男女間賃...</description>
+<dc:corp>株式会社ＮＥＮＫＡ　ＪＡＰＡＮ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001538.000043465.html">
+<title>2026年の上場企業倒産は「トーシンHD」 の1社　コンプラ違反倒産が続き、5年連続で上場企業倒産が発生</title>
+<link>https://prtimes.jp/main/html/rd/p/000001538.000043465.html</link>
+<description>[株式会社帝国データバンク]
+[画像1: https://prtimes.jp/i/43465/1538/resize/d43465-1538-790433-pixta_140666327-0.jpg ]&lt;br/&gt;&lt;br/&gt;
+株式会社帝国データバンクは、2026年に発生した上場企業倒産の動向について調査を行った。
+
+SUMMARY
+202...</description>
+<dc:corp>株式会社帝国データバンク</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000107.000039299.html">
+<title>ホリイフードサービス、持ち帰り寿司業態「鮨桝」にてAIカメラのテスト導入を開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000107.000039299.html</link>
+<description>[ホリイフードサービス株式会社]
+[画像: https://prcdn.freetls.fastly.net/release_image/39299/107/39299-107-44a99e495b64447774f5d26e3b4adcdc-1672x941.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>ホリイフードサービス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000057.000102769.html">
+<title>【令和９年新年限定】神戸の生田神社にて新年限定御朱印５種を授与！！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000057.000102769.html</link>
+<description>[生田神社]
+1.令和９年１月限定御朱印について
+「むすび育む宮」生田神社（兵庫県・神戸市）にて令和９年１月１日（金）より、切り絵御朱印２種をはじめ新年限定の御朱印５種を授与いたします。
+[画像1: https://prcdn.freet...</description>
+<dc:corp>生田神社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000095.000059475.html">
+<title>ドローンスクール東京のハミングバード、駅探と業務提携　ドローンの人材育成と法人向け活用支援を共同展開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000095.000059475.html</link>
+<description>[株式会社ハミングバード]
+[画像1: https://prcdn.freetls.fastly.net/release_image/59475/95/59475-95-0753e49739331f35befa140b5fef9c4d-1169x1169.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>株式会社ハミングバード</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000125.000071607.html">
+<title>MUSINSA、今年の日本ポップアップに累計23万人が来場「MUSINSA Tokyo Pop-Up Store 2026」が盛況のうちに閉幕</title>
+<link>https://prtimes.jp/main/html/rd/p/000000125.000071607.html</link>
+<description>[株式会社 MUSINSA JAPAN]
+[画像1: https://prcdn.freetls.fastly.net/release_image/71607/125/71607-125-ddcb173f66532f6941b5afe3de84bb2d-592x397.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>株式会社 MUSINSA JAPAN</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004488.000072793.html">
+<title>【岡山大学】岡山大学総合技術部 TCカレッジ「令和8年度TC論文発表会（倉敷キャンパス）」を開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000004488.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4488/72793-4488-9b76983f31cc89453d7d6f8d1cb408de-1958x1114.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000310.000096552.html">
+<title>山本龍平選手 完全移籍加入のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000310.000096552.html</link>
+<description>[ザスパ群馬]
+このたび、レノファ山口FCに所属しております山本龍平選手の完全移籍での加入が決まりましたので、お知らせいたします。
+
+山本 龍平　Ryuhei YAMAMOTO
+[画像1: https://prcdn.freetls.fastly.net/release_image/9...</description>
+<dc:corp>ザスパ群馬</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001326.000079792.html">
+<title>「冬コミやライブの戦利品、折らずに帰れる？」ネップリもミニポスターも守る0.5mm厚の硬いクリアファイル『書類まもる君』シリーズ累計2万個突破</title>
+<link>https://prtimes.jp/main/html/rd/p/000001326.000079792.html</link>
+<description>[Fun Standard株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/79792/1326/79792-1326-c9954f3687a7bca464d47b655cf29eac-1920x1080.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>Fun Standard株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000003.000195869.html">
+<title>ユメノソラホールディングス、韓国の出版・コンテンツ企業Somy Media社を連結子会社化　アジア圏を中心にグローバル展開を加速</title>
+<link>https://prtimes.jp/main/html/rd/p/000000003.000195869.html</link>
+<description>[ユメノソラホールディングス株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/195869/3/195869-3-68537b37f2ffad32fb2d90b837c71c99-2362x430.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp...</description>
+<dc:corp>ユメノソラホールディングス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000475.000073671.html">
+<title>スライド生成AI「ChatSense」、パワポ内の図表の再利用を強化</title>
+<link>https://prtimes.jp/main/html/rd/p/000000475.000073671.html</link>
+<description>[株式会社ナレッジセンス]
+株式会社ナレッジセンス（本社：東京都港区、代表取締役CEO 門脇 敦司、以下ナレッジセンス）は、当社が提供する法人向けAIエージェント「ChatSense」のスライド生成AIにおいて、PowerPoint内のEMF形式の図もPNG...</description>
+<dc:corp>株式会社ナレッジセンス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000080.000150164.html">
+<title>2027年の成人の日は「1月11日（月祝）」。当日は、広島エリア最大級の1,000名を超える振袖着付け・ヘアメイクを実施します！はたちを迎えるお嬢様たちの取材も可能！《メディア取材受付中》</title>
+<link>https://prtimes.jp/main/html/rd/p/000000080.000150164.html</link>
+<description>[株式会社エスエーホールディングス]
+[画像1: https://prcdn.freetls.fastly.net/release_image/150164/80/150164-80-b6338bf854057007d572348be8ee0379-1500x1000.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社エスエーホールディングス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004487.000072793.html">
+<title>【岡山大学】文部科学省研究振興局長らが岡山大学を訪問～岡山大学未来医療創発研究所の取り組みについて意見交換～</title>
+<link>https://prtimes.jp/main/html/rd/p/000004487.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4487/72793-4487-4578d96a0e2c5baaed312fb29dc43cc2-1952x1121.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000173.000110773.html">
+<title>「世界大会 第3回グローバル米国株デモ取引大会」が閉幕</title>
+<link>https://prtimes.jp/main/html/rd/p/000000173.000110773.html</link>
+<description>[moomoo証券株式会社]
+moomoo証券株式会社（本社：東京都渋谷区、代表取締役 社長代行：小島譲）は、米国ナスダック（NASDAQ）取引所の協力のもとに開催された「投資の世界大会 第3回グローバル米国株デモ取引大会」が閉幕したことを受...</description>
+<dc:corp>moomoo証券株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000174.000053963.html">
+<title>「来年の春、日本から1週間」と話しかけるだけでクルーズ探し！ベルトラ、「VELTRAクルーズ」をChatGPTとClaudeで提供開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000174.000053963.html</link>
+<description>[ベルトラ株式会社]
+現地体験型アクティビティ専門予約サイト『ベルトラ』を運営するベルトラ株式会社（本社：東京都中央区、代表取締役社長：二木 渉）は、クルーズ旅行予約サービス「VELTRAクルーズ」のクルーズ検索を、対話型AIの...</description>
+<dc:corp>ベルトラ株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000990.000046341.html">
+<title>FDA 機内誌「DREAM3776 ”2027年冬号”」の発行について</title>
+<link>https://prtimes.jp/main/html/rd/p/000000990.000046341.html</link>
+<description>[FDA]
+　株式会社フジドリームエアラインズ(略称:FDA、本社:静岡県静岡市、代表取締役社長:本田 俊介)は、機内誌「DREAM3776 ”2027年冬号”」を発行し、2027年１月１日(金)より機内に搭載いたします。
+
+　今回の機内誌「...</description>
+<dc:corp>FDA</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000028.000116574.html">
+<title>【北海道奈井江町】月5万円からの車庫付き戸建て3棟で入居者募集。10年間の居住などを条件に、土地と建物を無償譲渡へ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000028.000116574.html</link>
+<description>[一般社団法人ないえ共奏ネットワーク]
+[画像1: https://prcdn.freetls.fastly.net/release_image/116574/28/116574-28-2f6bcf0981e9ddd9dfecd4a4a7fa5970-1280x670.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>一般社団法人ないえ共奏ネットワーク</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000254.000101362.html">
+<title>静岡市で2月開催「おいもフェス SHIZUOKA 2027」、出店者を1月19日（火）まで募集</title>
+<link>https://prtimes.jp/main/html/rd/p/000000254.000101362.html</link>
+<description>[株式会社nonii]
+株式会社nonii（本社：静岡県静岡市葵区、代表取締役：片寄裕介）は、2027年2月26日（金）から28日（日）までの3日間、静岡市駿河区のグランシップ広場で「おいもフェス SHIZUOKA 2027」を開催します。開催にあた...</description>
+<dc:corp>株式会社nonii</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000005633.000029501.html">
+<title>『田舎暮らしの本』とのコラボ特番！ 東野＆河井がおすすめの移住先の魅力を深掘り『東野ぶらぶらチーキーズ移住するならこんなまちSP』BSよしもと1月1日（金）20:00～21:00放送（TVer配信中）</title>
+<link>https://prtimes.jp/main/html/rd/p/000005633.000029501.html</link>
+<description>[吉本興業株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/29501/5633/29501-5633-ad464532d1c36afdd07023af2766717d-3873x2582.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>吉本興業株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000076.000034424.html">
+<title>青森の伝統「ねぶた」と大阪のたこ焼がコラボ！たこ家道頓堀くくる エキマルシェ大阪ウメスト店にねぶた師・北村麻子氏制作の「ねぶたこ」が新登場！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000076.000034424.html</link>
+<description>[白ハト食品工業株式会社]
+白ハト食品工業株式会社（本社：大阪府守口市／代表取締役社長：永尾俊一）が運営する たこ家道頓堀くくるでは、2026年12月22日（火）よりエキマルシェ大阪ウメスト店に、青森のねぶた師・北村麻子氏に制作いただ...</description>
+<dc:corp>白ハト食品工業株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000007.000090608.html">
+<title>妊活・不妊治療における対話をサポートする「くぷるカード」、不妊治療専門医や当事者らが参加した活用動画4本を公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000007.000090608.html</link>
+<description>[一般社団法人ライフキャリア妊活サポート・モリーブ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/90608/7/90608-7-1db648c5a9113d6f0bb0381d5b4831a3-1806x1056.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp;...</description>
+<dc:corp>一般社団法人ライフキャリア妊活サポート・モリーブ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:40:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000040.000009020.html">
+<title>＜ミガキファーム＞完熟ミガキイチゴがぎっしり！2027年1月2日（土）よりいちご狩り農園「MIGAKI FARM（ミガキファーム）」に2種類の名物パフェが登場</title>
+<link>https://prtimes.jp/main/html/rd/p/000000040.000009020.html</link>
+<description>[GRA]
+株式会社GRA（本社：宮城県亘理郡山元町、代表取締役CEO：岩佐大輝）が運営する観光いちご農園「MIGAKI FARM（ミガキファーム）」は、2027年1月2日（土）より、今シーズンのいちご狩り、および併設ショップ・カフ...</description>
+<dc:corp>GRA</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000006.000175235.html">
+<title>【KANEYO・郡山市】KANEYOグループ全社表彰式「プライドアワード」を12/19開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000006.000175235.html</link>
+<description>[株式会社KANEYO]
+[画像: https://prcdn.freetls.fastly.net/release_image/175235/6/175235-6-e275c512bc0fe91af40b08ffb6e42f27-3900x2197.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp...</description>
+<dc:corp>株式会社KANEYO</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000212.000018498.html">
+<title>【イベントレポート】マタニティフード協会ミニイベントに出展｜フォトブックが来場者アンケート1位に！カレンダー・patapataも人気</title>
+<link>https://prtimes.jp/main/html/rd/p/000000212.000018498.html</link>
+<description>[株式会社アスカネット]
+株式会社アスカネット（代表取締役社長：村上 大吉朗、本社：広島県広島市、東証グロース：2438）のフォトブック事業部は、2026年12月19日（土）に有明ガーデンモールで開催された「マタニティフード協会ミニイベ...</description>
+<dc:corp>株式会社アスカネット</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000956.000032901.html">
+<title>冬の園内を彩る　「アイスチューリップ」5分咲き　まもなく見頃（国営ひたち海浜公園）</title>
+<link>https://prtimes.jp/main/html/rd/p/000000956.000032901.html</link>
+<description>[一般財団法人公園財団　Parks Japan F.]
+[画像1: https://prcdn.freetls.fastly.net/release_image/32901/956/32901-956-3da72138946c8bf6b6c5c86d91cb420d-3900x2599.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>一般財団法人公園財団　Parks Japan F.</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000210.000024774.html">
+<title>【NOSE SHOP 2026年下半期ニュース】ニッチフレグランス専門店「NOSE SHOP（ノーズショップ）」のPOP-UP出店や注目を集めた新ブランドまで。下半期の活動をまとめてレポート！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000210.000024774.html</link>
+<description>[NOSE SHOP株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/24774/210/24774-210-801d5b30de7a79f30ecdc0513c32d1d7-1701x1276.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>NOSE SHOP株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001292.000012419.html">
+<title>【ネイティブキャンプ留学】新たな留学エリア「マレーシア・クアラルンプール」のスクールを追加</title>
+<link>https://prtimes.jp/main/html/rd/p/000001292.000012419.html</link>
+<description>[株式会社ネイティブキャンプ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/12419/1292/12419-1292-c91245efdbc89a51cdd7a0a2009ea4b4-1536x1024.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社ネイティブキャンプ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000056.000043818.html">
+<title>先輩カップルに相談しながら結婚式場を探せる「はなちゃん」【結婚式準備サイトCORDY】</title>
+<link>https://prtimes.jp/main/html/rd/p/000000056.000043818.html</link>
+<description>[株式会社ハイパードライブ]
+結婚式準備サイトCORDY（コーディ）は、2027年1月、先輩カップルに相談しながらSNS感覚で結婚式場を探したり結婚式全般の相談ができるコミュニティアプリ「はなちゃん」をローンチいたします。
+[画像1: https://p...</description>
+<dc:corp>株式会社ハイパードライブ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000330.000080352.html">
+<title>スペースデータ、林野火災の燃え広がりとヘリ消火の効果を条件ごとに比べる意思決定支援機能を開発</title>
+<link>https://prtimes.jp/main/html/rd/p/000000330.000080352.html</link>
+<description>[株式会社スペースデータ]
+株式会社スペースデータ（本社：東京都港区、代表取締役社長：佐藤航陽、以下「スペースデータ」）は、宇宙AIプラットフォーム「SpaceBrain（スペースブレイン）」の技術を用いて、林野火災の燃え広がりと、ヘリ...</description>
+<dc:corp>株式会社スペースデータ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000312.000038159.html">
+<title>伊豆・城ヶ崎海岸のニューヨークランプミュージアム&amp;フラワーガーデンで「アイスチューリップ」開花！色とりどりの品種3,500球が、もうすぐ見頃に！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000312.000038159.html</link>
+<description>[株式会社伊豆シャボテン公園]
+[画像1: https://prcdn.freetls.fastly.net/release_image/38159/312/38159-312-cafd9b50b7e8cb0bcc0b5f78048414ce-2126x1004.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社伊豆シャボテン公園</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000003442.000021078.html">
+<title>正月ボケ対策！年内に予約だけでも済ませるのがおすすめ！年明け実施のイベント案内</title>
+<link>https://prtimes.jp/main/html/rd/p/000003442.000021078.html</link>
+<description>[TAC株式会社]
+&lt;h2 class=&quot;pr-header--highlight&quot;&gt;＜一級建築士 学科対策＞問題文読み取りのワナ&lt;/h2&gt;[画像1: https://prcdn.freetls.fastly.net/release_image/21078/3442/21078-3442-8d967d40a37298fb35f19f3f8734bc35-560x35...</description>
+<dc:corp>TAC株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000007954.000005397.html">
+<title>『セガNET麻雀 MJ』2027年1月6日（水）19時より “2027新春！MJ王決定戦”を生配信！” を生配信！</title>
+<link>https://prtimes.jp/main/html/rd/p/000007954.000005397.html</link>
+<description>[株式会社セガ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/5397/7954/5397-7954-4b0c2879489c5540aa7e4e585358a874-900x506.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>株式会社セガ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000036.000079667.html">
+<title>【Veritas In Silico】エーザイよりがん治療薬候補「E7766」の全世界独占ライセンス権を取得</title>
+<link>https://prtimes.jp/main/html/rd/p/000000036.000079667.html</link>
+<description>[株式会社 Veritas In Silico]
+株式会社Veritas In Silico（本社：東京都品川区、代表取締役社長：中村慎吾、以下「VIS」）は、エーザイ株式会社との間でライセンス契約を締結し、同社が創製したがん治療薬候補「E7766」について、全世界を対象...</description>
+<dc:corp>株式会社 Veritas In Silico</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000004.000193753.html">
+<title>ELFBAR公式LINE運用開始・10%OFFクーポン配布とELFBAR 天六店年末年始休業・2027年1月4日営業再開予定</title>
+<link>https://prtimes.jp/main/html/rd/p/000000004.000193753.html</link>
+<description>[ナインファイヤー株式会社]
+ELFBAR Japanは2026年12月29日（火）、公式LINEアカウント「ELFBAR Japan 公式」（LINE ID：@elfbarjapan）の正式運用を開始いたしました。友だち追加特典として、Amazon「ELFBAR JAPAN 公式ストア」の全モデルに...</description>
+<dc:corp>ナインファイヤー株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000007952.000005397.html">
+<title>『NGS ヘッドライン WAVE』12月29日（火）21時より配信！ 1月のアップデート情報をお届け！「2027年ロードマップ」も公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000007952.000005397.html</link>
+<description>[株式会社セガ]
+株式会社セガは、好評サービス中のオンラインRPG『PSO2 ニュージェネシス ver.2（以下、NGS ver.2）』について、2026年12月29日（火）21:00より、公式番組『NGS ヘッドライン WAVE』を配信します。
+[画像1: https...</description>
+<dc:corp>株式会社セガ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000351.000110808.html">
+<title>【調査レポート】Web関連企業の80％が「AI時代のキャリアに不安を感じている」と回答</title>
+<link>https://prtimes.jp/main/html/rd/p/000000351.000110808.html</link>
+<description>[株式会社BOTANICO]
+[画像: https://prcdn.freetls.fastly.net/release_image/110808/351/110808-351-38afe7bf2ec331053527a543fc160db2-380x117.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>株式会社BOTANICO</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004486.000072793.html">
+<title>【岡山大学】岡山大学「第9回金光功労賞・第6回金光奨励賞・第9回金光賞」の授賞式を開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000004486.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4486/72793-4486-cfe903fa37720a8511728f7657de1139-1953x1116.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004485.000072793.html">
+<title>【岡山大学】岡山大学グッドジョブセンター業務体験会を実施～いちょう並木の清掃を通じてD＆Iを考える～</title>
+<link>https://prtimes.jp/main/html/rd/p/000004485.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4485/72793-4485-aaea7ff8e557015c159ee77b56f07373-1952x1116.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004300.000003860.html">
+<title>マルイのネット通販「マルイウェブチャル」で新春セール！元日から3日間、エポスカード利用で10％OFF『ネット通販限定 マルコとマルオの3日間』開催！</title>
+<link>https://prtimes.jp/main/html/rd/p/000004300.000003860.html</link>
+<description>[株式会社丸井グループ]
+株式会社丸井（東京都中野区、代表取締役社長：青野 真博）は、マルイのネット通販「マルイウェブチャネル」限定で、2027年1月1日（金）～1月3日（日）の間、エポスカード会員さまご優待キャンペーン『ネット通販...</description>
+<dc:corp>株式会社丸井グループ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000002.000166148.html">
+<title>広島発のクロワッサン専門店「amelaterie」、全国のカフェ・ホテル向け卸サンプル申込窓口を新設</title>
+<link>https://prtimes.jp/main/html/rd/p/000000002.000166148.html</link>
+<description>[株式会社amelaterie]
+[画像1: https://prcdn.freetls.fastly.net/release_image/166148/2/166148-2-1095af10e9f8e26721b45593730f675a-600x900.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp;...</description>
+<dc:corp>株式会社amelaterie</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001188.000006324.html">
+<title>渋谷駅徒歩6分の閑静なエリアに65平方メートル 超のラグジュアリーアパートメント『SHOGUN PRIVATE RESIDENCE Shibuya Sakuragaoka』が2026年12月30日(水)にオープン</title>
+<link>https://prtimes.jp/main/html/rd/p/000001188.000006324.html</link>
+<description>[CROOZ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/6324/1188/6324-1188-439a08a29d3f5378767e5485312c6532-3900x2600.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>CROOZ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000004.000184410.html">
+<title>「紹介会社からの推薦が集まらない」採用企業と、求人をシェアリングするRAへ。推薦の判断材料まで伝わる無料の求人票作成ツールを更新</title>
+<link>https://prtimes.jp/main/html/rd/p/000000004.000184410.html</link>
+<description>[agent union株式会社]
+agent union株式会社（本社：東京都新宿区、代表取締役：錦戸時生）は、無料の求人票作成ツール「求人票作成エージェント」を2026年12月に更新しました。人材紹介会社からの推薦を増やしたい採用企業と、求人シェ...</description>
+<dc:corp>agent union株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000318.000039659.html">
+<title>【KEIYO 2027年初売りセール】元日は全商品ポイント20倍！2027年を記念したお年玉2,027円OFFクーポンを配布！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000318.000039659.html</link>
+<description>[KEIYO]
+[画像1: https://prcdn.freetls.fastly.net/release_image/39659/318/39659-318-b7aac2fcf7c691a64198b5f5f3666274-1600x1124.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>KEIYO</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004141.000025003.html">
+<title>【大丸神戸店】話題のスイーツブランドが集結！「バイヤーズセレクション」に〈Ramely〉と〈グラマシーニューヨーク〉が登場</title>
+<link>https://prtimes.jp/main/html/rd/p/000004141.000025003.html</link>
+<description>[株式会社　大丸松坂屋百貨店]
+大人気のスイーツブランドが大丸神戸店の1階メインステージ横特設会場に期間限定で登場する「バイヤーズセレクション」。
+12月は、注目のスイーツブランド〈Ramely〉が大丸神戸店に再び登場！さらに、上質な味わ...</description>
+<dc:corp>株式会社　大丸松坂屋百貨店</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000009.000141746.html">
+<title>【累計13万5,815人が参加】無料オンライン講座「やさしい帝王学」第34期を1月5日から開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000009.000141746.html</link>
+<description>[株式会社多聞]
+株式会社多聞（東京都中央区、代表取締役：島村仗志）は、2027年1月5日（火）から1月18日（月）にかけて、初心者向けの無料オンライン講座「やさしい帝王学 5daysチャレンジプログラム」第34期を全5回にわたり開...</description>
+<dc:corp>株式会社多聞</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004484.000072793.html">
+<title>【岡山大学】岡山大学附属特別支援学校高等部で「タペストリーワークショップ」を開催～生徒たちが光の軌跡で描く、世界に一つだけのアート作品～</title>
+<link>https://prtimes.jp/main/html/rd/p/000004484.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4484/72793-4484-21e89f7287876be240babe9198a06c68-1954x1110.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000019.000174088.html">
+<title>フリースタイルバスケットボール全国大会「GroovMix」10周年、yu-taが史上初の連覇・3度目の日本一に</title>
+<link>https://prtimes.jp/main/html/rd/p/000000019.000174088.html</link>
+<description>[株式会社TOKO]
+BALLMAN UNION（株式会社TOKO）が主催するフリースタイルバスケットボール全国大会「GroovMix」は、2026年12月20日（日）、東京・門前仲町のHYPERMIXにて、10周年シーズンの日本一決定戦 「GroovMix 2K26 Champio...</description>
+<dc:corp>株式会社TOKO</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000360.000067873.html">
+<title>「くるみん認定」取得のおしらせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000360.000067873.html</link>
+<description>[三井住友DSアセットマネジメント株式会社]
+三井住友DSアセットマネジメント株式会社（所在地：東京都港区、代表取締役社長 兼 CEO：荻原亘、以下「当社」）は、仕事と子育ての両立を支援する取り組みが評価され、厚生労働省より「くるみん認定」を取得しま...</description>
+<dc:corp>三井住友DSアセットマネジメント株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-26T03:10:02+09:00</dc:date>
+<date>2026-12-26</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000009.000129836.html">
+<title>YAMAHA C6Xが月額550円から！グランドピアノ7台を常設するピアノレンタルスタジオが都度利用料金を最大約42％値下げ｜名古屋・金山｜24時間営業</title>
+<link>https://prtimes.jp/main/html/rd/p/000000009.000129836.html</link>
+<description>[株式会社モイホール]
+名古屋市内で24時間営業のピアノレンタルスタジオを展開する「just me studio」は、Steinway &amp;amp; Sons B-211を1台、YAMAHA C6Xを6台、計7台のグランドピアノを常設する金山店「just me studio 金山 Chapter.2」...</description>
+<dc:corp>株式会社モイホール</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004483.000072793.html">
+<title>【岡山大学】「光創ネクサス」第9回ミーティングを開催～サンゴ研究と韓国研究交流から広がる異分野・国際連携～</title>
+<link>https://prtimes.jp/main/html/rd/p/000004483.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4483/72793-4483-2e3b2341692b9f3ea8993310aa5c93aa-1957x1117.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000217.000059603.html">
+<title>ヒロクリニック、NIPT受検前の「検査範囲」確認を呼びかける啓発レポートを公開 ― 海外論文が示す、13・18・21番染色体以外の変化と受検前の3つの確認事項</title>
+<link>https://prtimes.jp/main/html/rd/p/000000217.000059603.html</link>
+<description>[医療法人社団福美会]
+[画像1: https://prcdn.freetls.fastly.net/release_image/59603/217/59603-217-2daf2a261c8186c00c9d4dd7808692d2-1920x1280.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>医療法人社団福美会</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000076.000155520.html">
+<title>AI検索対策の海外事例100件をまとめた白書を無料公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000076.000155520.html</link>
+<description>[株式会社ブランディングワークス]
+株式会社ブランディングワークス（本社: 千葉県柏市、代表取締役: 根谷泰順、以下「当社」）は、「AI検索対策 海外事例白書2026」を無料で公開しました。
+
+海外企業の取り組み90件と、大学・企業の研究10件を収録...</description>
+<dc:corp>株式会社ブランディングワークス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000054.000138121.html">
+<title>販売開始直前の筋トレ・シミュレーションゲーム『むっちゃマッチョ』、プレイ動画第二弾を公開！同じ胸トレでも、腕の育ち方が変わる</title>
+<link>https://prtimes.jp/main/html/rd/p/000000054.000138121.html</link>
+<description>[IZUTSUYA Inc.]
+3Dデータプラットフォーム「3Dasset.io」（https://3dasset.io/）を運営する株式会社IZUTSUYA（本社：東京都中央区新富、以下「IZUTSUYA」）は、デジタルツインとAIを活用して開発を進めるPC向け筋トレ・シミュレ...</description>
+<dc:corp>IZUTSUYA Inc.</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000635.000141380.html">
+<title>【12/31配信開始】元AKB48・横道侑里、平田梨奈、川原美咲ら出演！チバテレ放送のショートドラマ3作品が縦型アプリ「タテドラ」に登場</title>
+<link>https://prtimes.jp/main/html/rd/p/000000635.000141380.html</link>
+<description>[株式会社BUZZ GROUP]
+[画像1: https://prcdn.freetls.fastly.net/release_image/141380/635/141380-635-41889114da20dc626d9a0f6e2f95263e-1344x756.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds...</description>
+<dc:corp>株式会社BUZZ GROUP</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000001.000197344.html">
+<title>仲里依紗・ロバート秋山のローカルバラエティ番組「仲里依紗の長崎フリータイム」放送10回記念！番組オリジナルTシャツが登場！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000001.000197344.html</link>
+<description>[株式会社テレビ長崎]
+株式会社テレビ長崎は、ローカルバラエティ番組「仲里依紗の長崎フリータイム」の放送10回を記念して、番組オリジナルTシャツの受注販売を2026年12月22日（火）より開始しました。
+
+[画像1: https://prcdn.freetl...</description>
+<dc:corp>株式会社テレビ長崎</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000477.000038948.html">
+<title>【アートかビーフンか白厨】立花ハジメ＋Hm、jan and naomi、DJ STRAND、su (ripslyme)らが出演。ジャンルを超えた音楽イベント「wit」が1月31日（日）に開催。</title>
+<link>https://prtimes.jp/main/html/rd/p/000000477.000038948.html</link>
+<description>[株式会社The Chain Museum]
+[画像1: https://prcdn.freetls.fastly.net/release_image/38948/477/38948-477-967b828a2576ba6d546dc72c3dacf1f7-1920x1080.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社The Chain Museum</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000091.000118153.html">
+<title>1979年以前の旧車は1台あたりの入札数が全体の約2倍、2000年代の車を底に「古いほど入札が集まる」傾向に</title>
+<link>https://prtimes.jp/main/html/rd/p/000000091.000118153.html</link>
+<description>[クイック・ネットワーク株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/118153/91/118153-91-b129c642dcdd084277ec9c4792c5fa52-1075x650.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>クイック・ネットワーク株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000039.000173985.html">
+<title>常識にとらわれない禅の心を伝える「禅と根付」展</title>
+<link>https://prtimes.jp/main/html/rd/p/000000039.000173985.html</link>
+<description>[佐川印刷株式会社]
+清宗根付館は、現代根付を中心に根付を専門に紹介する美術館として企画展を開催しています。
+根付にはさまざまな魅力がありますが、今回の企画展では「しゃれ心」をテーマに、常識にとらわれない禅の心、人生の機...</description>
+<dc:corp>佐川印刷株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001561.000036112.html">
+<title>#7 コービー・マキューエン選手 契約のご報告</title>
+<link>https://prtimes.jp/main/html/rd/p/000001561.000036112.html</link>
+<description>[琉球ゴールデンキングス]
+[画像1: https://prcdn.freetls.fastly.net/release_image/36112/1561/36112-1561-d9b52562cdef52809b11b98c7cd5f5d3-1920x1080.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>琉球ゴールデンキングス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000001.000197503.html">
+<title>ラップスタア誕生準優勝のラッパーMC小法師が運営する事務所から福井発の音楽レーベル「おひるねぽしぇっと」の事業を譲受｜芸能事務所として再出発</title>
+<link>https://prtimes.jp/main/html/rd/p/000000001.000197503.html</link>
+<description>[合同会社USE CASE]
+合同会社USE CASE(https://www.usecase.jp/)（本社：福井県福井市、代表：南部湧祐）は、ラッパーとして活躍するMC小法師が運営し、HIPHOPレーベル「来福RECORDS」や映像制作事業を手がける来福Entertainment合同...</description>
+<dc:corp>合同会社USE CASE</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000645.000158730.html">
+<title>少数株ドットコム、創業者・山中裕　読書会「中神康議『投資される経営 売買される経営』を読む」を2月24日に開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000645.000158730.html</link>
+<description>[少数株ドットコム株式会社]
+非上場企業の株式流動化プラットフォームを運営する少数株ドットコム株式会社（本社：東京都練馬区、代表取締役会長：山中 裕、以下「当社」）は、2027年2月24日17時より、『投資される経営 売買される経営』（中...</description>
+<dc:corp>少数株ドットコム株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000275.000019564.html">
+<title>デリケートな部位のくすみ・黒ずみに特化したメラニンケア専門店。「Dr. Melanin Labo TOKYO」渋谷がオープン1周年</title>
+<link>https://prtimes.jp/main/html/rd/p/000000275.000019564.html</link>
+<description>[株式会社FTG Company]
+株式会社FTG Company（本社：東京都目黒区、代表取締役社長：森川誠）が運営するメラニンケア専門店「Dr. Melanin Labo TOKYO」渋谷（https://www.instagram.com/melaninlabo_/）は、2026年12月21日（月）にオー...</description>
+<dc:corp>株式会社FTG Company</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000142.000183816.html">
+<title>『中国近現代史 清朝末期から21世紀の強国化まで』中村元哉 著 読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000142.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は、中村元哉氏の著書『中国近現代史 清朝末期から21世紀の強国化まで』（中央公論新社〈中公新書〉、2026年）をテーマとした読書会を開催します。なお...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000001.000197499.html">
+<title>サプリ利用者の約3割が『効いているか分からない』。主要成分の配合量を公開するサプリ『Yutakura』1月9日販売開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000001.000197499.html</link>
+<description>[ユタクラ株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/197499/1/197499-1-f48a6756665a57c7221bc0be4374a55a-1536x1024.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>ユタクラ株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:15:17+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000041.000041586.html">
+<title>「あとふる(R)」に関するISホールディングスとの特許ライセンス契約締結のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000041.000041586.html</link>
+<description>[株式会社電算]
+株式会社電算（本社：東京都中央区、代表取締役：河野 純）および dsn あとふる株式会社（本社：東京都中央区、代表取締役：伊藤 毅）は、ふるさと納税サービス「あとふる」の提供について、株式会社ISホールディ...</description>
+<dc:corp>株式会社電算</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000037.000176317.html">
+<title>比較・レビューサイトのプロベル、オウンドメディア「TODOKERU」を開設。発注企業・掲載企業の声を記事で発信</title>
+<link>https://prtimes.jp/main/html/rd/p/000000037.000176317.html</link>
+<description>[株式会社プロベル]
+法人向けサービスの比較・レビューサイト「プロベル」を運営する株式会社プロベル（本社：愛知県名古屋市、代表取締役：竹村 優）は、2026年12月、オウンドメディア「TODOKERU」（https://probel.co.jp/media/）...</description>
+<dc:corp>株式会社プロベル</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000351.000020935.html">
+<title>【千葉・香取】高さ2.35mの「光る門松」が登場。おふろcafe かりんの湯で迎える2027年</title>
+<link>https://prtimes.jp/main/html/rd/p/000000351.000020935.html</link>
+<description>[THE FARM]
+[画像1: https://prcdn.freetls.fastly.net/release_image/20935/351/20935-351-c53938c750dee251e14b061b99e2b952-1920x1280.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>THE FARM</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004482.000072793.html">
+<title>【岡山大学】拡張生態系の「現在地」と「可能性」を確かめる　ソニーCSL／社団法人シネコカルチャー舩橋真俊氏が新見市のシネコカルチャー実証圃場を視察</title>
+<link>https://prtimes.jp/main/html/rd/p/000004482.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4482/72793-4482-1ad1cc23951b681ce84305d29040cb64-1941x1110.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000129.000121749.html">
+<title>領収書をLINEで送る立替精算、3か月の運用結果とAIの読み間違いを公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000129.000121749.html</link>
+<description>[株式会社Emposy]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121749/129/121749-129-326d3f11daa29b62c95eb4ba144a5079-2400x1260.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社Emposy</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004481.000072793.html">
+<title>【岡山大学】岡山大学が共同実証に参画した輸出管理AIエージェント「TRAFEED」が2026年度グッドデザイン賞を受賞～岡山大学の実務知見と共同実証の成果が、AIによる輸出管理業務の高度化に貢献～</title>
+<link>https://prtimes.jp/main/html/rd/p/000004481.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4481/72793-4481-121ecbca7221e25ac6d45a61aae93856-1954x1114.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000036.000168621.html">
+<title>日本映画撮影監督協会 第70回 撮影新人賞『三浦賞』並びに第35回『JSC賞』の受賞者が決定。</title>
+<link>https://prtimes.jp/main/html/rd/p/000000036.000168621.html</link>
+<description>[協同組合日本映画撮影監督協会]
+　このたび、第70回日本映画撮影監督協会撮影新人賞『三浦賞』と第35回『JSC賞』の受賞者が
+決定しました。
+三浦賞
+受賞者・・・・岩渕　隆斗 氏（いわぶち　りゅうと）
+対象作品・・・『火の華』　
+○　三浦賞委...</description>
+<dc:corp>協同組合日本映画撮影監督協会</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:45:18+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000139.000183816.html">
+<title>『1日1ページ、読むだけで身につく世界の教養365 人物編』デイヴィッド・S・キダー、ノア・D・オッペンハイム 著 読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000139.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は、デイヴィッド・S・キダー（David S. Kidder）氏とノア・D・オッペンハイム（Noah D. Oppenheim）氏の著書『1日1ページ、読むだけで身につく世界の...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000636.000158730.html">
+<title>少数株ドットコム、創業者・山中裕　読書会「淺羽茂・山野井順一『ファミリー企業の戦略原理』を読む」を2月1日に開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000636.000158730.html</link>
+<description>[少数株ドットコム株式会社]
+非上場企業の株式流動化プラットフォームを運営する少数株ドットコム株式会社（本社：東京都練馬区、代表取締役会長：山中 裕、以下「当社」）は、2027年2月1日17時より、『ファミリー企業の戦略原理　継続と革新...</description>
+<dc:corp>少数株ドットコム株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000238.000031814.html">
+<title>上流職種の単価が上昇中！　IT案件市況動向レポート2026年11月版を公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000238.000031814.html</link>
+<description>[株式会社アイデンティティー]
+　ITフリーランスエンジニアの案件・求人サイト「テクフリ」（https://freelance.techcareer.jp/）を運営する株式会社アイデンティティー（東京都港区、代表取締役：今野 力、以下「当社」）は、テクフリのデータ...</description>
+<dc:corp>株式会社アイデンティティー</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000180.000122970.html">
+<title>Earth hacks、kotohaと協業し、世界のことばと脱炭素を掛け合わせた体験型企画を展開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000180.000122970.html</link>
+<description>[Earth hacks株式会社]
+　Earth hacks株式会社（本社：東京都渋谷区、代表取締役社長CEO：関根澄人、以下「Earth hacks」）は、一般社団法人kotohaと協業し、世界のことばや文化を入り口に、若い世代が脱炭素（デカボ）を身近に感じ、日...</description>
+<dc:corp>Earth hacks株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000050.000051991.html">
+<title>シリコーン素材採用のカラコンブランド【𝐎𝐍𝐄 𝐃𝐎𝐋𝐋.(ワンドール)】から、回らない水光デザインの新シリーズが登場୨୧ イメージモデルはREIRIE 黒宮れいさん </title>
+<link>https://prtimes.jp/main/html/rd/p/000000050.000051991.html</link>
+<description>[株式会社エース]
+[画像1: https://prcdn.freetls.fastly.net/release_image/51991/50/51991-50-f2892a5bebcaa7c64763749a4e84ef3a-750x375.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp;...</description>
+<dc:corp>株式会社エース</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000102.000183816.html">
+<title>『The Missing Wealth of Nations』ガブリエル・ズックマン （Gabriel Zucman）著 論文読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000102.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は、ノーベル経済学賞の有力候補と目されるパリ経済学校／カリフォルニア大学バークレー校のガブリエル・ズックマン（Gabriel Zucman）教授の論文「The...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000101.000183816.html">
+<title>『Income and Wealth Heterogeneity in the Macroeconomy』ペール・クルセル （Per Krusell）著 論文読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000101.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は、2026年ノーベル経済学賞の選考でスウェーデン王立科学アカデミー選考委員会の事務局長を務めたストックホルム大学国際経済研究所（IIES）のペール...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000632.000158730.html">
+<title>少数株ドットコム、創業者・山中裕　読書会「江川雅子『現代コーポレートガバナンス』を読む」を1月20日に開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000632.000158730.html</link>
+<description>[少数株ドットコム株式会社]
+非上場企業の株式流動化プラットフォームを運営する少数株ドットコム株式会社（本社：東京都練馬区、代表取締役会長：山中 裕、以下「当社」）は、2027年1月20日17時より、『現代コーポレートガバナンス　戦略・...</description>
+<dc:corp>少数株ドットコム株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000098.000183816.html">
+<title>『Income Inequality in the United States, 1913-1998』トマ・ピケティ （Thomas Piketty）著 論文読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000098.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は、ノーベル経済学賞の有力候補と目されるパリ経済学校のトマ・ピケティ（Thomas Piketty）教授の論文「Income Inequality in the United States, 191...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000627.000158730.html">
+<title>少数株ドットコム、創業者・山中裕　読書会「田中亘『企業買収と防衛策』を読む」を1月12日に開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000627.000158730.html</link>
+<description>[少数株ドットコム株式会社]
+非上場企業の株式流動化プラットフォームを運営する少数株ドットコム株式会社（本社：東京都練馬区、代表取締役会長：山中 裕、以下「当社」）は、2027年1月12日17時より、『企業買収と防衛策』（田中亘 著、商事...</description>
+<dc:corp>少数株ドットコム株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000074.000183816.html">
+<title>『TRANSIT 62号 ジョージア・アルメニア・アゼルバイジャン コーカサスが呼んでいる！』読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000074.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は『TRANSIT 62号 ジョージア・アルメニア・アゼルバイジャン コーカサスが呼んでいる！』（ユーフォリアファクトリー編）をテーマとした読書会を開催...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000073.000183816.html">
+<title>『アゼルバイジャンを知るための67章』廣瀬陽子 編著 読書会開催のお知らせ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000073.000183816.html</link>
+<description>[AIマネー大学株式会社]
+AIマネー大学株式会社（本社：東京都練馬区、以下「当社」）は『アゼルバイジャンを知るための67章』（廣瀬陽子編著）をテーマとした読書会を開催いたします。なお、本読書会の講師は、弊社のコンサルタント兼学...</description>
+<dc:corp>AIマネー大学株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000060.000195288.html">
+<title>蓄電所（系統用蓄電池）が安く充電できる、電気の値段が0.01円の時間　2026年4月～12月23日は四国で528.5時間、東京で57時間と管区で大きな差</title>
+<link>https://prtimes.jp/main/html/rd/p/000000060.000195288.html</link>
+<description>[サイエンスエックス株式会社]
+サイエンスエックス株式会社（東京都中央区、代表取締役 中島晋也）は、電気の値段が0.01円（キロワット時あたり）まで下がった時間を、北海道から九州まで9つの管区ごとに数えました。電気そのものを売り買いす...</description>
+<dc:corp>サイエンスエックス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000007.000196235.html">
+<title>使用済みクリアホルダー回収活動「PRE-LOVED HOLDER」の開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000007.000196235.html</link>
+<description>[グリーンプラ株式会社]
+[画像: https://prcdn.freetls.fastly.net/release_image/196235/7/196235-7-9aae918a1ca92b8a931e5190cd2d40d7-1920x1280.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp...</description>
+<dc:corp>グリーンプラ株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T17:10:02+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000058.000095936.html">
+<title>【中身が見える福袋】D-RAY（ディーレイ）が2027年の「きれい初め」福袋を発売｜楽天・Yahoo!・au PAYで3種類から選択可能</title>
+<link>https://prtimes.jp/main/html/rd/p/000000058.000095936.html</link>
+<description>[株式会社オーガランド]
+[画像1: https://prcdn.freetls.fastly.net/release_image/95936/58/95936-58-f5078325676200eae7ca89f67393f680-1920x1280.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>株式会社オーガランド</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000004480.000072793.html">
+<title>【岡山大学】インドネシア・ジャカルタ日本留学フェアに参加～約300人が岡山大学ブースを訪問、活発な進学相談を実施～</title>
+<link>https://prtimes.jp/main/html/rd/p/000004480.000072793.html</link>
+<description>[国立大学法人岡山大学]
+[画像1: https://prcdn.freetls.fastly.net/release_image/72793/4480/72793-4480-81a8278db79be08045ff636d2c838b57-1948x1117.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>国立大学法人岡山大学</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000280.000105663.html">
+<title>9種の海鮮と旬の具材をぎゅっと閉じ込めた、ご褒美仕立ての「特上海鮮恵方巻」12月29日(火)より予約受付開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000280.000105663.html</link>
+<description>[ホテル金沢]
+四季折々の素材にこだわった料理を提供する株式会社ホテル金沢（所在地：石川県金沢市堀川新町1-1、総支配人：小嶋 一夫、以下「ホテル金沢」）は、和食料理長・橋本が構成した「特上海鮮恵方巻」の予約受付を、2...</description>
+<dc:corp>ホテル金沢</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000067.000078222.html">
+<title>【想定利回り8.0%→分配率10.0%（年率・税引前）】「ハイクオリティ中古車輸出ファンド」の償還・分配を完了</title>
+<link>https://prtimes.jp/main/html/rd/p/000000067.000078222.html</link>
+<description>[ikkaq株式会社]
+[画像: https://prcdn.freetls.fastly.net/release_image/78222/67/78222-67-459550a134a4484e4404a5611492a2d3-1620x1080.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;amp...</description>
+<dc:corp>ikkaq株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000605.000036932.html">
+<title>【西鎌倉レ・シュー】新春を彩るご褒美いちご時間！1月4日(月)より期間限定「苺フェア」を開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000605.000036932.html</link>
+<description>[ジェイ・ワークス株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/36932/605/36932-605-5c9dc328641c658c99ae5986ac5a627a-2000x1250.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>ジェイ・ワークス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000085.000030640.html">
+<title>mui Lab、CES 2027に出展：カームテクノロジーで空気・光・音が溶け合う「空気感」を暮らしのあたりまえに</title>
+<link>https://prtimes.jp/main/html/rd/p/000000085.000030640.html</link>
+<description>[mui Lab株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/30640/85/30640-85-794dbd1f3122769b35f4131963dfde34-1920x1280.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>mui Lab株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000571.000027275.html">
+<title>世界で進むコールセンターのAI化、なぜ日本では難しいのか？ Helpfeelがビジネス映像メディア「PIVOT」に出演</title>
+<link>https://prtimes.jp/main/html/rd/p/000000571.000027275.html</link>
+<description>[株式会社Helpfeel]
+人工知能（AI）を使った問い合わせサービスを提供する株式会社Helpfeel（本社：京都府京都市、代表取締役 CEO：洛西 一周、以下：Helpfeel）は、ビジネス映像メディア「PIVOT」の番組「&amp;amp;questions」に出演し...</description>
+<dc:corp>株式会社Helpfeel</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000437.000024989.html">
+<title>株式会社ワンピース 事業開始のお知らせメディカル事業部の分社化によるさらなる事業成長へ ～健康を通じた笑顔創造～</title>
+<link>https://prtimes.jp/main/html/rd/p/000000437.000024989.html</link>
+<description>[株式会社TOYO EVERYDAY HOLDINGS]
+東洋エブリデイホールディングスは、このたび、グループ経営体制の強化を目的とした分社化に伴い、これまでメディカル事業部として展開してきた接骨院・整体院事業を独立させ、新たなグループ会社「株式会社ワン...</description>
+<dc:corp>株式会社TOYO EVERYDAY HOLDINGS</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001033.000028066.html">
+<title>カワサキ 全国のカワサキプラザで「カワサキプラザ カスタムサポートキャンペーン」を開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000001033.000028066.html</link>
+<description>[株式会社カワサキモータースジャパン]
+株式会社カワサキモータースジャパン（本社：兵庫県明石市、代表取締役社長：佐伯健児）は、全国のカワサキプラザで対象の新車をご購入いただいた方に最大10万円分のカスタムサポートクーポンを進呈する「カワサ...</description>
+<dc:corp>株式会社カワサキモータースジャパン</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000292.000161189.html">
+<title>四日市のメンズサロン「Men'sルール」、眉毛WAXとホワイトニングにヒゲ脱毛などを足せる月額プランを12月25日開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000292.000161189.html</link>
+<description>[店舗情報サービス株式会社]
+メンズ眉毛サロン「Men'sルール（メンズルール）四日市店」は、2026年12月25日、毎月1回通う方向けの月額プランの提供を開始しました。眉毛WAXとセルフホワイトニングを基本に、ヒゲ脱毛やヘッドスパなどを自分で...</description>
+<dc:corp>店舗情報サービス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000644.000158730.html">
+<title>少数株ドットコム、創業者・山中裕　読書会「田中弥生『税金はどこへ行くのか』を読む」を2月22日に開催</title>
+<link>https://prtimes.jp/main/html/rd/p/000000644.000158730.html</link>
+<description>[少数株ドットコム株式会社]
+非上場企業の株式流動化プラットフォームを運営する少数株ドットコム株式会社（本社：東京都練馬区、代表取締役会長：山中 裕、以下「当社」）は、2027年2月22日17時より、『税金はどこへ行くのか　元会計検査院...</description>
+<dc:corp>少数株ドットコム株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000961.000028894.html">
+<title>【チャイルド・アイズ(R)】IQテスト×講師による個別診断でお子さまの可能性を発見する『IQテストキャンペーン』を開始～数値とプロの観察で「伸びしろ」と思考プロセスを多角的に把握～</title>
+<link>https://prtimes.jp/main/html/rd/p/000000961.000028894.html</link>
+<description>[株式会社やる気スイッチグループ]
+[表: https://prtimes.jp/data/corp/28894/table/961_1_576cc93e342b70067fe88b765c8cab69.jpg?v=202612291815 ]
+総合教育サービス企業の株式会社やる気スイッチグループ(https://www.yarukiswitch.jp/)（東京・...</description>
+<dc:corp>株式会社やる気スイッチグループ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000036.000146269.html">
+<title>【代表の前職での全国約400店舗の調査実績】8910GROUP、「OFFICE KIDO」と業務提携し飲食店向けプロ覆面調査を提供開始。記念キャンペーンで半額に</title>
+<link>https://prtimes.jp/main/html/rd/p/000000036.000146269.html</link>
+<description>[8910GROUP株式会社]
+8910GROUP株式会社（本社：兵庫県加西市、代表取締役CEO：吉留 健一）は、同社の飲食店経営コンサルティング部門「10DOORS CONSULTING（テンドアーズ・コンサルティング）」において、前職で全国約400店舗の覆面...</description>
+<dc:corp>8910GROUP株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000340.000047083.html">
+<title>【プラスダイアナ】もこもこ、ふわふわ(ハート) 羊の愛らしさを詰め込んだ+dianaの「干支コレクション」が登場！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000340.000047083.html</link>
+<description>[ダイアナ株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/47083/340/47083-340-a6482acae0b793a914fdba0594c26a21-770x500.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>ダイアナ株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000163.000044417.html">
+<title>鶴雅グループ全館の宿泊予約を一度の手続きで！ 周遊旅行を提案する特設ページを12月28日公開</title>
+<link>https://prtimes.jp/main/html/rd/p/000000163.000044417.html</link>
+<description>[鶴雅ホールディングス株式会社]
+鶴雅ホールディングス株式会社（所在地：北海道釧路市阿寒町阿寒湖温泉4丁目6番10号／代表取締役社長：大西希）は、2026年12月28日（月）、鶴雅グループ各館を巡る周遊旅行を提案する特設ページを公開いたしまし...</description>
+<dc:corp>鶴雅ホールディングス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000003.000171633.html">
+<title>イベント・スポンサープラン開始1周年。新潟大学の就活生と企業をつなぐ「就活生プラスパック」を発表</title>
+<link>https://prtimes.jp/main/html/rd/p/000000003.000171633.html</link>
+<description>[株式会社ラクウェブ]
+株式会社ラクウェブ（新潟市西区、代表取締役：熊澤隼斗）が運営する学生向けサービス「NOT THE UNIVERSITY」は、イベント・スポンサープランの開始から1周年を迎えます。これを記念し、新潟大学の就活生と企業を...</description>
+<dc:corp>株式会社ラクウェブ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-28T12:40:43+09:00</dc:date>
+<date>2026-12-28</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000905.000033166.html">
+<title>【ロイズ】2027年の干支“ひつじ”をデザインしたキュートな生チョコタルトをベーカリー併設の8店舗限定で発売。</title>
+<link>https://prtimes.jp/main/html/rd/p/000000905.000033166.html</link>
+<description>[株式会社ロイズコンフェクト]
+株式会社ロイズコンフェクト（北海道札幌市）は、ベーカリー併設のロイズ直営店8店舗限定で、2027年1月1日より干支の“ひつじ”をデザインした「生チョコタルト」を期間限定で販売開始いたします。
+[画像1: https:/...</description>
+<dc:corp>株式会社ロイズコンフェクト</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001792.000006302.html">
+<title>【ハワイ旅行のお土産・思い出に♪】ハワイ発パワーストーン専門店「マルラニハワイ」ハワイホノルル本店より、高貴な波動のパワーストーンブレスレット「Maluhia～平穏～」が新登場！</title>
+<link>https://prtimes.jp/main/html/rd/p/000001792.000006302.html</link>
+<description>[H1GLOBAL株式会社]
+[画像1: https://prcdn.freetls.fastly.net/release_image/6302/1792/6302-1792-25f860594ee40c43849a53e75ea64c74-900x500.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>H1GLOBAL株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000022.000121888.html">
+<title>「AiiPo⁠ ⁠Security」本格展開。認証・ログ管理・暗号化・サーバーOS・脆弱性診断の5つの対策を、中小企業にワンストップで提供</title>
+<link>https://prtimes.jp/main/html/rd/p/000000022.000121888.html</link>
+<description>[株式会社ヴァレイン]
+株式会社ヴァレイン（本社：東京都千代田区、代表取締役CEO：谷内 健悟、以下「当社」）は、2026年11月より提供しているセキュリティサービス「AiiPo⁠ ⁠Security」の内容を拡充し、都内の中小企業に向けて本格展...</description>
+<dc:corp>株式会社ヴァレイン</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000291.000161189.html">
+<title>メンズ眉毛サロン「Men'sルール 一宮店」、月額9,800円からのサブスクプランを12月25日に開始</title>
+<link>https://prtimes.jp/main/html/rd/p/000000291.000161189.html</link>
+<description>[店舗情報サービス株式会社]
+一宮駅西口から徒歩3分のメンズ眉毛サロン「Men'sルール（メンズルール）一宮店」は、2026年12月25日、月額制のサブスクプランの提供を開始しました。月1回の来店で、眉毛WAXとセルフホワイトニングに加え、好み...</description>
+<dc:corp>店舗情報サービス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000926.000062166.html">
+<title>【竜王駅徒歩27分】トランクルーム「スペラボコンテナ甲斐市島上条店」が2027年1月1日にオープン！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000926.000062166.html</link>
+<description>[株式会社UKCorporation]
+[画像1: https://prcdn.freetls.fastly.net/release_image/62166/926/62166-926-e5f0a0ca64fb3bda675963dc7e394da5-600x409.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>株式会社UKCorporation</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000690.000004256.html">
+<title>【愛媛】P・SPOとTesla、会員限定の特別試乗キャンペーンを開催　先着100名にオリジナルタオルを進呈</title>
+<link>https://prtimes.jp/main/html/rd/p/000000690.000004256.html</link>
+<description>[三福グループ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/4256/690/4256-690-bb9a73a16a119df30b8c93f160c78a6b-3900x1811.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>三福グループ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000010051.000016064.html">
+<title>TVアニメ『進撃の巨人』のAni-Art twinkle label フルグラフィックTシャツなどの受注を開始！！アニメ・漫画のオリジナルグッズを販売する「AMNIBUS」にて</title>
+<link>https://prtimes.jp/main/html/rd/p/000010051.000016064.html</link>
+<description>[株式会社arma bianca]
+株式会社アルマビアンカはオリジナルグッズを展開する通販サイト、「AMNIBUS」にてTVアニメ『進撃の巨人』の商品10種の受注を開始いたします。
+
+
+
+株式会社アルマビアンカ（本社：東京都中野区、代表取締役：坂井...</description>
+<dc:corp>株式会社arma bianca</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001416.000095932.html">
+<title>【梅小路ポテル京都】元旦だけの“福”をぎゅっと詰めてポテルの新春福袋、今年は3種類で登場！</title>
+<link>https://prtimes.jp/main/html/rd/p/000001416.000095932.html</link>
+<description>[JR西日本ホテルズ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/95932/1416/95932-1416-944b918cf79e7eea7858e26a1e960a85-610x376.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>JR西日本ホテルズ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-25T12:15:19+09:00</dc:date>
+<date>2026-12-25</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000290.000161189.html">
+<title>熊谷市銀座に「ケイトステージラッシュ熊谷店」が12月9日オープン 男性の眉毛メニューや学割も用意</title>
+<link>https://prtimes.jp/main/html/rd/p/000000290.000161189.html</link>
+<description>[店舗情報サービス株式会社]
+まつ毛パーマと眉毛の専門店「ケイトステージラッシュ熊谷店」が、2026年12月9日、埼玉県熊谷市銀座にオープンしました。女性向けのまつ毛パーマと眉毛メニューに加え、男性向けの眉毛メニューと、24歳以下の方が...</description>
+<dc:corp>店舗情報サービス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000150.000107958.html">
+<title>新型キャンピングカーからEV、防災まで。創業31年のトイファクトリーが、旅の可能性をさらに広げた2026年を振り返り。ものづくりを原点に、次の挑戦へ</title>
+<link>https://prtimes.jp/main/html/rd/p/000000150.000107958.html</link>
+<description>[株式会社トイファクトリー]
+&lt;h2 class=&quot;pr-header--highlight&quot;&gt;はじまりは、いつもトイファクトリーから&lt;/h2&gt;ハイエースベースのキャンピングカー製造で知られ、FIAT DUCATO（フィアット デュカト）ベースのキャンピングカー販売台数でイン...</description>
+<dc:corp>株式会社トイファクトリー</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000041.000151822.html">
+<title>【実態調査】専門家に相談した創業者の4割超が「もっと早く相談すればよかった」と回答一方で、個人事業主の7割超は一度も専門家に相談していない</title>
+<link>https://prtimes.jp/main/html/rd/p/000000041.000151822.html</link>
+<description>[事業家集団]
+[画像1: https://prcdn.freetls.fastly.net/release_image/151822/41/151822-41-7377864a1be9da379f8a8ae26ae207c4-1920x1080.png?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>事業家集団</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000001479.000056982.html">
+<title>accessデビュー35周年イヤー開幕！ニコ生で、元日に過去の特別番組をアンコール放送、1月9日は浅倉大介・貴水博之が生出演！「access TOUR 2026 PROMPT RUSH」を最速初放送！</title>
+<link>https://prtimes.jp/main/html/rd/p/000001479.000056982.html</link>
+<description>[株式会社ドワンゴ ニコニコ事業本部]
+[画像1: https://prcdn.freetls.fastly.net/release_image/56982/1479/56982-1479-4e796119397d1aa114959e0453ac2116-1920x1080.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社ドワンゴ ニコニコ事業本部</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000019.000135441.html">
+<title>狛犬が干支に！神社を守る狛犬が、2027年の干支「未」になった、阿吽の置物「狛未（こまひつじ）」を発売！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000019.000135441.html</link>
+<description>[株式会社ユニグラフ]
+[画像1: https://prcdn.freetls.fastly.net/release_image/135441/19/135441-19-2deaa2c34248ca5630d1c80a26d55d89-2000x1600.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;...</description>
+<dc:corp>株式会社ユニグラフ</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000047.000155880.html">
+<title>名古屋の天然温泉アーバンクア、「ニフティ温泉ランキング2026」の2部門で愛知県第1位を受賞！計4部門でTOP3入りを達成</title>
+<link>https://prtimes.jp/main/html/rd/p/000000047.000155880.html</link>
+<description>[株式会社真城ホールディングス]
+[画像1: https://prcdn.freetls.fastly.net/release_image/155880/47/155880-47-d472c85519708070e0e4b5b74df41365-1200x600.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;a...</description>
+<dc:corp>株式会社真城ホールディングス</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000027.000161944.html">
+<title>Baron ROPPONGI（バロン六本木）が国際デザインアワード「Architecture AMA Award 2026」で受賞！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000027.000161944.html</link>
+<description>[株式会社KAISER ENTERPRISE]
+　株式会社カイザーエンタープライズ（本社：大阪市中央区、代表取締役社長：古寺 眞佐史）が運営する六本木の高級キャバクラ「Baron ROPPONGI（バロン六本木）」が、建築・インテリアデザインなどの優れた作品を...</description>
+<dc:corp>株式会社KAISER ENTERPRISE</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000009974.000014827.html">
+<title>『薬屋のひとりごと』が検索・Xで完全制覇、新作首位は『生徒会にも穴はある！』――2026年秋アニメデータアワードで見えた話題作の「初速と持続力」</title>
+<link>https://prtimes.jp/main/html/rd/p/000009974.000014827.html</link>
+<description>[株式会社ブシロード]
+株式会社ブシロード (本社:東京都中野区、代表取締役社長：根本雄貴)のグループ分析組織にあたるアニメデータインサイトラボ（代表：大貫佑介）は、2026年秋アニメにおける調査を実施しました。今回は、2026年秋...</description>
+<dc:corp>株式会社ブシロード</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000175.000047782.html">
+<title>『放置少女』年末年始イベント「御節炊事～安土天下の一汁一菜～」が12月29日より開催！新副将「神・織田信長」（CV：野口瑠璃子）、「音羽山穂」（CV:関根明良）が登場！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000175.000047782.html</link>
+<description>[C4 Connect株式会社]
+C4 Connect株式会社（本社：東京都渋谷区）は、現在サービス中の美少女RPG『放置少女～百花繚乱の萌姫たち～』（スマートフォンアプリ及びブラウザ版）(以下、『放置少女』)が、2026年12月29日（火）より、年末年...</description>
+<dc:corp>C4 Connect株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000056.000176600.html">
+<title>「眼の整体院」が駅ナカに。アイケアLaBo、西宮北口・町田に12月、2店舗オープン</title>
+<link>https://prtimes.jp/main/html/rd/p/000000056.000176600.html</link>
+<description>[株式会社アイケアLaBo]
+　眼のトラブルに特化した整体院『アイケアLaBo』を全国に展開する株式会社アイケアLaBo（所在地：東京都渋谷区、代表取締役：樫村瑞生）は、2026年12月、西宮北口駅ナカ（兵庫県）・町田（東京都）の2店舗を新た...</description>
+<dc:corp>株式会社アイケアLaBo</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000030.000163268.html">
+<title>【三日月屋博多大丸店/アミュプラザ小倉店2店舗限定】初の福袋を数量限定で販売！人気商品を詰め合わせた新春限定セット</title>
+<link>https://prtimes.jp/main/html/rd/p/000000030.000163268.html</link>
+<description>[三日月屋]
+[画像1: https://prcdn.freetls.fastly.net/release_image/163268/30/163268-30-2408e8a8a2113c03355ebb1d43a134a8-742x418.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bounds&amp;am...</description>
+<dc:corp>三日月屋</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000149.000121091.html">
+<title>パーソナルマシンピラティス『STUDIO IVY PILATES』が、2026年12月15日(火)に、神奈川県・戸塚（横浜市戸塚区）にNEW OPEN！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000149.000121091.html</link>
+<description>[株式会社KRM]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121091/149/121091-149-41194f6cfbbdb98ad3d6d749b3deaa11-1920x1280.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社KRM</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000148.000121091.html">
+<title>【徳島県内初出店】パーソナルマシンピラティス『STUDIO IVY PILATES』が、2026年12月9日(水)に、徳島県・徳島市川内町にNEW OPEN！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000148.000121091.html</link>
+<description>[株式会社KRM]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121091/148/121091-148-ffd24cd05027381e26a14af565f919c2-1920x1280.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社KRM</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000147.000121091.html">
+<title>パーソナルマシンピラティス『STUDIO IVY PILATES』が、2026年12月9日(水)に、大阪・なんば日本橋（大阪市浪速区）にNEW OPEN！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000147.000121091.html</link>
+<description>[株式会社KRM]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121091/147/121091-147-573c9a403b0f72bc52f0d98553f9b2ea-1920x1280.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社KRM</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000146.000121091.html">
+<title>パーソナルマシンピラティス『STUDIO IVY PILATES』が、2026年12月1日(火)に、東京・府中にNEW OPEN！</title>
+<link>https://prtimes.jp/main/html/rd/p/000000146.000121091.html</link>
+<description>[株式会社KRM]
+[画像1: https://prcdn.freetls.fastly.net/release_image/121091/146/121091-146-db27ab10db8dea459aefaecf5b43d9ad-1920x1280.jpg?width=536&amp;amp;quality=85%2C75&amp;amp;format=jpeg&amp;amp;auto=webp&amp;amp;fit=bound...</description>
+<dc:corp>株式会社KRM</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000019.000081678.html">
+<title>GOLDMAN PRODUCTS、コーポレートサイトを全面刷新　学校向けに映像・照明設備の相談窓口を新設</title>
+<link>https://prtimes.jp/main/html/rd/p/000000019.000081678.html</link>
+<description>[GOLDMAN PRODUCTS]
+株式会社GOLDMAN PRODUCTS（東京都渋谷区、代表取締役 青木優樹）は、コーポレートサイトを全面刷新し、学校法人・教育機関向けに映像・照明設備の導入や更新を相談できる窓口を新設しました。
+
+企業や学校、自治...</description>
+<dc:corp>GOLDMAN PRODUCTS</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+<item rdf:about="https://prtimes.jp/main/html/rd/p/000000289.000161189.html">
+<title>練馬駅そばに「ケイトステージラッシュ練馬店」が12月19日オープン まつ毛パーマと眉毛を1人の担当者が仕上げまで施術</title>
+<link>https://prtimes.jp/main/html/rd/p/000000289.000161189.html</link>
+<description>[店舗情報サービス株式会社]
+まつ毛パーマと眉毛の専門店「ケイトステージラッシュ練馬店」が、2026年12月19日、東京都練馬区豊玉北にオープンしました。まつ毛パーマ、パリジェンヌラッシュリフト、眉毛WAX、眉毛パーマなどのメニューを、完...</description>
+<dc:corp>店舗情報サービス株式会社</dc:corp>
+<business_form>企業・官公庁・団体</business_form>
+<dc:date>2026-12-29T16:40:37+09:00</dc:date>
+<date>2026-12-29</date>
+</item>
+</rdf:RDF>

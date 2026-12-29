@@ -1,0 +1,24 @@
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Local training data (contains personal practice notes)
+.venv/
+venv/
+__pycache__/
+*.pyc
+.scratch/
+data/raw/
+data/sony_training.db
+data/sony_training.db-*
+data/outbox/
+logs/
+site/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

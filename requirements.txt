@@ -1,0 +1,3 @@
+# 企划训练场 · A&R Field Notes
+# 设计目标：零第三方依赖，只使用 Python 3.9+ 标准库（sqlite3 / urllib / http.server / email 等）。
+# 因此本文件没有需要安装的包。保留它只是为了兼容 `pip install -r requirements.txt` 的流程。

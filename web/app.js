@@ -1,0 +1,1014 @@
+/* ==========================================================================
+   企划训练场 · A&R Field Notes — client application (vanilla JS, no deps)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const DATA = window.__SITE_DATA__;
+  const app = document.getElementById('app');
+  const headerEl = document.getElementById('site-header');
+  const footerEl = document.getElementById('site-footer');
+  const toastEl = document.getElementById('toast');
+
+  if (!DATA) {
+    app.innerHTML = '<div class="empty-box">站点数据尚未生成。请运行 <code>python run.py daily</code> 后刷新。</div>';
+    return;
+  }
+
+  // ---------- safe storage helpers ----------
+  const LS_LOGS = 'aur_local_logs_v1';
+  const LS_PROG = 'aur_local_progress_v1';
+  const LS_THEME = 'aur_theme_v1';
+  function readLS(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+  function writeLS(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ } }
+
+  // ---------- escaping ----------
+  const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; }); }
+  function attr(v) { return esc(v).replace(/\s+/g, ' '); }
+  function safeUrl(u) { const s = String(u || ''); return /^https?:\/\//i.test(s) ? s : '#'; }
+  function fmtNum(n) {
+    if (n === null || n === undefined || n === '') return '—';
+    const x = Number(n);
+    if (!isFinite(x)) return String(n);
+    return x.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+  function fmtPoints(e) {
+    if (!e || e.points === null || e.points === undefined || e.points === '') return '';
+    const t = e.points_text || '';
+    const u = e.points_unit || '';
+    return (t ? t + ' ' : '') + fmtNum(e.points) + (u ? ' ' + u : '');
+  }
+  function fmtShort(iso) {
+    if (!iso) return '';
+    return String(iso).slice(5, 16).replace('T', ' ');
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const p = String(iso).slice(0, 10).split('-');
+    if (p.length !== 3) return String(iso);
+    return p[0] + '.' + p[1] + '.' + p[2];
+  }
+  function weekdayOf(dateStr) {
+    try { const d = new Date(dateStr + 'T00:00:00'); const w = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']; return w[d.getDay()]; } catch (e) { return ''; }
+  }
+  function genLabel(p) {
+    if (!p) return '';
+    if (p.generator === 'ai') return 'AI 润色' + (p.model ? ' · ' + p.model : '');
+    if (p.generator === 'editorial' || p.editorial_used) return '人工编辑稿';
+    if (p.generator === 'rule') return '规则引擎';
+    return '本地生成';
+  }
+
+  // ---------- state ----------
+  const NAV = [
+    ['today', '今日日报', '#/today'],
+    ['charts', '榜单中心', '#/charts'],
+    ['sony', '索尼解剖台', '#/sony'],
+    ['learn', '学习库', '#/learn'],
+    ['weekly', '周复盘', '#/weekly'],
+    ['archive', '往期', '#/archive'],
+    ['sources', '数据源', '#/sources']
+  ];
+
+  function parseRoute() {
+    const h = location.hash.replace(/^#\/?/, '');
+    if (!h || h === 'today') return { name: 'today' };
+    const parts = h.split('/').filter(Boolean);
+    if (parts[0] === 'issue' && parts[1]) return { name: 'issue', date: parts[1] };
+    const known = ['today', 'charts', 'sony', 'learn', 'weekly', 'archive', 'sources'];
+    return known.indexOf(parts[0]) >= 0 ? { name: parts[0] } : { name: 'today' };
+  }
+
+  const state = {
+    route: parseRoute(),
+    chartKey: (DATA.charts && DATA.charts[0]) ? DATA.charts[0].key : '',
+    chartQuery: '',
+    chartSonyOnly: false,
+    learnTab: 'jp',
+    jpQuery: '',
+    kQuery: '',
+    kLayer: 0,
+    exType: '',
+    eventType: 'all',
+    logs: {},
+    progress: JSON.parse(JSON.stringify(DATA.progress || { jp: {}, knowledge: {} }))
+  };
+
+  // merge practice logs: server records + local offline-only records
+  (function initLogs() {
+    const base = {};
+    (DATA.practice_log || []).forEach(function (l) { base[l.date + '|' + l.kind] = { content: l.content || '', prompt: l.prompt || '', updated_at: l.updated_at || '' }; });
+    const local = readLS(LS_LOGS, {});
+    Object.keys(local).forEach(function (k) {
+      if (!(k in base) || (local[k].ts || 0) > Date.parse(base[k].updated_at || 0)) {
+        base[k] = { content: local[k].content || '', prompt: local[k].prompt || '', updated_at: local[k].updated_at || '' };
+      }
+    });
+    state.logs = base;
+  })();
+  (function initProgress() {
+    const local = readLS(LS_PROG, { jp: {}, knowledge: {} });
+    ['jp', 'knowledge'].forEach(function (t) {
+      state.progress[t] = state.progress[t] || {};
+      Object.keys(local[t] || {}).forEach(function (id) {
+        if (!(id in state.progress[t])) state.progress[t][id] = local[t][id];
+      });
+    });
+  })();
+
+  // ---------- misc UI ----------
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2600);
+  }
+  function api(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json().catch(function () { return { ok: true }; }); });
+  }
+  function getLog(date, kind) { return state.logs[date + '|' + kind] || null; }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+  function currentTheme() { return document.documentElement.getAttribute('data-theme') || 'light'; }
+  function toggleTheme() {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    writeLS(LS_THEME, next);
+    renderHeader();
+  }
+
+  function learnedBtn(type, id, onText, offText) {
+    const on = (state.progress[type] || {})[id] === 'learned';
+    return '<button class="btn btn-ghost btn-sm ' + (on ? 'is-on' : '') + '" data-action="toggle-learned" data-type="' + attr(type) + '" data-id="' + attr(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? (onText || '✓ 已掌握') : (offText || '标记已掌握')) + '</button>';
+  }
+
+  function sourceLinks(links) {
+    if (!links || !links.length) return '';
+    return '<div class="link-list">' + links.map(function (l) {
+      const kind = l.source_kind === 'official' ? '官方' : (l.source_kind === 'official_reference' ? '官方教材' : '媒体');
+      return '<a class="source-link-btn" href="' + safeUrl(l.url) + '" target="_blank" rel="noopener">' + esc(l.name || '原文') + ' <span class="sl-kind">' + esc(kind) + '</span> ↗</a>';
+    }).join('') + '</div>';
+  }
+
+  function editorBlock(date, kind, opts) {
+    opts = opts || {};
+    const log = getLog(date, kind);
+    const val = log ? (log.content || '') : '';
+    const prompt = opts.prompt || '';
+    return '<div class="editor ' + (val ? 'saved' : '') + '">' +
+      '<div class="editor-head"><span class="editor-label">' + esc(opts.label || '我的笔记') + '</span><span class="editor-hint">' + esc(opts.hint || 'Ctrl / ⌘ + Enter 保存 · 自动进入 7 天复盘') + '</span></div>' +
+      '<textarea data-editor data-date="' + attr(date) + '" data-kind="' + attr(kind) + '" data-prompt="' + attr(prompt) + '" rows="' + (opts.rows || 4) + '" placeholder="' + attr(opts.placeholder || '写下你的判断与依据…') + '" aria-label="' + attr(opts.label || '我的笔记') + '">' + esc(val) + '</textarea>' +
+      '<div class="editor-foot"><span class="char-count">' + val.length + ' 字</span><button class="btn btn-accent btn-sm" data-action="save">' + (val ? '更新保存' : (opts.saveLabel || '保存到训练档案')) + '</button></div>' +
+      '</div>';
+  }
+
+  // ---------- header / footer ----------
+  function renderHeader() {
+    if (!headerEl) return;
+    const route = state.route;
+    const active = route.name === 'issue' ? 'archive' : route.name;
+    const m = DATA.meta;
+    const p = DATA.digest || {};
+    const icon = currentTheme() === 'dark'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+    headerEl.innerHTML =
+      '<div class="ticker"><div class="ticker-inner">' +
+        '<span class="t-item"><span class="t-dot"></span>TOKYO · ' + esc(m.today) + ' · ' + esc(weekdayOf(m.today)) + '</span>' +
+        '<span class="t-item t-hide-m">第 ' + esc(m.issue_no) + ' 期</span>' +
+        '<span class="t-item t-hide-m">' + esc(genLabel(p)) + '</span>' +
+        '<span class="t-spacer"></span>' +
+        '<span class="t-badge">A&amp;R FIELD NOTES</span>' +
+      '</div></div>' +
+      '<div class="masthead">' +
+        '<a class="brand" href="#/today" aria-label="企划训练场 首页"><span class="seal">訓</span><span class="brand-text"><strong>企划训练场</strong><em>A&amp;R FIELD NOTES</em></span></a>' +
+        '<nav class="main-nav" aria-label="主导航">' + NAV.map(function (n) {
+          return '<a class="nav-link ' + (active === n[0] ? 'is-active' : '') + '" href="' + n[2] + '">' + esc(n[1]) + '</a>';
+        }).join('') + '</nav>' +
+        '<div class="mast-actions"><button class="icon-btn" data-action="toggle-theme" aria-label="切换深浅色主题" title="切换深浅色">' + icon + '</button></div>' +
+      '</div>';
+  }
+
+  function renderFooter() {
+    if (!footerEl) return;
+    const m = DATA.meta;
+    footerEl.innerHTML =
+      '<div class="footer-inner">' +
+        '<div class="footer-brand"><span class="seal">訓</span><div><strong>企划训练场 · A&amp;R Field Notes</strong><p>' + esc(m.tagline) + '</p></div></div>' +
+        '<div class="footer-links">' + NAV.map(function (n) { return '<a href="' + n[2] + '">' + esc(n[1]) + '</a>'; }).join('') + '</div>' +
+        '<p class="footer-disclaimer">' + esc(m.disclaimer) + ' 本站不展示任何账号密钥；所有 API Key 只保存在你本机的 .env 或 GitHub Secrets 中。' + (m.public_mode ? ' 本页为公开只读版：你的练习与「已掌握」进度只保存在当前浏览器本地，不会上传。' : '') + '</p>' +
+        '<div class="footer-meta"><span>GENERATED · ' + esc(m.generated_at || '') + '</span><span>VERSION ' + esc(m.version || '1.0.0') + ' · ' + esc(genLabel(DATA.digest)) + '</span></div>' +
+      '</div>';
+  }
+
+  // ---------- section heading ----------
+  function sectionHead(no, en, title, note) {
+    return '<div class="section-head"><div class="section-head-main"><span class="section-no">' + esc(no) + '</span><div class="section-titles"><div class="eyebrow">' + esc(en) + '</div><h2>' + esc(title) + '</h2></div></div>' + (note ? '<div class="section-head-note">' + esc(note) + '</div>' : '') + '</div>';
+  }
+
+  // ---------- Today: hero ----------
+  function todayHero(p, isArchive) {
+    const parts = String(p.date || '').split('-');
+    const day = parts[2] || '';
+    const month = parts[1] || '';
+    const year = parts[0] || '';
+    const logGuess = getLog(p.date, 'guess');
+    const logPractice = getLog(p.date, 'practice');
+    const menu = [
+      ['01', '榜单信号', '4 min', 'sec-chart', !!logGuess],
+      ['02', '索尼案例', '5 min', 'sec-sony', false],
+      ['03', '行业信号', '3 min', 'sec-industry', false],
+      ['+1', '判断复盘', '2 min', 'sec-review', false],
+      ['語', '今日日语', '3 min', 'sec-jp', false],
+      ['知', '知识卡 + 练习', '10 min', 'sec-practice', !!logPractice]
+    ];
+    const stats = p.stats || {};
+    return '<section class="hero today-hero" aria-labelledby="hero-title">' +
+      '<div class="hero-ghost" aria-hidden="true">企画</div>' +
+      '<div class="hero-grid">' +
+        '<div class="hero-main">' +
+          '<div class="hero-kicker">' + esc(p.weekday_label || '') + ' · 第 ' + esc(p.issue_no || '') + ' 期' + (isArchive ? ' · 往期回顾' : '') + '</div>' +
+          '<h1 class="hero-title" id="hero-title">' + esc(p.title || '企划训练场') + '</h1>' +
+          (p.editorial && p.editorial.greeting ? '<p class="hero-greeting">' + esc(p.editorial.greeting) + '</p>' : '') +
+          (p.editorial && p.editorial.focus ? '<p class="hero-focus">' + esc(p.editorial.focus) + '</p>' : '') +
+          '<div class="hero-actions">' +
+            '<a class="btn btn-light" href="#/today" data-action="goto" data-target="sec-chart">开始今天的训练 ↓</a>' +
+            '<a class="btn btn-outline-light" href="#/archive">往期日报</a>' +
+            '<button class="btn btn-outline-light" data-action="print">打印 / 存为 PDF</button>' +
+          '</div>' +
+        '</div>' +
+        '<aside class="hero-side">' +
+          '<div class="date-block"><span class="date-day">' + esc(day) + '</span><span class="date-sub"><span>' + esc(year) + ' / ' + esc(month) + '</span><span class="date-weekday">' + esc(p.weekday_label || '') + '</span></span></div>' +
+          '<div class="hero-menu">' + menu.map(function (mi) {
+            return '<a href="#/today" data-action="goto" data-target="' + mi[3] + '"><span class="hm-no">' + esc(mi[0]) + '</span><span class="hm-title">' + esc(mi[1]) + (mi[4] ? ' <span class="hm-done">· 已写</span>' : '') + '</span><span class="hm-min">' + esc(mi[2]) + '</span></a>';
+          }).join('') + '</div>' +
+        '</aside>' +
+      '</div>' +
+      '<div class="hero-stats">' +
+        '<div class="hero-stat"><span class="hs-label">最新榜单条目</span><span class="hs-value">' + fmtNum(stats.chart_entries) + '<small>条</small></span></div>' +
+        '<div class="hero-stat"><span class="hs-label">入库宣发事件</span><span class="hs-value">' + fmtNum(stats.events) + '<small>件</small></span></div>' +
+        '<div class="hero-stat"><span class="hs-label">索尼系上榜条目</span><span class="hs-value">' + fmtNum(stats.sony_chart_entries) + '<small>条</small></span></div>' +
+        '<div class="hero-stat"><span class="hs-label">累计日报</span><span class="hs-value">' + fmtNum((DATA.digests || []).length) + '<small>期</small></span></div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  // ---------- Today: chart signal ----------
+  function movementHtml(movement, delta) {
+    if (movement === 'new') return '<span class="movement mv-new">NEW</span>';
+    if (movement === 're') return '<span class="movement mv-re">RE</span>';
+    if (movement === 'up') return '<span class="movement mv-up">▲ ' + Math.abs(delta || 0) + '</span>';
+    if (movement === 'down') return '<span class="movement mv-down">▼ ' + Math.abs(delta || 0) + '</span>';
+    if (movement === 'stay') return '<span class="movement mv-stay">—</span>';
+    return '<span class="movement mv-none">—</span>';
+  }
+
+  function chartSignalCard(p) {
+    const cs = p.chart_signal || {};
+    if (!cs || cs.kind === 'unavailable') {
+      return '<article class="card signal-card" id="sec-chart"><div class="empty-box">' + esc(cs.summary_zh || '暂无榜单信号') + '</div></article>';
+    }
+    const key = String(cs.title || '') + '|' + String(cs.artist || '');
+    let presence = '';
+    if (cs.presence && cs.presence.length) {
+      presence = '<div class="sub-label">跨榜坐标 · 同一首歌在不同口径里的位置</div><div class="presence-grid">' + cs.presence.map(function (x) {
+        return '<div class="presence-pill ' + (x.is_sony ? 'is-sony' : '') + '"><span class="p-chart">' + esc(x.chart_short || x.chart_name) + '</span><span class="p-rank">' + esc(x.rank) + '<small>位</small></span><span class="p-num">' + esc(fmtPoints(x) || (x.week_date || '')) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    let table = '';
+    if (cs.evidence_table && cs.evidence_table.length) {
+      table = '<div class="sub-label">本期榜单 TOP10</div><div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>#</th><th>作品 / 艺人</th><th>数据</th><th>备注</th></tr></thead><tbody>' + cs.evidence_table.map(function (r) {
+        const hl = (String(r.title || '') + '|' + String(r.artist || '')) === key;
+        return '<tr class="' + (hl ? 'is-highlight' : '') + '"><td class="mt-rank">' + esc(r.rank) + '</td><td><span class="mt-title">' + esc(r.title) + '</span><span class="mt-artist">' + esc(r.artist) + '</span></td><td class="mt-num">' + esc(fmtPoints(r) || '—') + '</td><td>' + (r.status ? '<span class="pill pill-ghost">' + esc(r.status) + '</span>' : '') + (r.is_sony ? ' <span class="pill pill-accent">索尼系</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    }
+    return '<article class="card signal-card" id="sec-chart">' +
+      '<div class="signal-meta">' +
+        '<span class="pill pill-dark">' + esc(cs.chart_name || '') + '</span>' +
+        '<span class="pill">' + esc(cs.week_date || '') + (cs.period_text ? ' · 对象周 ' + esc(cs.period_text) : '') + '</span>' +
+        '<span class="pill pill-accent">规则检测 · ' + esc(kindName(cs.kind)) + '</span>' +
+      '</div>' +
+      '<div class="signal-top">' +
+        '<div class="rank-badge"><span class="rb-label">RANK</span><span class="rb-no"><span class="rb-prefix">#</span>' + esc(cs.rank || '—') + '</span></div>' +
+        '<div><h3 class="signal-headline">' + esc(cs.headline || '') + '</h3>' +
+          '<div class="signal-song"><span><strong>' + esc(cs.artist || '') + '</strong></span><span>《' + esc(cs.title || '') + '》</span>' + (cs.points !== null && cs.points !== undefined ? '<span>' + esc(cs.points_text || '') + ' ' + fmtNum(cs.points) + ' ' + esc(cs.points_unit || '') + '</span>' : '') + '</div></div>' +
+      '</div>' +
+      '<p class="signal-summary">' + esc(cs.summary_zh || '') + '</p>' +
+      presence + table +
+      '<div class="question-box"><span class="q-label">值得追问 · The Question</span><p>' + esc(cs.question || '') + '</p></div>' +
+      (cs.why_it_matters ? '<div class="why-box"><span class="why-tag">WHY</span><span>' + esc(cs.why_it_matters) + '</span></div>' : '') +
+      '<div class="source-row"><span>来源</span><a href="' + safeUrl(cs.source_url) + '" target="_blank" rel="noopener">' + esc(cs.source_name || '榜单原始页') + ' ↗</a></div>' +
+      '<div id="sec-guess">' + editorBlock(p.date, 'guess', { label: '我的判断 · 7 天后回来看', prompt: cs.question || '', rows: 4, saveLabel: '记下我的判断', placeholder: '我觉得这更像是……；依据是……；如果下一阶段只做一件事，我会……' }) + '</div>' +
+    '</article>';
+  }
+
+  function kindName(kind) {
+    return {
+      physical_driven: '实体/流媒体错位', streaming_driven: '流媒体驱动', new_entry_top10: '新进入 TOP10',
+      big_climber: '大幅上升', big_drop: '大幅下滑', longevity: '长尾', cross_chart_gap: '跨榜差距', sony_momentum: '索尼强势'
+    }[kind] || '榜单变化';
+  }
+
+  // ---------- Today: event cards ----------
+  function eventMeta(ev) {
+    const kindPill = ev.source_kind === 'official' ? '<span class="pill pill-ok"><span class="dot"></span>官方公告</span>' : '<span class="pill"><span class="dot"></span>媒体报道</span>';
+    return '<div class="event-meta">' +
+      '<span class="pill pill-accent">' + esc(ev.type_label || '') + '</span>' +
+      kindPill +
+      (ev.published_at ? '<span class="pill pill-ghost">' + esc(fmtShort(ev.published_at)) + '</span>' : '') +
+      (ev.source_count && ev.source_count > 1 ? '<span class="pill pill-ghost">' + esc(ev.source_count) + ' 家来源</span>' : '') +
+      (ev.official && ev.source_kind !== 'official' ? '<span class="pill pill-ok">含官方来源</span>' : '') +
+    '</div>';
+  }
+
+  function eventSectionSony(p) {
+    const ev = p.sony_event || {};
+    const an = ev.anatomy || {};
+    const qs = ev.questions || [];
+    const orig = [];
+    if (ev.original_summary) orig.push('<div class="orig-label">原始摘要</div><p>' + esc(ev.original_summary) + '</p>');
+    if (ev.body) orig.push('<div class="orig-label">原文全文（Billboard JAPAN 等）</div>' + String(ev.body).split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''));
+    const anatomy = [
+      ['01', '它属于企划链的哪一环？', an.chain_zh || ''],
+      ['02', '它想解决的是什么约束？', an.constraint_zh || ''],
+      ['03', '如果去掉索尼的资源，还成立吗？', an.transferable_zh || ''],
+      ['04', '它的最小可复制单元是什么？', an.mvu_zh || '']
+    ];
+    return '<article class="card event-card is-sony" id="sec-sony">' +
+      eventMeta(ev) +
+      '<h3 class="event-title-jp" lang="ja">' + esc(ev.title_jp || ev.title_zh || '') + '</h3>' +
+      (ev.title_zh && ev.title_zh !== ev.title_jp ? '<p class="event-title-zh">' + esc(ev.title_zh) + '</p>' : '') +
+      '<p class="event-summary">' + esc(ev.summary_zh || '') + '</p>' +
+      (ev.significance_zh ? '<div class="insight-box"><span class="label">企划视角 · Why it matters</span><p>' + esc(ev.significance_zh) + '</p></div>' : '') +
+      '<div class="sub-label">案例解剖 · 四问</div>' +
+      '<div class="anatomy-grid">' + anatomy.map(function (a) {
+        return '<div class="anatomy-item"><span class="a-no">Q' + a[0] + '</span><h4>' + esc(a[1]) + '</h4><p>' + esc(a[2]) + '</p></div>';
+      }).join('') + '</div>' +
+      (qs.length ? '<div class="sub-label">把问题带走</div><ul class="questions-list">' + qs.slice(0, 4).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') +
+      sourceLinks(ev.links) +
+      (orig.length ? '<details class="original-box"><summary>查看原文摘要与全文（自主抓取，用于核对事实）</summary><div class="orig-body">' + orig.join('') + '</div></details>' : '') +
+      editorBlock(p.date, 'sony_note', { label: '我的案例笔记', prompt: ev.title_zh || ev.title_jp || '', rows: 4, saveLabel: '保存案例笔记', placeholder: '如果是我负责这个企划，我会…… / 我不同意的一点是……' }) +
+    '</article>';
+  }
+
+  function eventSectionIndustry(p) {
+    const ev = p.industry_signal || {};
+    const orig = [];
+    if (ev.original_summary) orig.push('<div class="orig-label">原始摘要</div><p>' + esc(ev.original_summary) + '</p>');
+    if (ev.body) orig.push('<div class="orig-label">原文全文</div>' + String(ev.body).split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''));
+    return '<article class="card event-card" id="sec-industry">' +
+      eventMeta(ev) +
+      '<h3 class="event-title-jp" lang="ja">' + esc(ev.title_jp || '') + '</h3>' +
+      (ev.title_zh && ev.title_zh !== ev.title_jp ? '<p class="event-title-zh">' + esc(ev.title_zh) + '</p>' : '') +
+      '<p class="event-summary">' + esc(ev.summary_zh || '') + '</p>' +
+      (ev.lesson_zh ? '<div class="insight-box"><span class="label">可迁移的一点 · Transferable</span><p>' + esc(ev.lesson_zh) + '</p></div>' : '') +
+      (ev.question ? '<div class="question-box"><span class="q-label">带到自己的处境里</span><p>' + esc(ev.question) + '</p></div>' : '') +
+      sourceLinks(ev.links) +
+      (orig.length ? '<details class="original-box"><summary>查看原文摘要与全文（自主抓取，用于核对事实）</summary><div class="orig-body">' + orig.join('') + '</div></details>' : '') +
+      editorBlock(p.date, 'industry_note', { label: '我的启发', prompt: ev.title_zh || ev.title_jp || '', rows: 3, saveLabel: '保存启发', placeholder: '这条动作里，我能搬到自己处境里的第一步是……' }) +
+    '</article>';
+  }
+
+  // ---------- Today: review ----------
+  function reviewCard(p) {
+    const rv = p.review || {};
+    if (!rv.available) {
+      return '<article class="card" id="sec-review"><div class="review-empty"><div><p class="prose">' + esc(rv.prompt || '') + '</p></div><a class="btn btn-dark" href="#/today" data-action="goto" data-target="sec-guess">去写下今日判断 ↑</a></div></article>';
+    }
+    return '<article class="card" id="sec-review">' +
+      '<div class="event-meta"><span class="pill pill-accent">' + esc(rv.days_ago || 7) + ' 天前</span>' + (rv.prev_date ? '<span class="pill pill-ghost">' + esc(rv.prev_date) + '</span>' : '') + '</div>' +
+      (rv.headline_prev ? '<p class="prose"><strong>' + esc(rv.headline_prev) + '</strong></p>' : '') +
+      '<div class="review-quote"><span class="rq-label">当时的问题</span>' + esc(rv.question_prev || '') + '</div>' +
+      '<div class="review-quote"><span class="rq-label">你当时的判断</span>' + (rv.user_guess ? esc(rv.user_guess) : '（那时还没有写下判断——没关系，现在补上也不迟。）') + '</div>' +
+      editorBlock(p.date, 'review', { label: '一周后回看', prompt: rv.question_prev || '', rows: 4, saveLabel: '保存复盘', placeholder: '当时我认为……；现在的新证据是……；所以被验证 / 被推翻的是……；下次我会多问……' }) +
+    '</article>';
+  }
+
+  // ---------- Today: JP / knowledge / practice ----------
+  function jpCard(p) {
+    const j = p.jp_card || {};
+    if (!j.term) return '';
+    return '<article class="card jp-card" id="sec-jp">' +
+      '<div class="jp-top"><span class="pill pill-accent">今日日语</span><span class="pill">' + esc(j.category || '专业日语') + '</span>' + (j.in_today ? '<span class="pill pill-ok"><span class="dot"></span>来自今日素材</span>' : '<span class="pill pill-ghost">拓展词</span>') + '</div>' +
+      '<div class="jp-term-row"><ruby class="jp-term">' + esc(j.term) + '<rt>' + esc(j.reading || '') + '</rt></ruby></div>' +
+      '<p class="jp-meaning">' + esc(j.meaning_zh || '') + '</p>' +
+      '<div class="jp-example"><p class="je-jp" lang="ja">' + esc(j.example_jp || '') + '</p><p class="je-zh">' + esc(j.example_zh || '') + '</p></div>' +
+      '<div class="jp-probe"><span class="probe-tag">追问</span><span>' + esc(j.probe || '') + '</span></div>' +
+      '<div class="jp-foot"><div><button class="jp-speaking" data-action="speak" data-text="' + attr(j.term || '') + '">▶ 听发音</button> ' + learnedBtn('jp', j.id || '', '✓ 已掌握', '标记已掌握') + '</div><span class="muted small">' + esc(j.source_note || j.source || '') + '</span></div>' +
+    '</article>';
+  }
+
+  function knowledgeCard(p) {
+    const k = p.knowledge_card || {};
+    if (!k.title) return '';
+    return '<article class="card" id="sec-knowledge">' +
+      '<div class="kc-top"><span class="pill pill-indigo">' + esc(k.layer_name || '') + '</span><span class="pill pill-ghost">知识卡</span></div>' +
+      '<h3 class="kc-title">' + esc(k.title) + '</h3>' +
+      '<p class="kc-one">' + esc(k.one_liner || '') + '</p>' +
+      '<p class="kc-detail">' + esc(k.detail_zh || '') + '</p>' +
+      (k.apply_prompt ? '<div class="kc-apply"><span class="ka-label">今天试着填一格</span><p>' + esc(k.apply_prompt) + '</p>' + (k.apply_hint ? '<p style="margin-top:6px"><strong>结合今天：</strong>' + esc(k.apply_hint) + '</p>' : '') + '</div>' : '') +
+      '<div class="kc-foot">' + learnedBtn('knowledge', k.id || '', '✓ 已掌握', '标记已掌握') + (k.source_url ? '<a class="source-link-btn" href="' + safeUrl(k.source_url) + '" target="_blank" rel="noopener">' + esc(k.source_title || '延伸阅读') + ' ↗</a>' : '') + '</div>' +
+    '</article>';
+  }
+
+  function practiceCard(p) {
+    const pr = p.practice || {};
+    if (!pr.title) return '';
+    const steps = (pr.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    const rubric = (pr.rubric || []).map(function (r) { return '<span class="rubric">' + esc(r) + '</span>'; }).join('');
+    return '<article class="card card-indigo-top" id="sec-practice">' +
+      '<div class="kc-top"><span class="pill pill-indigo">今日练习 · ' + esc(pr.type_label || '') + '</span><span class="pill pill-ghost">' + esc(pr.time_min || 10) + ' 分钟</span><span class="pill pill-ghost">' + esc(pr.weekday_label || p.weekday_label || '') + '</span></div>' +
+      '<h3 class="kc-title">' + esc(pr.title) + '</h3>' +
+      '<p class="kc-detail">' + esc(pr.brief || '') + '</p>' +
+      (steps ? '<ol class="practice-steps">' + steps + '</ol>' : '') +
+      (rubric ? '<div class="rubric-row">' + rubric + '</div>' : '') +
+      (pr.type_align ? '<p class="muted small" style="margin-top:10px">' + esc(pr.type_align) + '</p>' : '') +
+      editorBlock(p.date, 'practice', { label: '今日产出', prompt: pr.title || '', rows: 8, saveLabel: '保存今日练习', placeholder: '按上面的步骤写下你的答案（3–10 行即可，不必完美）。' }) +
+    '</article>';
+  }
+
+  function radarSection(p) {
+    const radar = p.sony_radar || DATA.sony_radar || [];
+    if (!radar.length) return '';
+    const groups = {};
+    radar.forEach(function (r) { const k = r.chart_short || r.code; (groups[k] = groups[k] || []).push(r); });
+    const body = Object.keys(groups).map(function (k) {
+      return '<div><div class="radar-group-title">' + esc(k) + ' · 索尼系在榜</div><div class="radar-list">' + groups[k].map(function (r) {
+        return '<span class="radar-item"><span class="ri-rank">' + esc(r.rank) + '</span><span><strong>' + esc(r.title) + '</strong> <span class="ri-artist">' + esc(r.artist) + '</span></span></span>';
+      }).join('') + '</div></div>';
+    }).join('');
+    return '<section class="section" aria-label="索尼雷达">' + sectionHead('索', 'SONY RADAR', '索尼雷达 · 今天谁在榜上', '来自 Oricon 发售元与艺人种子名单的辅助识别') + '<div class="card"><div class="radar-wrap">' + body + '</div></div></section>';
+  }
+
+  function issueNav(p, isArchive) {
+    const list = (DATA.digests || []).slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+    const idx = list.findIndex(function (d) { return d.date === p.date; });
+    const prev = idx > 0 ? list[idx - 1] : null;
+    const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+    return '<div class="issue-nav">' +
+      (prev ? '<a class="btn btn-ghost" href="#/issue/' + attr(prev.date) + '">← 上一期 · ' + esc(prev.issue_no) + '</a>' : '<a class="btn btn-ghost" href="#/archive">全部往期</a>') +
+      (next ? '<a class="btn btn-ghost" href="#/issue/' + attr(next.date) + '">下一期 · ' + esc(next.issue_no) + ' →</a>' : (isArchive ? '<a class="btn btn-ghost" href="#/today">回到最新一期 →</a>' : '<a class="btn btn-ghost" href="#/archive">全部往期 →</a>')) +
+    '</div>';
+  }
+
+  function renderTodayPage(p, opts) {
+    opts = opts || {};
+    if (!p || !p.date) {
+      return '<div class="page"><div class="empty-box">还没有日报。请运行 <code>python run.py daily</code> 生成第一期，然后刷新本页。</div></div>';
+    }
+    return '<div class="page">' +
+      todayHero(p, !!opts.isArchive) +
+      '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
+      '<section class="section">' + sectionHead('02', 'SONY CASEBOOK · 把一个动作拆成方法', '索尼宣发事件', '只选一条与索尼直接相关的事件，把它当作案例') + eventSectionSony(p) + '</section>' +
+      '<section class="section">' + sectionHead('03', 'INDUSTRY SIGNAL · 把别人的打法带回自己的处境', '行业信号', '防止视野收窄到只盯索尼') + eventSectionIndustry(p) + '</section>' +
+      '<section class="section">' + sectionHead('+1', 'REVIEW LOOP · 让判断进入反馈循环', '判断复盘', '7 天后的回看，才是把信息变成判断力的地方') + reviewCard(p) + '</section>' +
+      '<section class="section">' + sectionHead('語', 'PROFESSIONAL JAPANESE · 从素材里长出来的词', '今日日语', '不背通用词表，只学今天用得上的') + jpCard(p) + '</section>' +
+      '<section class="section">' + sectionHead('知', 'INDUSTRY KNOWLEDGE · 一张卡，一个判断框架', '今日知识卡', '按企划部每天要做的判断来组织') + knowledgeCard(p) + '</section>' +
+      '<section class="section">' + sectionHead('練', 'DAILY PRACTICE · 把信息变成可展示的产出', '今日练习', '每天一个微小、可交付的企划练习') + practiceCard(p) + '</section>' +
+      (p.weekly_note ? '<div class="weekend-note"><span>' + esc(p.weekly_note) + '</span><a class="btn btn-dark btn-sm" href="#/weekly">去周复盘 →</a></div>' : '') +
+      radarSection(p) +
+      issueNav(p, !!opts.isArchive) +
+    '</div>';
+  }
+
+  // ---------- Charts page ----------
+  function renderChartsPage() {
+    const charts = DATA.charts || [];
+    if (!charts.length) {
+      return '<div class="page">' + pageHead('CHARTS', '榜单中心', '把名次，读懂成渠道结构', 'Billboard JAPAN 与 ORICON 周榜的最新快照。每个数字都带着来源、日期与口径。', '榜') + '<div class="empty-box">还没有榜单数据。请先运行 <code>python run.py collect</code>。</div></div>';
+    }
+    let chart = charts.find(function (c) { return c.key === state.chartKey; }) || charts[0];
+    const entries = chart.entries || [];
+    const tabs = charts.map(function (c) {
+      return '<button class="chart-tab ' + (c.key === chart.key ? 'is-active' : '') + '" data-action="set-chart" data-key="' + attr(c.key) + '"><span class="ct-name">' + esc(c.short || c.name) + '</span><span class="ct-date">' + esc(c.week_date) + ' · ' + esc(c.entry_count) + ' 条</span></button>';
+    }).join('');
+    const podium = entries.slice(0, 3).map(function (e) {
+      return '<div class="podium-card"><div class="pod-rank">' + esc(e.rank) + '</div><div class="pod-info"><div class="pod-title">' + esc(e.title) + '</div><div class="pod-artist">' + esc(e.artist) + (e.is_sony ? ' · 索尼系' : '') + '</div><div class="pod-points">' + esc(fmtPoints(e)) + '</div></div></div>';
+    }).join('');
+    const rows = entries.map(function (e) {
+      const search = (String(e.title || '') + ' ' + String(e.artist || '') + ' ' + String(e.label || '')).toLowerCase();
+      const note = [];
+      if (e.weeks_on_chart) note.push('上榜 ' + e.weeks_on_chart + ' 周');
+      if (e.release_date) note.push('发行 ' + e.release_date);
+      if (e.label) note.push(e.label);
+      return '<tr class="' + (e.is_sony ? 'is-sony' : '') + '" data-search="' + attr(search) + '" data-sony="' + (e.is_sony ? '1' : '0') + '">' +
+        '<td><span class="rank-slash">#</span><span class="rank-num">' + esc(e.rank) + '</span></td>' +
+        '<td>' + movementHtml(e.movement, e.delta) + '</td>' +
+        '<td class="td-title"><strong>' + esc(e.title) + '</strong><span class="td-artist">' + esc(e.artist) + '</span></td>' +
+        '<td><span class="td-points">' + (e.points !== null && e.points !== undefined ? fmtNum(e.points) + ' <small>' + esc(e.points_unit || e.points_text || '') + '</small>' : '—') + '</span></td>' +
+        '<td><div class="td-meta">' + (e.is_sony ? '<span class="pill pill-accent">索尼系</span>' : '') + (e.movement === 'new' ? '<span class="pill pill-gold">NEW</span>' : '') + '</div><div class="td-note">' + esc(note.join(' · ')) + '</div></td>' +
+      '</tr>';
+    }).join('');
+    const meta = '<div class="pill pill-ghost">' + esc(chart.name) + '</div><div class="pill pill-ghost">公开日 / 周次 ' + esc(chart.week_date) + '</div>' + (chart.period_text ? '<div class="pill pill-ghost">对象周 ' + esc(chart.period_text) + '</div>' : '') + '<div class="pill pill-ghost">' + esc(chart.entry_count) + ' 条</div>';
+    return '<div class="page">' +
+      pageHead('CHARTS', '榜单中心', '把名次，读懂成渠道结构', 'Billboard JAPAN 与 ORICON 周榜的最新快照。每个数字都带着来源、日期与口径；对比它们，比记住名次更有价值。', '榜', meta) +
+      '<div class="chart-tabs" role="tablist" aria-label="榜单切换">' + tabs + '</div>' +
+      '<div class="chart-toolbar">' +
+        '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="search-input" type="search" data-chart-search placeholder="搜索歌名 / 艺人…" value="' + attr(state.chartQuery) + '" aria-label="搜索榜单"></div>' +
+        '<div class="chart-tools"><button class="chip ' + (state.chartSonyOnly ? 'is-active' : '') + '" data-action="toggle-sony-filter" aria-pressed="' + (state.chartSonyOnly ? 'true' : 'false') + '">只看索尼系</button><span class="chart-count" id="chart-count">共 ' + entries.length + ' 条</span></div>' +
+      '</div>' +
+      (podium ? '<div class="podium">' + podium + '</div>' : '') +
+      '<div class="chart-table-wrap"><table class="chart-table" id="chart-table"><thead><tr><th>排名</th><th>走势</th><th>作品 / 艺人</th><th>本期数据</th><th>标签与备注</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="chart-footnote">数据快照：' + esc(chart.source === 'oricon' ? 'ORICON NEWS 周间榜（Shift_JIS 页面已转码解析；仅覆盖本次抓取的前若干名）' : 'Billboard JAPAN 榜单页') + '。最新周次 ' + esc(chart.week_date) + '。<a href="' + safeUrl(chart.url) + '" target="_blank" rel="noopener">查看原始页面 ↗</a>　『索尼系』依据 Oricon 发售元与 <code>content/sony_artists.json</code> 种子名单辅助判断，请在『数据源』页查看说明。</div>' +
+    '</div>';
+  }
+
+  function filterChartTable() {
+    const q = state.chartQuery.trim().toLowerCase();
+    const rows = document.querySelectorAll('#chart-table tbody tr');
+    let visible = 0;
+    rows.forEach(function (tr) {
+      const okQ = !q || (tr.getAttribute('data-search') || '').indexOf(q) >= 0;
+      const okS = !state.chartSonyOnly || tr.getAttribute('data-sony') === '1';
+      const show = okQ && okS;
+      tr.classList.toggle('is-hidden', !show);
+      if (show) visible++;
+    });
+    const c = document.getElementById('chart-count');
+    if (c) c.textContent = '显示 ' + visible + ' / ' + rows.length;
+  }
+
+  // ---------- Page head helper ----------
+  function pageHead(eyebrow, title, heading, desc, ghost, meta) {
+    return '<section class="page-head" data-ghost="' + attr(ghost || '') + '"><div class="page-head-inner">' +
+      '<div class="eyebrow">' + esc(eyebrow) + '</div>' +
+      '<h1>' + esc(heading) + '</h1>' +
+      '<p>' + esc(desc) + '</p>' +
+      (meta ? '<div class="ph-meta">' + meta + '</div>' : '') +
+    '</div></section>';
+  }
+
+  // ---------- Sony page ----------
+  const VALUE_MAP = [
+    ['音楽企画制作', 'A&R / 制作', '以音源作品为轴：企划方向、选曲、制作推进、新人发掘，连接公司内外各部门。', '01'],
+    ['音楽宣伝', '宣伝 / Promotion', '电视、电台、杂志的出演与刊登交涉；SNS、流媒体、influencer 联动。', '02'],
+    ['音楽営業', '営業 / Marketing & Sales', '商品形态、流通、店头与电商、特典与促销；数字营销与数据运营。', '03'],
+    ['マネジメント', 'Management / 经纪', '艺人整体运营与长期方向，常以事务所为载体，与 A&R 共同制定年度计划。', '04']
+  ];
+
+  function renderSonyPage() {
+    const allEvents = (DATA.events || []);
+    const sonyEvents = allEvents.filter(function (e) { return e.is_sony && e.event_type !== 'knowledge'; }).sort(function (a, b) {
+      return (b.event_date || '').localeCompare(a.event_date || '') || ((b.score || 0) - (a.score || 0));
+    });
+    const types = [];
+    sonyEvents.forEach(function (e) { if (types.indexOf(e.event_type) < 0) types.push(e.event_type); });
+    const filtered = state.eventType === 'all' ? sonyEvents : sonyEvents.filter(function (e) { return e.event_type === state.eventType; });
+    const refs = (DATA.library && DATA.library.references) || [];
+    const refCards = refs.map(function (r) {
+      return '<a class="ref-card" href="' + safeUrl(r.url) + '" target="_blank" rel="noopener"><div class="rc-top"><span class="rc-type">' + esc(r.type || '') + '</span><span class="rc-arrow">↗</span></div><h3>' + esc(r.title) + '</h3><p>' + esc(r.description || '') + '</p><div class="rc-foot">' + esc(r.publisher || '') + '</div></a>';
+    }).join('');
+    const filters = '<button class="chip ' + (state.eventType === 'all' ? 'is-active' : '') + '" data-action="set-eventtype" data-type="all">全部 (' + sonyEvents.length + ')</button>' + types.map(function (t) {
+      const label = (allEvents.find(function (e) { return e.event_type === t; }) || {}).type_label || t;
+      return '<button class="chip ' + (state.eventType === t ? 'is-active' : '') + '" data-action="set-eventtype" data-type="' + attr(t) + '">' + esc(label) + '</button>';
+    }).join('');
+    const eventCards = filtered.slice(0, 48).map(function (ev) {
+      const an = ev.anatomy || {};
+      const src = (ev.sources || []).slice(0, 3).map(function (s) {
+        return '<a class="source-link-btn" href="' + safeUrl(s.url) + '" target="_blank" rel="noopener">' + esc(s.name || '原文') + ' <span class="sl-kind">' + (s.source_kind === 'official' ? '官方' : '媒体') + '</span> ↗</a>';
+      }).join('');
+      return '<article class="archive-event is-sony">' +
+        '<div class="ae-meta"><span class="pill pill-ghost">' + esc(ev.event_date || '') + '</span><span class="pill pill-accent">' + esc(ev.type_label || '') + '</span>' + (ev.official ? '<span class="pill pill-ok"><span class="dot"></span>含官方来源</span>' : '<span class="pill"><span class="dot"></span>媒体报道</span>') + '<span class="pill pill-ghost">' + esc(ev.article_count || 1) + ' 篇归并</span></div>' +
+        '<h3>' + esc(ev.title) + '</h3>' +
+        (ev.summary ? '<p class="ae-summary">' + esc(ev.summary) + '</p>' : '') +
+        (src ? '<div class="ae-links">' + src + '</div>' : '') +
+        '<details><summary>展开案例四问（解剖这个动作）</summary><div class="anatomy-grid">' +
+          '<div class="anatomy-item"><span class="a-no">Q·01</span><h4>它属于企划链的哪一环？</h4><p>' + esc(an.chain_zh || '') + '</p></div>' +
+          '<div class="anatomy-item"><span class="a-no">Q·02</span><h4>它想解决的是什么约束？</h4><p>' + esc(an.constraint_zh || '') + '</p></div>' +
+          '<div class="anatomy-item"><span class="a-no">Q·03</span><h4>可迁移的部分是什么？</h4><p>' + esc(an.transferable_zh || '') + '</p></div>' +
+          '<div class="anatomy-item"><span class="a-no">Q·04</span><h4>它的最小可复制单元？</h4><p>' + esc(an.mvu_zh || '') + '</p></div>' +
+        '</div><ul class="questions-list">' + (ev.questions || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></details>' +
+      '</article>';
+    }).join('');
+    return '<div class="page">' +
+      pageHead('SONY CASEBOOK', '索尼解剖台', '把每一个动作，拆成可迁移的企划方法', '索尼的新闻不该只被『看过』。这里按索尼自己的职能语言，把官方新闻稿、媒体报道与战略动作收进案例档案，并附上四问解剖框架。', '解剖') +
+      '<div class="sub-head"><h2>先看懂地图：索尼音乐的四类职能</h2><span class="sub-note">据 Cocotame 官方职种介绍整理</span></div>' +
+      '<div class="value-map">' + VALUE_MAP.map(function (v) { return '<div class="value-card" data-no="' + v[3] + '"><div class="vc-jp">' + esc(v[0]) + '</div><div class="vc-zh">' + esc(v[1]) + '</div><p>' + esc(v[2]) + '</p></div>'; }).join('') + '</div>' +
+      '<div class="sub-head"><h2>官方教材 · 必读</h2><span class="sub-note">索尼自己发布的第一手材料，比二手解读更值得反复读</span></div>' +
+      '<div class="ref-grid">' + refCards + '</div>' +
+      '<div class="sub-head" style="margin-top:38px"><h2>案例档案</h2><span class="sub-note">共 ' + sonyEvents.length + ' 条索尼相关事件 · 按日期归档</span></div>' +
+      '<div class="filter-row">' + filters + '</div>' +
+      (eventCards ? '<div class="event-list">' + eventCards + '</div>' : '<div class="empty-box">这个分类下暂无事件。</div>') +
+    '</div>';
+  }
+
+  // ---------- Learn page ----------
+  function progressBar(type, label) {
+    const lib = DATA.library || {};
+    const items = type === 'jp' ? (lib.jp_terms || []) : (lib.knowledge_cards || []);
+    const total = items.length;
+    let learned = 0;
+    items.forEach(function (it) { if ((state.progress[type] || {})[it.id] === 'learned') learned++; });
+    const pct = total ? Math.round(learned * 100 / total) : 0;
+    return '<div class="progress-line" data-progress="' + attr(type) + '"><div class="progress-bar"><i style="width:' + pct + '%"></i></div><span class="progress-text">' + esc(label) + ' ' + learned + ' / ' + total + '</span></div>';
+  }
+
+  function renderJpPanel() {
+    const terms = (DATA.library && DATA.library.jp_terms) || [];
+    const cards = terms.map(function (t) {
+      const learned = (state.progress.jp || {})[t.id] === 'learned';
+      const search = [t.term, t.reading, t.meaning_zh, t.category, (t.aliases || []).join(' '), t.example_jp || ''].join(' ').toLowerCase();
+      return '<article class="term-card ' + (learned ? 'is-learned' : '') + '" data-search="' + attr(search) + '">' +
+        '<div class="term-head"><div><div class="term-word" lang="ja">' + esc(t.term) + '</div><div class="term-reading">' + esc(t.reading || '') + '</div></div><span class="pill pill-ghost">' + esc(t.category || '') + '</span></div>' +
+        '<p class="term-meaning">' + esc(t.meaning_zh || '') + '</p>' +
+        '<details><summary>例句 · 追问 · 出处</summary>' +
+          (t.example_jp ? '<p class="te-jp" lang="ja">' + esc(t.example_jp) + '</p>' : '') +
+          (t.example_zh ? '<p class="te-zh">' + esc(t.example_zh) + '</p>' : '') +
+          (t.probe ? '<p class="te-probe"><strong>追问：</strong>' + esc(t.probe) + '</p>' : '') +
+          (t.source ? '<p class="te-zh">来源：' + esc(t.source) + '</p>' : '') +
+        '</details>' +
+        '<div class="term-foot"><button class="jp-speaking" data-action="speak" data-text="' + attr(t.term) + '">▶ 朗读</button>' + learnedBtn('jp', t.id, '✓ 已掌握', '标记已掌握') + '</div>' +
+      '</article>';
+    }).join('');
+    return '<div class="lib-toolbar">' + progressBar('jp', '已掌握') + '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="search-input" type="search" data-jp-search placeholder="搜索术语 / 读音 / 中文释义…" value="' + attr(state.jpQuery) + '" aria-label="搜索日语术语"></div></div>' +
+      '<div class="term-grid" id="jp-grid">' + cards + '</div>';
+  }
+
+  function renderKnowledgePanel() {
+    const lib = DATA.library || {};
+    const cards = lib.knowledge_cards || [];
+    const layers = lib.knowledge_layers || [];
+    const layerChips = '<button class="chip ' + (state.kLayer === 0 ? 'is-active' : '') + '" data-action="set-layer" data-layer="0">全部层级</button>' + layers.map(function (l) {
+      return '<button class="chip ' + (state.kLayer === l.id ? 'is-active' : '') + '" data-action="set-layer" data-layer="' + attr(l.id) + '">L' + esc(l.id) + ' · ' + esc(l.name) + '</button>';
+    }).join('');
+    const items = cards.filter(function (c) { return state.kLayer === 0 || c.layer === state.kLayer; });
+    const html = items.map(function (c) {
+      const learned = (state.progress.knowledge || {})[c.id] === 'learned';
+      const search = [c.title, c.one_liner, c.detail_zh, c.layer_name, (c.tags || []).join(' ')].join(' ').toLowerCase();
+      return '<article class="k-card ' + (learned ? 'is-learned' : '') + '" data-search="' + attr(search) + '">' +
+        '<div class="k-layer">L' + esc(c.layer) + ' · ' + esc(c.layer_name || '') + '</div>' +
+        '<h3>' + esc(c.title) + '</h3>' +
+        '<p class="k-one">' + esc(c.one_liner || '') + '</p>' +
+        '<details><summary>展开：解释 · 填空 · 出处</summary><div class="k-detail">' + esc(c.detail_zh || '') + '</div>' +
+        (c.apply_prompt ? '<div class="k-apply"><strong>今天试着填一格：</strong>' + esc(c.apply_prompt) + '</div>' : '') +
+        (c.source_url ? '<p class="te-zh" style="margin-top:8px">出处：<a href="' + safeUrl(c.source_url) + '" target="_blank" rel="noopener">' + esc(c.source_title || '延伸阅读') + ' ↗</a></p>' : '') +
+        '</details>' +
+        '<div class="term-foot">' + learnedBtn('knowledge', c.id, '✓ 已掌握', '标记已掌握') + (c.source_url ? '<a class="source-link-btn" href="' + safeUrl(c.source_url) + '" target="_blank" rel="noopener">原文 ↗</a>' : '') + '</div>' +
+      '</article>';
+    }).join('');
+    return '<div class="lib-toolbar">' + progressBar('knowledge', '已掌握') + '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="search-input" type="search" data-k-search placeholder="搜索知识卡…" value="' + attr(state.kQuery) + '" aria-label="搜索知识卡"></div></div>' +
+      '<div class="filter-row">' + layerChips + '</div>' +
+      '<div class="k-grid" id="k-grid">' + html + '</div>';
+  }
+
+  function renderExercisePanel() {
+    const lib = DATA.library || {};
+    const types = lib.exercise_types || [];
+    const items = lib.exercises || [];
+    const typeChips = '<button class="chip ' + (!state.exType ? 'is-active' : '') + '" data-action="set-extype" data-type="">全部题型</button>' + types.map(function (t) {
+      return '<button class="chip ' + (state.exType === t.id ? 'is-active' : '') + '" data-action="set-extype" data-type="' + attr(t.id) + '">' + esc(t.label) + '</button>';
+    }).join('');
+    const filtered = state.exType ? items.filter(function (i) { return i.type === state.exType; }) : items;
+    const html = filtered.map(function (ex) {
+      return '<article class="ex-card">' +
+        '<div class="ex-top"><span class="pill pill-indigo">' + esc(ex.type_label || '') + '</span><span class="pill pill-ghost">' + esc(ex.time_min || 10) + ' 分钟</span></div>' +
+        '<h3>' + esc(ex.title) + '</h3>' +
+        '<p class="ex-brief">' + esc(ex.brief || '') + '</p>' +
+        '<ol>' + (ex.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+        '<div class="rubric-row">' + (ex.rubric || []).map(function (r) { return '<span class="rubric">' + esc(r) + '</span>'; }).join('') + '</div>' +
+        (ex.type_align ? '<p class="muted small" style="margin-top:8px">' + esc(ex.type_align) + '</p>' : '') +
+      '</article>';
+    }).join('');
+    return '<div class="filter-row">' + typeChips + '</div><div class="ex-grid">' + html + '</div>';
+  }
+
+  function renderLearnPage() {
+    const lib = DATA.library || {};
+    const counts = { jp: (lib.jp_terms || []).length, k: (lib.knowledge_cards || []).length, ex: (lib.exercises || []).length };
+    const tabs = '<div class="lib-tabs" role="tablist"><button class="lib-tab ' + (state.learnTab === 'jp' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="jp">日语术语 <small>' + counts.jp + '</small></button><button class="lib-tab ' + (state.learnTab === 'knowledge' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="knowledge">行业知识卡 <small>' + counts.k + '</small></button><button class="lib-tab ' + (state.learnTab === 'exercises' ? 'is-active' : '') + '" data-action="set-learn-tab" data-tab="exercises">训练题库 <small>' + counts.ex + '</small></button></div>';
+    let panel = '';
+    if (state.learnTab === 'jp') panel = renderJpPanel();
+    else if (state.learnTab === 'knowledge') panel = renderKnowledgePanel();
+    else panel = renderExercisePanel();
+    return '<div class="page">' +
+      pageHead('LIBRARY', '学习库', '从今天的素材里，长出专业日语与判断框架', '70 个索尼音乐企划高频术语、24 张按判断类型组织的知识卡、15 道可执行的训练题。标记已掌握，进度会记在你的训练档案里。', '学') +
+      tabs + panel +
+    '</div>';
+  }
+
+  function filterGrid(selector, q) {
+    const query = (q || '').trim().toLowerCase();
+    document.querySelectorAll(selector + ' [data-search]').forEach(function (el) {
+      const show = !query || (el.getAttribute('data-search') || '').indexOf(query) >= 0;
+      el.classList.toggle('is-hidden', !show);
+    });
+  }
+
+  // ---------- Weekly page ----------
+  function renderWeeklyPage() {
+    const w = DATA.weekly;
+    if (!w) {
+      return '<div class="page">' + pageHead('WEEKLY REVIEW', '周复盘', '把一周的碎片，合成一段可展示的企划观察', '每周日自动汇总本周的三信号、术语、知识卡与练习记录，并留出 150 字『索尼观察』的整合任务。', '周') +
+        '<div class="empty-box">还没有周报。运行 <code>python run.py weekly</code> 生成当周周报；或等周日的定时任务自动完成。<br><a class="btn btn-accent" href="#/today" style="margin-top:14px">回到今日日报 →</a></div></div>';
+    }
+    const it = w.integration || {};
+    const stats = w.stats || {};
+    const statGrid = '<div class="week-grid">' +
+      '<div class="week-stat"><div class="ws-label">本期日报</div><div class="ws-value">' + fmtNum(stats.digests) + '<small>期</small></div></div>' +
+      '<div class="week-stat"><div class="ws-label">高优先级信号</div><div class="ws-value">' + fmtNum(stats.signals) + '<small>个</small></div></div>' +
+      '<div class="week-stat"><div class="ws-label">索尼动作</div><div class="ws-value">' + fmtNum(stats.sony_moves) + '<small>条</small></div></div>' +
+      '<div class="week-stat"><div class="ws-label">你的训练产出</div><div class="ws-value">' + fmtNum((w.practice_stats || {}).total) + '<small>份</small></div></div>' +
+    '</div>';
+    const sigs = (w.top_signals || []).map(function (s, i) {
+      return '<div class="week-item"><span class="wi-no">' + (i + 1) + '</span><div><div class="wi-title">' + esc(s.headline) + '</div><div class="wi-sub">' + esc(s.question || '') + '</div></div></div>';
+    }).join('');
+    function moveItem(m) {
+      return '<div class="week-item"><span class="wi-no">·</span><div><div class="wi-title">' + (m.url ? '<a href="' + safeUrl(m.url) + '" target="_blank" rel="noopener">' + esc(m.title) + '</a>' : esc(m.title)) + '</div><div class="wi-sub">' + esc(m.event_date || '') + ' · ' + esc(m.type_label || '') + (m.summary ? ' · ' + esc(m.summary) : '') + '</div></div></div>';
+    }
+    const learnedJp = (w.learned_jp || []).map(function (j) { return '<span class="learned-chip"><strong lang="ja">' + esc(j.term) + '</strong> <small>' + esc(j.reading || '') + '</small></span>'; }).join('') || '<span class="muted small">本周还没有日语卡记录。</span>';
+    const learnedK = (w.learned_knowledge || []).map(function (k) { return '<span class="learned-chip"><strong>' + esc(k.title) + '</strong> <small>' + esc(k.layer_name || '') + '</small></span>'; }).join('') || '<span class="muted small">本周还没有知识卡记录。</span>';
+    const digests = (w.digests || []).map(function (d) { return '<a class="week-item" style="text-decoration:none" href="#/issue/' + attr(d.date) + '"><span class="wi-no">' + esc(d.issue_no) + '</span><div><div class="wi-title">' + esc(d.title) + '</div><div class="wi-sub">' + esc(d.date) + '</div></div></a>'; }).join('');
+    const focus = (w.next_week_focus || []).map(function (x) { return '<span class="rubric">' + esc(x) + '</span>'; }).join('');
+    return '<div class="page">' +
+      pageHead('WEEKLY REVIEW', '周复盘', w.title || '本周企划观察', '把本周的榜单信号、索尼动作、术语与练习收拢成一页——『判断—反馈』的循环在这里闭合。', '周', '<div class="pill pill-ghost">' + esc(w.range_start || '') + ' – ' + esc(w.range_end || '') + '</div><div class="pill ' + (w.status === 'final' ? 'pill-ok' : 'pill-gold') + '">' + (w.status === 'final' ? '已定稿' : '进行中 · 周日自动定稿') + '</div>') +
+      statGrid +
+      '<div class="card"><div class="sub-label" style="margin-top:0">本周综述</div><p class="signal-summary" style="margin-top:8px">' + esc(w.summary_zh || '') + '</p>' + (focus ? '<div class="rubric-row">' + focus + '</div>' : '') + '</div>' +
+      '<div class="week-section"><h3>本周榜单信号 <span class="ws-en">SIGNALS</span></h3><div class="week-list">' + (sigs || '<div class="empty-box">暂无信号</div>') + '</div></div>' +
+      '<div class="week-cols" style="margin-top:26px">' +
+        '<div class="week-section" style="margin-top:0"><h3>索尼动作 <span class="ws-en">SONY MOVES</span></h3><div class="week-list">' + ((w.sony_moves || []).slice(0, 6).map(moveItem).join('') || '<div class="empty-box">暂无</div>') + '</div></div>' +
+        '<div class="week-section" style="margin-top:0"><h3>行业侧信号 <span class="ws-en">INDUSTRY</span></h3><div class="week-list">' + ((w.industry_signals || []).slice(0, 4).map(moveItem).join('') || '<div class="empty-box">暂无</div>') + '</div></div>' +
+      '</div>' +
+      '<div class="week-cols" style="margin-top:26px">' +
+        '<div class="week-section" style="margin-top:0"><h3>本周日语 <span class="ws-en">JAPANESE</span></h3><div class="learned-list">' + learnedJp + '</div></div>' +
+        '<div class="week-section" style="margin-top:0"><h3>本周知识卡 <span class="ws-en">KNOWLEDGE</span></h3><div class="learned-list">' + learnedK + '</div></div>' +
+      '</div>' +
+      '<div class="card integration-card" style="margin-top:28px"><div class="kc-top"><span class="pill pill-indigo">周日整合 · 本周作业</span><span class="pill pill-ghost">' + esc(it.time_min || 20) + ' 分钟</span></div>' +
+        '<h3 class="kc-title">' + esc(it.title || '150 字索尼观察') + '</h3><p class="kc-detail">' + esc(it.brief || '') + '</p>' +
+        '<ol class="practice-steps">' + (it.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+        '<div class="rubric-row">' + (it.rubric || []).map(function (r) { return '<span class="rubric">' + esc(r) + '</span>'; }).join('') + '</div>' +
+        editorBlock(it.date || DATA.meta.today, 'weekly', { label: '本周整合产出', prompt: it.title || '150 字索尼观察', rows: 8, saveLabel: '保存本周整合', placeholder: '用 150–250 字写一段可以直接放进 ES / 面试素材库的索尼观察……' }) +
+      '</div>' +
+      (digests ? '<div class="week-section"><h3>本周日报 <span class="ws-en">ISSUES</span></h3><div class="week-list">' + digests + '</div></div>' : '') +
+    '</div>';
+  }
+
+  // ---------- Archive ----------
+  function renderArchivePage() {
+    const list = (DATA.digests || []);
+    const cards = list.map(function (d) {
+      return '<a class="issue-card" href="#/issue/' + attr(d.date) + '">' +
+        '<div class="ic-top"><span>第 ' + esc(d.issue_no) + ' 期</span><span>' + esc(d.date) + ' · ' + esc(weekdayOf(d.date)) + '</span></div>' +
+        '<h3>' + esc(d.title || '') + '</h3>' +
+        (d.chart_headline ? '<p class="ic-chart">01 / ' + esc(d.chart_headline) + '</p>' : '') +
+        (d.sony_title ? '<p class="ic-chart">02 / ' + esc(d.sony_title) + '</p>' : '') +
+        '<span class="ic-foot">打开这一期 →</span>' +
+      '</a>';
+    }).join('');
+    return '<div class="page">' +
+      pageHead('ARCHIVE', '往期日报', '每一期，都是一次完整的训练闭环', '所有已生成的日报都保存在本地 SQLite 与 site/data.json；在这里按日期回看。', '往') +
+      (cards ? '<div class="issue-grid">' + cards + '</div>' : '<div class="empty-box">还没有日报。运行 <code>python run.py daily</code> 生成第一期。</div>') +
+    '</div>';
+  }
+
+  function renderIssue(date) {
+    const d = (DATA.digests || []).find(function (x) { return x.date === date; });
+    if (!d) {
+      return '<div class="page"><div class="empty-box">没有找到 ' + esc(date) + ' 的日报。<br><a class="btn btn-ghost" href="#/archive" style="margin-top:12px">返回往期列表</a></div></div>';
+    }
+    return renderTodayPage(d.payload, { isArchive: true });
+  }
+
+  // ---------- Sources page ----------
+  function friendlyStatus(s) {
+    if (s.status === 'ok') return { label: '正常', cls: 'st-ok' };
+    if (s.status === 'error') return { label: '失败', cls: 'st-error' };
+    return { label: s.status || '—', cls: '' };
+  }
+  function friendlyMessage(msg) {
+    if (!msg) return '';
+    if (msg.indexOf('429') >= 0) return 'Oricon 暂时限流（HTTP 429）：站点已自动等待重试；若仍失败，下次运行会继续补抓，不影响其他榜单。';
+    if (msg.indexOf('timed out') >= 0 || msg.indexOf('SSL') >= 0 || msg.indexOf('timeout') >= 0) return '网络超时：Oricon 在中国大陆网络通常需要开启 VPN、配置代理，或改在 GitHub Actions（海外）运行。';
+    return msg.length > 180 ? msg.slice(0, 180) + '…' : msg;
+  }
+  function renderSourcesPage() {
+    const r = DATA.meta.readiness || {};
+    const sources = DATA.sources || [];
+    const sourceCards = sources.map(function (s) {
+      const st = friendlyStatus(s);
+      return '<div class="source-card"><div class="sc-top"><span class="sc-name">' + esc(s.label) + '</span><span class="sc-status ' + st.cls + '"><span class="st-dot"></span>' + esc(st.label) + '</span></div><div class="sc-meta">最近运行：' + esc(fmtShort(s.finished_at) || '—') + ' · 本次入库 ' + fmtNum(s.items) + ' 条</div>' + (s.message ? '<div class="sc-msg">' + esc(friendlyMessage(s.message)) + '</div>' : '') + '</div>';
+    }).join('');
+    const aiState = r.ai ? '已配置 · ' + r.ai_model : '未配置（使用规则引擎 / 人工稿）';
+    const oriconOk = /^oricon:/.test(sources.map(function (x) { return x.source; }).join(',')) && sources.filter(function (x) { return x.source.indexOf('oricon:') === 0 && x.status === 'ok'; }).length;
+    const oriconTotal = sources.filter(function (x) { return x.source.indexOf('oricon:') === 0; }).length;
+    const ready = [
+      ['AI 摘要', r.ai ? '已连接 ' + r.ai_model : '未连接 · 规则引擎兜底', r.ai ? 'on' : 'off', r.ai ? '日报会由 LLM 润色；编辑稿仍可覆盖。' : '没有 Key 时不会停摆：规则引擎与人工编辑稿照常输出。运行 python run.py doctor 可检查。'],
+      ['Telegram 推送', r.telegram ? '已配置 Bot' : '未配置', r.telegram ? 'on' : 'off', r.telegram ? '日报会推送到你设置的 Chat ID。' : '日报仍写入 data/outbox/ 与本地站点；配好 Token 后运行 push 即可。'],
+      ['邮件摘要', r.email ? '已配置 SMTP' : '未配置', r.email ? 'on' : 'off', r.email ? '同时发送 HTML 邮件版。' : '可选：用邮箱接收每日备份。'],
+      ['Oricon 采集', oriconOk ? oriconOk + ' / ' + oriconTotal + ' 个榜单成功' : '本次未采集到', oriconOk ? 'on' : 'off', '周榜页面为 Shift_JIS；本机需能访问 oricon.co.jp（VPN / 代理 / GitHub Actions）。']
+    ].map(function (x) {
+      return '<div class="ready-card"><div class="rd-name">' + esc(x[0]) + '</div><div class="rd-value ' + x[2] + '">' + esc(x[1]) + '</div><p>' + esc(x[3]) + '</p></div>';
+    }).join('');
+    const cmds = [
+      'python run.py daily',
+      'python run.py collect',
+      'python run.py weekly',
+      'python run.py push --dry',
+      'python run.py serve --open',
+      'python run.py doctor'
+    ].map(function (c) { return '<div class="cmd-box"><code>' + esc(c) + '</code><button class="cmd-copy" data-action="copy" data-text="' + attr(c) + '">复制</button></div>'; }).join('');
+    return '<div class="page">' +
+      pageHead('PIPELINE & SOURCES', '数据源与流水线', '一份公开、可核查、可重跑的数据管道', '从原始页面到一份你能拿去练习的日报：每一步都保留来源与口供，让你能验证、能复现、也能自己扩展。', '源') +
+      '<div class="pipeline">' +
+        '<div class="pipe-step"><div class="ps-no">01</div><h4>采集</h4><p>Billboard JAPAN、ORICON、SME 新闻稿、Billboard News、PR TIMES、Cocotame 的原始页面。</p></div>' +
+        '<div class="pipe-step"><div class="ps-no">02</div><h4>原始存档</h4><p>每次 HTML/XML 响应存入 data/raw/，解析器出错时无需重抓，可随时回放修复。</p></div>' +
+        '<div class="pipe-step"><div class="ps-no">03</div><h4>归并与信号</h4><p>把 dozens of 报道归并成事件；用规则从榜单中找出值得追问的变化。</p></div>' +
+        '<div class="pipe-step"><div class="ps-no">04</div><h4>编辑</h4><p>人工编辑稿 / DeepSeek 润色 / 规则引擎三层，任一层都可独立工作。</p></div>' +
+        '<div class="pipe-step"><div class="ps-no">05</div><h4>分发</h4><p>本地站点、Markdown outbox、Telegram、邮件。你的训练记录保存在 SQLite。</p></div>' +
+      '</div>' +
+      '<div class="sub-head" style="margin-top:0"><h2>数据源健康状态</h2><span class="sub-note">取每个源最近一次运行结果 · 更新时间 ' + esc(fmtShort(DATA.meta.generated_at)) + '</span></div>' +
+      '<div class="source-grid">' + (sourceCards || '<div class="empty-box">还没有运行记录。请先运行 <code>python run.py collect</code>。</div>') + '</div>' +
+      '<div class="sub-head"><h2>能力开关</h2><span class="sub-note">不显示任何密钥内容，只显示是否就绪</span></div>' +
+      '<div class="ready-grid">' + ready + '</div>' +
+      '<div class="sub-head"><h2>常用命令</h2><span class="sub-note">在项目目录下运行 · 零第三方依赖</span></div>' +
+      cmds +
+      '<div class="sub-head"><h2>边界与说明</h2><span class="sub-note">请把它们当作训练工具，而不是投资/商业决策的唯一依据</span></div>' +
+      '<div class="note-block"><h4>关于数据口径</h4><ul>' +
+        '<li>Billboard Japan Hot 100 与 Oricon 的统计口径不同：Oricon 单曲榜是推定实体销量，数字单曲榜是下载数，流媒体榜是再生数，合算榜是换算点数；请勿把不同单位直接相加或比较。</li>' +
+        '<li>每个榜单都保留 week_date；当两个榜的周次相差超过 10 天时，系统不会生成跨榜差距信号，以免误导。</li>' +
+        '<li>『索尼系』标记依据 Oricon 公布的发售元（label）与 content/sony_artists.json 种子名单，可能存在遗漏或误判；可在该文件中自行增删。</li>' +
+        '<li>Oricon 周榜每页 10 条、分页提供更多名次；本次抓取的覆盖范围以页面显示为准（通常前 50 名）。未上榜只代表『未进入本次抓取范围』。</li>' +
+      '</ul></div>' +
+      '<div class="note-block"><h4>关于 AI 与事实</h4><ul>' +
+        '<li>日报事实来自采集到的原文、榜单与官方新闻稿；AI 只负责在给定素材内润色，不创造数字、日期或引语。</li>' +
+        '<li>没有配置 API Key 时，系统退化为『规则引擎 + 人工编辑稿』；站点会如实标注 generator。</li>' +
+        '<li>外部新闻与榜单版权归原权利人。本项目用于个人学习，请遵守来源网站的 robots / 使用条款，保持低频率抓取。</li>' +
+      '</ul></div>' +
+    '</div>';
+  }
+
+  // ---------- Router / render ----------
+  function setTitle(t) { document.title = (t ? t + ' · ' : '') + '企划训练场 A&R Field Notes'; }
+
+  function render(preserveScroll) {
+    const route = state.route;
+    let html = '';
+    let title = '';
+    switch (route.name) {
+      case 'today': html = renderTodayPage(DATA.digest, { isArchive: false }); title = '今日日报'; break;
+      case 'issue': html = renderIssue(route.date); title = '往期 · ' + route.date; break;
+      case 'charts': html = renderChartsPage(); title = '榜单中心'; break;
+      case 'sony': html = renderSonyPage(); title = '索尼解剖台'; break;
+      case 'learn': html = renderLearnPage(); title = '学习库'; break;
+      case 'weekly': html = renderWeeklyPage(); title = '周复盘'; break;
+      case 'archive': html = renderArchivePage(); title = '往期日报'; break;
+      case 'sources': html = renderSourcesPage(); title = '数据源'; break;
+      default: html = renderTodayPage(DATA.digest, {}); title = '今日日报';
+    }
+    app.innerHTML = html;
+    app.classList.remove('app-loading');
+    app.classList.add('app-root');
+    renderHeader();
+    renderFooter();
+    setTitle(title);
+    if (preserveScroll) { window.scrollTo(0, window.__preserveY || 0); } else { window.scrollTo(0, 0); }
+    afterRender();
+  }
+
+  function afterRender() {
+    // Keep chart filter state applied after a chart tab render.
+    if (state.route.name === 'charts' && document.getElementById('chart-table')) filterChartTable();
+    if (state.route.name === 'learn') {
+      if (state.learnTab === 'jp' && state.jpQuery) filterGrid('#jp-grid', state.jpQuery);
+      if (state.learnTab === 'knowledge' && state.kQuery) filterGrid('#k-grid', state.kQuery);
+    }
+  }
+
+  function softRerender() {
+    const y = window.scrollY;
+    render(false);
+    requestAnimationFrame(function () { window.scrollTo(0, y); });
+  }
+
+  // ---------- Practice / progress persistence ----------
+  async function savePractice(date, kind, prompt, content) {
+    const key = date + '|' + kind;
+    state.logs[key] = { content: content, prompt: prompt, updated_at: new Date().toISOString() };
+    const local = readLS(LS_LOGS, {});
+    local[key] = { content: content, prompt: prompt, updated_at: state.logs[key].updated_at, ts: Date.now() };
+    writeLS(LS_LOGS, local);
+    let savedServer = false;
+    try {
+      await api('/api/practice', { date: date, kind: kind, prompt: prompt, content: content });
+      savedServer = true;
+    } catch (e) { savedServer = false; }
+    toast(savedServer ? '已保存到训练档案（SQLite）' : '已保存到本机浏览器（离线模式）');
+    return savedServer;
+  }
+
+  async function toggleLearned(type, id) {
+    const cur = (state.progress[type] || {})[id] === 'learned';
+    const next = cur ? 'unlearned' : 'learned';
+    state.progress[type] = state.progress[type] || {};
+    state.progress[type][id] = next;
+    const local = readLS(LS_PROG, { jp: {}, knowledge: {} });
+    local[type] = local[type] || {};
+    local[type][id] = next;
+    writeLS(LS_PROG, local);
+    let savedServer = false;
+    try { await api('/api/progress', { card_type: type, card_id: id, status: next }); savedServer = true; } catch (e) { savedServer = false; }
+    // update DOM buttons in place (no full rerender → unsaved textareas are preserved)
+    document.querySelectorAll('[data-action="toggle-learned"][data-type="' + type + '"][data-id="' + id + '"]').forEach(function (btn) {
+      const on = next === 'learned';
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '✓ 已掌握' : '标记已掌握';
+      const card = btn.closest('.term-card, .k-card');
+      if (card) card.classList.toggle('is-learned', on);
+    });
+    // update progress bars
+    document.querySelectorAll('[data-progress="' + type + '"]').forEach(function (line) {
+      const lib = DATA.library || {};
+      const items = type === 'jp' ? (lib.jp_terms || []) : (lib.knowledge_cards || []);
+      let learned = 0;
+      items.forEach(function (it) { if ((state.progress[type] || {})[it.id] === 'learned') learned++; });
+      const pct = items.length ? Math.round(learned * 100 / items.length) : 0;
+      const i = line.querySelector('.progress-bar i'); if (i) i.style.width = pct + '%';
+      const t = line.querySelector('.progress-text'); if (t) t.textContent = (type === 'jp' ? '已掌握' : '已掌握') + ' ' + learned + ' / ' + items.length;
+    });
+    toast((next === 'learned' ? '已标记为掌握' : '已取消掌握') + (savedServer ? '' : '（离线记录）'));
+  }
+
+  function speak(text) {
+    if (!text) return;
+    if (!('speechSynthesis' in window)) { toast('当前浏览器不支持语音朗读'); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = 0.9;
+      const voices = window.speechSynthesis.getVoices();
+      const v = voices.find(function (x) { return x.lang && x.lang.toLowerCase().indexOf('ja') === 0; });
+      if (v) u.voice = v;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+      toast('朗读：' + text);
+    } catch (e) { toast('朗读不可用'); }
+  }
+
+  // ---------- Event delegation ----------
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const act = el.getAttribute('data-action');
+    if (act === 'toggle-theme') { toggleTheme(); return; }
+    if (act === 'goto') { e.preventDefault(); const t = document.getElementById(el.getAttribute('data-target')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (act === 'print') { e.preventDefault(); window.print(); return; }
+    if (act === 'speak') { speak(el.getAttribute('data-text')); return; }
+    if (act === 'copy') { const text = el.getAttribute('data-text') || ''; if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { toast('已复制命令'); }, function () { toast('复制失败，请手动选择'); }); } else { toast('复制不可用，请手动选择'); } return; }
+    if (act === 'save') {
+      const wrap = el.closest('.editor'); if (!wrap) return;
+      const ta = wrap.querySelector('textarea[data-editor]'); if (!ta) return;
+      el.disabled = true; el.textContent = '保存中…';
+      savePractice(ta.getAttribute('data-date'), ta.getAttribute('data-kind'), ta.getAttribute('data-prompt'), ta.value).then(function () {
+        wrap.classList.add('saved'); el.disabled = false; el.textContent = '✓ 已保存';
+        setTimeout(function () { el.textContent = '更新保存'; }, 1600);
+      });
+      return;
+    }
+    if (act === 'toggle-learned') { toggleLearned(el.getAttribute('data-type'), el.getAttribute('data-id')); return; }
+    if (act === 'set-chart') { state.chartKey = el.getAttribute('data-key'); state.chartQuery = ''; state.chartSonyOnly = false; render(false); return; }
+    if (act === 'toggle-sony-filter') { state.chartSonyOnly = !state.chartSonyOnly; el.classList.toggle('is-active', state.chartSonyOnly); el.setAttribute('aria-pressed', state.chartSonyOnly ? 'true' : 'false'); filterChartTable(); return; }
+    if (act === 'set-learn-tab') { state.learnTab = el.getAttribute('data-tab'); state.jpQuery = ''; state.kQuery = ''; render(false); return; }
+    if (act === 'set-layer') { state.kLayer = parseInt(el.getAttribute('data-layer'), 10) || 0; const y = window.scrollY; render(false); requestAnimationFrame(function () { window.scrollTo(0, y); }); return; }
+    if (act === 'set-extype') { state.exType = el.getAttribute('data-type') || ''; const y = window.scrollY; render(false); requestAnimationFrame(function () { window.scrollTo(0, y); }); return; }
+    if (act === 'set-eventtype') { state.eventType = el.getAttribute('data-type') || 'all'; const y = window.scrollY; render(false); requestAnimationFrame(function () { window.scrollTo(0, y); }); return; }
+  });
+
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.matches('[data-editor]')) {
+      const wrap = t.closest('.editor');
+      if (wrap) { const c = wrap.querySelector('.char-count'); if (c) c.textContent = t.value.length + ' 字'; wrap.classList.remove('saved'); }
+      return;
+    }
+    if (t.matches('[data-chart-search]')) { state.chartQuery = t.value; filterChartTable(); return; }
+    if (t.matches('[data-jp-search]')) { state.jpQuery = t.value; filterGrid('#jp-grid', t.value); return; }
+    if (t.matches('[data-k-search]')) { state.kQuery = t.value; filterGrid('#k-grid', t.value); return; }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target && e.target.matches && e.target.matches('textarea[data-editor]')) {
+      e.preventDefault();
+      const wrap = e.target.closest('.editor'); if (!wrap) return;
+      const btn = wrap.querySelector('[data-action="save"]'); if (btn) btn.click();
+    }
+  });
+
+  window.addEventListener('hashchange', function () {
+    state.route = parseRoute();
+    render(false);
+  });
+
+  // ---------- boot ----------
+  (function boot() {
+    const savedTheme = readLS(LS_THEME, 'light');
+    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    render(false);
+  })();
+})();

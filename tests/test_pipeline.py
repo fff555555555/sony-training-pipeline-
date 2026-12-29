@@ -1,0 +1,195 @@
+import json
+import shutil
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from app import digest, push, weekly
+from app.config import settings
+from app.db import connect, init_db
+from app.site_builder import build_site, collect_site_data
+
+ROOT = Path(__file__).resolve().parent.parent
+LIVE_DB = ROOT / "data" / "sony_training.db"
+
+
+def _copy_db(dst: Path) -> bool:
+    if not LIVE_DB.exists():
+        return False
+    src = sqlite3.connect(str(LIVE_DB))
+    out = sqlite3.connect(str(dst))
+    src.backup(out)
+    out.close()
+    src.close()
+    return True
+
+
+@unittest.skipUnless(LIVE_DB.exists(), "需要先运行 python run.py daily 生成 data/sony_training.db")
+class PipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.tmp_path = Path(self.tmp.name)
+        self.db_path = self.tmp_path / "test.db"
+        self.assertTrue(_copy_db(self.db_path))
+        init_db(self.db_path)
+        self.conn = connect(self.db_path)
+        # Redirect all outputs into the temporary directory.
+        self._old_outbox = settings.outbox_dir
+        self._old_site = settings.site_dir
+        settings.outbox_dir = self.tmp_path / "outbox"
+        settings.outbox_dir.mkdir(parents=True, exist_ok=True)
+        settings.site_dir = self.tmp_path / "site"
+        settings.save_raw = False
+
+    def tearDown(self):
+        settings.outbox_dir = self._old_outbox
+        settings.site_dir = self._old_site
+        settings.save_raw = True
+        self.conn.close()
+        self.tmp.cleanup()
+
+    def test_chart_data_complete(self):
+        rows = self.conn.execute(
+            "SELECT s.source AS source, s.code AS code, COUNT(*) n FROM chart_snapshots s JOIN chart_entries e ON e.snapshot_id=s.id "
+            "GROUP BY s.source, s.code ORDER BY s.source, s.code"
+        ).fetchall()
+        keys = {(r["source"], r["code"]) for r in rows}
+        for code in ("hot100", "hot_albums"):
+            self.assertIn(("billboard_japan", code), keys)
+        for code in ("js", "ja", "dis", "st", "cos", "coa"):
+            self.assertIn(("oricon", code), keys)
+        self.assertGreater(sum(r["n"] for r in rows), 300)
+        top = self.conn.execute(
+            "SELECT e.title, e.points, s.code FROM chart_entries e JOIN chart_snapshots s ON s.id=e.snapshot_id "
+            "WHERE s.source='oricon' AND s.code='js' AND e.rank=1"
+        ).fetchone()
+        self.assertEqual(top["title"], "エトランス・フィーバー")
+        self.assertEqual(top["points"], 776006.0)
+
+    def test_events_dedup_and_sony(self):
+        from app.events import rebuild_events, events_with_sources
+
+        before = self.conn.execute("SELECT COUNT(*) n FROM events").fetchone()["n"]
+        self.conn.execute("DELETE FROM event_articles")
+        self.conn.execute("DELETE FROM events")
+        n = rebuild_events(self.conn)
+        self.conn.commit()
+        self.assertGreaterEqual(n, 20)
+        events = events_with_sources(self.conn, limit=500)
+        self.assertEqual(len(events), n)
+        sony = [e for e in events if e["is_sony"]]
+        self.assertGreaterEqual(len(sony), 5)
+        self.assertTrue(any("NINE BY NINE" in e["title"] for e in sony))
+        self.assertTrue(all(e["sources"] for e in events))
+
+    def test_signals_detected(self):
+        from app.signals import rebuild_signals, signal_candidates
+
+        rebuild_signals(self.conn)
+        self.conn.commit()
+        cands = signal_candidates(self.conn)
+        self.assertGreater(len(cands), 10)
+        kinds = {c["kind"] for c in cands}
+        self.assertIn("physical_driven", kinds)
+        self.assertIn("new_entry_top10", kinds)
+        self.assertTrue(all(c["question"] for c in cands))
+
+    def test_digest_editorial(self):
+        p = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
+        self.assertEqual(p["generator"], "editorial")
+        self.assertEqual(p["issue_no"], 1)
+        self.assertIn("エトランス", p["chart_signal"]["headline"])
+        self.assertEqual(p["chart_signal"]["rank"], 1)
+        self.assertTrue(any("合算单曲" in x["chart_short"] for x in p["chart_signal"]["presence"]))
+        self.assertIn("=LOVE", p["sony_event"]["title_zh"])
+        self.assertIn("Ado", p["industry_signal"]["title_zh"])
+        self.assertEqual(p["jp_card"]["term"], "再生数")
+        self.assertEqual(p["knowledge_card"]["id"], "k-l1-value-chain")
+        self.assertEqual(p["practice"]["type"], "audience")
+        self.assertGreaterEqual(len(p["sony_radar"]), 5)
+        self.assertGreater(len(p["markdown"]), 2500)
+        self.assertIn("## 01 / 榜单信号", p["markdown"])
+        self.assertTrue((settings.outbox_dir / "2026-12-29.md").exists())
+        row = self.conn.execute("SELECT date, payload_json FROM digests WHERE date='2026-12-29'").fetchone()
+        self.assertEqual(json.loads(row["payload_json"])["title"], p["title"])
+
+    def test_site_data_and_build(self):
+        data = collect_site_data(self.conn)
+        self.assertEqual(len(data["charts"]), 8)
+        for chart in data["charts"]:
+            self.assertGreater(len(chart["entries"]), 30)
+            self.assertTrue(chart["key"])
+            self.assertTrue(all(e["title"] for e in chart["entries"]))
+        self.assertEqual(len(data["library"]["jp_terms"]), 70)
+        self.assertEqual(len(data["library"]["knowledge_cards"]), 24)
+        self.assertEqual(len(data["library"]["exercises"]), 15)
+        self.assertGreaterEqual(len(data["library"]["references"]), 10)
+        self.assertTrue(data["digest"])
+        self.assertTrue(data["weekly"])
+        self.assertTrue(all(s["status"] == "ok" for s in data["sources"]))
+        site = build_site(self.conn)
+        self.assertTrue((site / "index.html").exists())
+        self.assertTrue((site / "assets" / "app.js").exists())
+        self.assertTrue((site / "assets" / "styles.css").exists())
+        self.assertTrue((site / "assets" / "data.js").read_text(encoding="utf-8").startswith("window.__SITE_DATA__ = "))
+        parsed = json.loads((site / "data.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(parsed["charts"]), 8)
+        self.assertIn("meta", parsed)
+        self.assertEqual(parsed["meta"]["issue_no"], 1)
+
+    def test_public_mode_strips_personal_data(self):
+        # Seed personal data into the temporary database only.
+        self.conn.execute(
+            "INSERT INTO practice_log(date, kind, prompt, content, created_at, updated_at) VALUES(?,?,?,?,?,?) "
+            "ON CONFLICT(date, kind) DO UPDATE SET content=excluded.content",
+            ("2026-12-29", "guess", "q", "SECRET_NOTE", "now", "now"),
+        )
+        self.conn.execute(
+            "INSERT OR REPLACE INTO card_progress(card_type, card_id, status, updated_at) VALUES('jp','jp-ar','learned','now')"
+        )
+        self.conn.commit()
+        old_public = settings.public_site
+        settings.public_site = True
+        try:
+            data = collect_site_data(self.conn)
+            self.assertTrue(data["meta"]["public_mode"])
+            self.assertEqual(data["practice_log"], [])
+            self.assertEqual(data["progress"], {"jp": {}, "knowledge": {}})
+            self.assertTrue(all(not t.get("learned") for t in data["library"]["jp_terms"]))
+            self.assertTrue(all(not c.get("learned") for c in data["library"]["knowledge_cards"]))
+            self.assertEqual(data["weekly"]["practice_stats"]["total"], 0)
+            site = build_site(self.conn)
+            blob = (site / "data.json").read_text(encoding="utf-8")
+            self.assertNotIn("SECRET_NOTE", blob)
+            self.assertIn('"public_mode":true', blob)
+        finally:
+            settings.public_site = old_public
+
+    def test_weekly(self):
+        w = weekly.build_weekly(self.conn, "2026-12-29", use_ai=False)
+        self.assertEqual(w["week_key"], "2026-W53")
+        self.assertIn("summary_zh", w)
+        self.assertTrue(w["top_signals"])
+        self.assertTrue(w["sony_moves"])
+        self.assertIn("integration", w)
+        self.assertIn("周", w["markdown"])
+        self.assertIn("创刊周", w["summary_zh"])
+        self.assertTrue((settings.outbox_dir / "weekly_2026-W53.md").exists())
+
+    def test_push_render_and_dry_run(self):
+        p = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
+        text = push.render_telegram_html(p)
+        self.assertIn("企划训练场", text)
+        self.assertIn("&lt;", push.render_telegram_html({"date": "x", "editorial": {"greeting": "<script>alert(1)</script>"}}))
+        chunks = push.split_message("line\n" * 2000, limit=3800)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len(c) <= 3800 for c in chunks))
+        res = push.push_telegram(self.conn, p, dry_run=True)
+        self.assertEqual(res[0]["status"], "skipped")
+        n = self.conn.execute("SELECT COUNT(*) n FROM push_log WHERE channel='telegram'").fetchone()["n"]
+        self.assertGreaterEqual(n, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
