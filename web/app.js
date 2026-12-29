@@ -19,6 +19,7 @@
   const LS_LOGS = 'aur_local_logs_v1';
   const LS_PROG = 'aur_local_progress_v1';
   const LS_THEME = 'aur_theme_v1';
+  const LS_NOTIF = 'aur_notif_seen_v1';
   function readLS(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
   }
@@ -61,6 +62,44 @@
     if (p.generator === 'rule') return '规则引擎';
     return '本地生成';
   }
+  function relTime(iso) {
+    if (!iso) return '';
+    const t = Date.parse(iso);
+    if (!isFinite(t)) return fmtShort(iso);
+    const diff = Date.now() - t;
+    if (diff < 0) return fmtShort(iso);
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return '刚刚';
+    if (m < 60) return m + ' 分钟前';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + ' 小时前';
+    const d = Math.floor(h / 24);
+    if (d < 7) return d + ' 天前';
+    return fmtShort(iso).slice(0, 5);
+  }
+  function notifItems() { return DATA.notifications || []; }
+  function notifUnreadCount() {
+    const items = notifItems();
+    const seen = state.notifSeen ? Date.parse(state.notifSeen) : 0;
+    const now = Date.now();
+    let n = 0;
+    items.forEach(function (it) {
+      const t = Date.parse(it.published_at || '');
+      if (!isFinite(t)) return;
+      if (seen) { if (t > seen) n++; }
+      else if (now - t <= 72 * 3600 * 1000) n++;
+    });
+    return n;
+  }
+  function markNotificationsSeen() {
+    const items = notifItems();
+    if (!items.length) return;
+    const latest = Date.parse(items[0].published_at || '');
+    if (isFinite(latest)) {
+      state.notifSeen = items[0].published_at;
+      writeLS(LS_NOTIF, state.notifSeen);
+    }
+  }
 
   // ---------- state ----------
   const NAV = [
@@ -93,6 +132,8 @@
     kLayer: 0,
     exType: '',
     eventType: 'all',
+    notifOpen: false,
+    notifSeen: readLS(LS_NOTIF, ''),
     logs: {},
     progress: JSON.parse(JSON.stringify(DATA.progress || { jp: {}, knowledge: {} }))
   };
@@ -170,6 +211,32 @@
   }
 
   // ---------- header / footer ----------
+  function bellSvg() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
+  }
+
+  function notifPanelHtml() {
+    if (!state.notifOpen) return '';
+    const items = notifItems();
+    const rows = items.length ? items.map(function (it) {
+      return '<a class="notif-item ' + (it.is_sony ? 'is-sony' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener">' +
+        '<span class="notif-dot"></span><span class="notif-body"><span class="notif-title">' + esc(it.title) + '</span>' +
+        '<span class="notif-meta">' + esc(it.type_label || '') + ' · ' + esc(it.source_name || '') + ' · ' + esc(relTime(it.published_at)) + '</span></span></a>';
+    }).join('') : '<div class="notif-empty">暂时没有新快讯，稍后再来看看。</div>';
+    return '<aside class="notif-panel is-open" role="dialog" aria-label="最新快讯">' +
+      '<div class="notif-head"><div><strong>最新快讯</strong><small>' + items.length + ' 条短消息 · 点击查看原文</small></div><button class="notif-close" data-action="toggle-notifications" aria-label="关闭快讯">×</button></div>' +
+      '<div class="notif-list">' + rows + '</div>' +
+      '<div class="notif-foot"><span>打开即自动标为已读</span><span>日报更新时刷新</span></div></aside>';
+  }
+
+  function newsflashStrip() {
+    const items = notifItems();
+    if (!items.length) return '';
+    return '<section class="newsflash" aria-label="最新快讯"><span class="newsflash-label">最新快讯</span><div class="newsflash-track">' + items.slice(0, 6).map(function (it) {
+      return '<a class="newsflash-item ' + (it.is_sony ? 'is-sony' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" title="' + attr(it.title) + '"><span class="nf-time">' + esc(relTime(it.published_at)) + '</span>' + (it.is_sony ? '<span class="nf-sony">索尼</span>' : '') + '<span class="nf-title">' + esc(it.title) + '</span></a>';
+    }).join('') + '</div><button class="newsflash-more" data-action="toggle-notifications" aria-label="查看全部快讯">全部 →</button></section>';
+  }
+
   function renderHeader() {
     if (!headerEl) return;
     const route = state.route;
@@ -192,8 +259,14 @@
         '<nav class="main-nav" aria-label="主导航">' + NAV.map(function (n) {
           return '<a class="nav-link ' + (active === n[0] ? 'is-active' : '') + '" href="' + n[2] + '">' + esc(n[1]) + '</a>';
         }).join('') + '</nav>' +
-        '<div class="mast-actions"><button class="icon-btn" data-action="toggle-theme" aria-label="切换深浅色主题" title="切换深浅色">' + icon + '</button></div>' +
-      '</div>';
+        '<div class="mast-actions">' +
+          (function () {
+            const unread = notifUnreadCount();
+            return '<button class="icon-btn notif-btn" data-action="toggle-notifications" aria-label="最新快讯" aria-expanded="' + (state.notifOpen ? 'true' : 'false') + '" title="最新快讯">' + bellSvg() + (unread > 0 ? '<span class="notif-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') + '</button>';
+          })() +
+          '<button class="icon-btn" data-action="toggle-theme" aria-label="切换深浅色主题" title="切换深浅色">' + icon + '</button>' +
+        '</div>' +
+      '</div>' + notifPanelHtml();
   }
 
   function renderFooter() {
@@ -465,6 +538,7 @@
     }
     return '<div class="page">' +
       todayHero(p, !!opts.isArchive) +
+      (!opts.isArchive ? newsflashStrip() : '') +
       '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
       '<section class="section">' + sectionHead('02', 'SONY CASEBOOK · 把一个动作拆成方法', '索尼宣发事件', '只选一条与索尼直接相关的事件，把它当作案例') + eventSectionSony(p) + '</section>' +
       '<section class="section">' + sectionHead('03', 'INDUSTRY SIGNAL · 把别人的打法带回自己的处境', '行业信号', '防止视野收窄到只盯索尼') + eventSectionIndustry(p) + '</section>' +
@@ -953,9 +1027,14 @@
 
   // ---------- Event delegation ----------
   document.addEventListener('click', function (e) {
+    if (state.notifOpen && !e.target.closest('.notif-panel') && !e.target.closest('[data-action="toggle-notifications"]')) {
+      state.notifOpen = false;
+      renderHeader();
+    }
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const act = el.getAttribute('data-action');
+    if (act === 'toggle-notifications') { state.notifOpen = !state.notifOpen; if (state.notifOpen) markNotificationsSeen(); renderHeader(); return; }
     if (act === 'toggle-theme') { toggleTheme(); return; }
     if (act === 'goto') { e.preventDefault(); const t = document.getElementById(el.getAttribute('data-target')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (act === 'print') { e.preventDefault(); window.print(); return; }
@@ -1002,6 +1081,7 @@
 
   window.addEventListener('hashchange', function () {
     state.route = parseRoute();
+    state.notifOpen = false;
     render(false);
   });
 
@@ -1010,5 +1090,7 @@
     const savedTheme = readLS(LS_THEME, 'light');
     applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
     render(false);
+    const unread = notifUnreadCount();
+    if (unread > 0) setTimeout(function () { toast('有 ' + unread + ' 条新快讯，点击右上角铃铛查看'); }, 900);
   })();
 })();

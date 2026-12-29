@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -132,6 +133,52 @@ def _events(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return out
 
 
+def _notifications(conn: sqlite3.Connection, limit: int = 12) -> list[dict[str, Any]]:
+    """Short, freshly-published flashes for the site notification centre."""
+    events = events_with_sources(conn, limit=400)
+    items: list[dict[str, Any]] = []
+    for ev in events:
+        if ev.get("event_type") == "knowledge":
+            continue
+        sources = ev.get("sources") or []
+        pub = ""
+        for s in sources:
+            p = s.get("published_at") or ""
+            if p and p > pub:
+                pub = p
+        if not pub:
+            pub = (ev.get("event_date") or "") + "T00:00:00+09:00"
+        if not pub or pub.startswith("T"):
+            continue
+        primary = next((s for s in sources if (s.get("published_at") or "") == pub), sources[0] if sources else {})
+        summary = " ".join((ev.get("summary") or primary.get("summary") or "").split())
+        items.append(
+            {
+                "id": f"ev-{ev.get('id')}",
+                "title": ev.get("title", ""),
+                "summary": summary[:90],
+                "url": primary.get("url") or ev.get("primary_url") or "",
+                "source": primary.get("source", ""),
+                "source_name": source_display(primary.get("source", "")),
+                "source_kind": primary.get("source_kind", "media"),
+                "published_at": pub,
+                "event_type": ev.get("event_type", "other"),
+                "type_label": EVENT_TYPES.get(ev.get("event_type"), ev.get("event_type")),
+                "is_sony": bool(ev.get("is_sony")),
+                "score": ev.get("score") or 0,
+            }
+        )
+
+    def _ts(item: dict[str, Any]) -> float:
+        try:
+            return datetime.fromisoformat(item["published_at"]).timestamp()
+        except ValueError:
+            return 0.0
+
+    items.sort(key=lambda x: (-_ts(x), -(x.get("score") or 0)))
+    return items[:limit]
+
+
 def _sources(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     rows = _rows(
         conn,
@@ -253,6 +300,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         "charts": _charts(conn),
         "events": _events(conn),
         "signals": signals,
+        "notifications": _notifications(conn),
         "library": {
             "jp_terms": terms, "knowledge_cards": kcards, "knowledge_layers": layers,
             "exercises": ex_items, "exercise_types": ex_types, "references": library.load_references(),

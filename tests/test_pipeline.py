@@ -128,6 +128,12 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(data["digest"])
         self.assertTrue(data["weekly"])
         self.assertTrue(all(s["status"] == "ok" for s in data["sources"]))
+        notifications = data["notifications"]
+        self.assertGreaterEqual(len(notifications), 5)
+        self.assertLessEqual(len(notifications), 12)
+        self.assertTrue(all(n["title"] and n["url"] and n["published_at"] for n in notifications))
+        self.assertEqual([n["published_at"] for n in notifications], sorted([n["published_at"] for n in notifications], reverse=True))
+        self.assertTrue(any(n["is_sony"] for n in notifications))
         site = build_site(self.conn)
         self.assertTrue((site / "index.html").exists())
         self.assertTrue((site / "assets" / "app.js").exists())
