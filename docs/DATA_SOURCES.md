@@ -24,7 +24,7 @@
 | **PR TIMES** | `https://prtimes.jp/index.rdf` | 通用 RDF 中标题/公司/摘要含索尼关键词的发布 | 当前每日 feed 约 200 条；有些天没有索尼相关条目，因此条数可能为 0（正常） |
 | **Cocotame（索尼官方媒体）** | `https://cocotame.jp/` | 与音乐企划/职种/营销/案例相关的最新文章标题、URL、日期 | 过滤 `お仕事紹介`、`音楽`、`企画`、`宣伝`、`A&R`、`グッズ`、`ライブ` 等关键词；作为「官方教材」来源 |
 
-**当前抓取结果（2026-12-29）**：Billboard 2 榜 ×100；Oricon 6 榜合计 293 条（js 50、ja 44、dis 49、st 50、cos 50、coa 50）；Billboard News 40；SME 40（新闻 20 + 人事 PDF 20）；PR TIMES 0；Cocotame 13。合计 493 条最新榜单条目、93 篇文章（含官方与媒体）。
+**当前抓取结果（2026-12-29）**：Billboard 2 榜 ×100；Oricon 6 榜合计 293 条（js 50、ja 44、dis 49、st 50、cos 50、coa 50）；Billboard News 40；SME 40（新闻 20 + 人事 PDF 20）；PR TIMES 0；Cocotame 13。合计 493 条最新榜单条目、94 篇文章（含官方与媒体）。
 
 ---
 

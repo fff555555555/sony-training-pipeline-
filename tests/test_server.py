@@ -89,6 +89,7 @@ class ServerTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self._post("/api/practice", {"date": "not-a-date", "kind": "x", "content": "y"})
         self.assertEqual(ctx.exception.code, 400)
+        ctx.exception.close()
 
     def test_progress_persistence(self):
         status, data = self._post("/api/progress", {"card_type": "jp", "card_id": "jp-ar", "status": "learned"})
@@ -103,6 +104,49 @@ class ServerTests(unittest.TestCase):
         row = conn.execute("SELECT status FROM card_progress WHERE card_type='jp' AND card_id='jp-ar'").fetchone()
         conn.close()
         self.assertIsNone(row)
+
+    def test_prediction_api_create_receipt_and_ledger(self):
+        conn = connect()
+        conn.execute("DELETE FROM prediction_callbacks")
+        conn.execute("DELETE FROM predictions")
+        conn.commit()
+        conn.close()
+        payload = {
+            "category": "release_push", "target": "API《Test Song》", "claim": "首周进入流媒体前 50",
+            "direction": "up", "threshold": "", "confidence": 0.6, "basis": "粉丝购买 / 实体 + 短视频",
+            "basis_tags": ["粉丝购买/实体", "TikTok/短视频"],
+            "falsifiable_if": "未进入前 50", "check_after": "2027-01-05", "sources": ["manual"],
+        }
+        status, created = self._post("/api/predictions", payload)
+        self.assertEqual(status, 200)
+        self.assertTrue(created["ok"])
+        pid = created["prediction"]["prediction_id"]
+        self.assertEqual(pid, "2026-12-29-001")
+        # A receipt without difference / next_time is rejected, not silently stored.
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self._post("/api/predictions/resolve", {
+                "prediction_id": pid, "status": "partial", "outcome_summary": "实际进了前 70",
+                "difference": "", "next_time": "",
+            })
+        self.assertEqual(ctx.exception.code, 400)
+        ctx.exception.close()
+        status, resolved = self._post("/api/predictions/resolve", {
+            "prediction_id": pid, "status": "partial", "outcome_summary": "实际第 70 位，未进前 50",
+            "difference": "把实体购买当成了流媒体播放的同步信号", "next_time": "下一次把实体与流媒体分开设条件",
+            "evidence_text": "周榜第 70 位",
+        })
+        self.assertEqual(status, 200)
+        self.assertEqual(resolved["prediction"]["status"], "partial")
+        self.assertEqual(len(resolved["prediction"]["followups"]), 3)
+        self.assertTrue(resolved["prediction"]["difference"])
+        with urllib.request.urlopen(self._url("/api/state"), timeout=15) as r:
+            data = json.loads(r.read().decode("utf-8"))["data"]
+        ledger = data["prediction_ledger"]
+        self.assertTrue(ledger["available"])
+        self.assertEqual(ledger["items"][0]["prediction_id"], pid)
+        self.assertEqual(ledger["callbacks"][0]["kind"], "resolution")
+        self.assertEqual(ledger["stats"]["eligible"], 1)
+        self.assertEqual(ledger["stats"]["partial"], 1)
 
 
 if __name__ == "__main__":

@@ -119,6 +119,33 @@ def render_telegram_html(p: dict[str, Any]) -> str:
         lines.append(f"<b>{_esc(ts.get('title'))}</b>")
         lines.append(_esc(ts.get("question")))
         lines.append("")
+    receipts = p.get("prediction_callbacks") or []
+    resolved_today = [c for c in receipts if c.get("kind") == "resolution"]
+    signals_today = [c for c in receipts if c.get("kind") == "signal"]
+    pending_due = p.get("prediction_due") or []
+    if resolved_today:
+        lines.append("<b>预测回执 · 带着事实回来对账</b>")
+        for c in resolved_today[:3]:
+            pred = c.get("prediction") or {}
+            cb = c.get("payload") or {}
+            lines.append(f"#{_esc(pred.get('prediction_id'))} {_esc(cb.get('status_label'))} · {_esc(pred.get('claim'))}")
+            lines.append("实际：" + _esc(cb.get("outcome_summary")))
+            if cb.get("difference"):
+                lines.append("差异：" + _esc(cb.get("difference")))
+            if cb.get("next_time"):
+                lines.append("下次可改：" + _esc(cb.get("next_time")))
+        lines.append("")
+    if signals_today:
+        lines.append("<b>相关信号（轻提醒，未判定）</b>")
+        for s in signals_today[:3]:
+            pred = s.get("prediction") or {}
+            lines.append(f"#{_esc(pred.get('prediction_id'))} {_esc(pred.get('claim'))}")
+        lines.append("")
+    if pending_due:
+        lines.append(f"<b>已到期、等待回执：{len(pending_due)} 条</b>")
+        for pred in pending_due[:3]:
+            lines.append(f"#{_esc(pred.get('prediction_id'))} {_esc(pred.get('claim'))}")
+        lines.append("")
     lines.append("完整版（含跨榜数据、案例四问与练习输入框）：打开本地站点。")
     return "\n".join(lines)
 

@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from . import predictions
 from .config import settings
 from .db import connect, init_db, now_iso
 from .site_builder import build_site, collect_site_data
@@ -147,6 +148,35 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
                 self._send_json({"ok": True, "card_type": card_type, "card_id": card_id, "status": status})
+                return
+            if path == "/api/predictions":
+                created = predictions.create_prediction(conn, data)
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "prediction": created})
+                return
+            if path == "/api/predictions/resolve":
+                prediction_id = str(data.get("prediction_id") or "").strip()
+                if not prediction_id:
+                    raise ValueError("prediction_id 不能为空")
+                resolved = predictions.resolve_prediction_manual(conn, prediction_id, data)
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "prediction": resolved})
+                return
+            if path == "/api/predictions/scan":
+                today = settings.today().isoformat()
+                callbacks = predictions.scan_predictions(conn, today)
+                due = predictions.open_due(conn, today)
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "date": today, "callbacks": len(callbacks), "due": len(due)})
                 return
             self._send_json({"ok": False, "error": "Not Found"}, 404)
         except ValueError as exc:

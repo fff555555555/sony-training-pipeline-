@@ -3,9 +3,10 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 
-from app import digest, push, weekly
+from app import digest, predictions, push, weekly
 from app.config import settings
 from app.db import connect, init_db
 from app.site_builder import build_site, collect_site_data
@@ -151,6 +152,8 @@ class PipelineTests(unittest.TestCase):
         self.assertGreaterEqual(len(data["library"]["references"]), 10)
         self.assertTrue(data["digest"])
         self.assertTrue(data["weekly"])
+        self.assertTrue(data["prediction_ledger"]["available"])
+        self.assertEqual(set(data["prediction_ledger"]) >= {"items", "callbacks", "due", "calibrations", "months"}, True)
         self.assertEqual(len(data["library"]["supply_chain"]), 8)
         self.assertTrue(any("map_position" in e for e in data["events"]))
         self.assertTrue(all(s["status"] == "ok" for s in data["sources"]))
@@ -180,13 +183,27 @@ class PipelineTests(unittest.TestCase):
         self.conn.execute(
             "INSERT OR REPLACE INTO card_progress(card_type, card_id, status, updated_at) VALUES('jp','jp-ar','learned','now')"
         )
+        predictions.create_prediction(self.conn, {
+            "category": "other", "target": "SECRET_TARGET", "claim": "SECRET_PREDICTION",
+            "confidence": 0.5, "basis": "SECRET_BASIS", "falsifiable_if": "SECRET_FALSIFIER",
+            "check_after": "2026-12-29", "sources": ["manual"],
+        }, now=datetime(2026, 12, 29, 21, 0))
         self.conn.commit()
+        built = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
+        self.assertTrue(any(x["claim"] == "SECRET_PREDICTION" for x in built["prediction_due"]))
         old_public = settings.public_site
         settings.public_site = True
         try:
             data = collect_site_data(self.conn)
             self.assertTrue(data["meta"]["public_mode"])
             self.assertEqual(data["practice_log"], [])
+            self.assertFalse(data["prediction_ledger"]["available"])
+            self.assertEqual(data["prediction_ledger"]["items"], [])
+            self.assertEqual(data["prediction_ledger"]["callbacks"], [])
+            self.assertEqual(data["prediction_ledger"]["due"], [])
+            self.assertEqual(data["digest"]["prediction_due"], [])
+            self.assertEqual(data["digest"]["prediction_callbacks"], [])
+            self.assertTrue(all(d["payload"].get("prediction_due") == [] for d in data["digests"]))
             self.assertEqual(data["progress"], {"jp": {}, "knowledge": {}})
             self.assertTrue(all(not t.get("learned") for t in data["library"]["jp_terms"]))
             self.assertTrue(all(not c.get("learned") for c in data["library"]["knowledge_cards"]))
@@ -194,6 +211,8 @@ class PipelineTests(unittest.TestCase):
             site = build_site(self.conn)
             blob = (site / "data.json").read_text(encoding="utf-8")
             self.assertNotIn("SECRET_NOTE", blob)
+            self.assertNotIn("SECRET_PREDICTION", blob)
+            self.assertNotIn("SECRET_TARGET", blob)
             self.assertIn('"public_mode":true', blob)
         finally:
             settings.public_site = old_public
@@ -228,6 +247,35 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(res[0]["status"], "skipped")
         n = self.conn.execute("SELECT COUNT(*) n FROM push_log WHERE channel='telegram'").fetchone()["n"]
         self.assertGreaterEqual(n, 1)
+
+    def test_digest_prediction_due_and_receipt(self):
+        due_pred = predictions.create_prediction(self.conn, {
+            "category": "tie_up_effect", "target": "NoSignalDueTarget", "claim": "会有一条新的 tie-up 报道",
+            "confidence": 0.55, "basis": "电台追加", "basis_tags": ["电台"],
+            "falsifiable_if": "时间窗内没有任何 tie-up 报道", "check_after": "2026-12-29",
+            "check_until": "2027-01-05", "sources": ["news"],
+        }, now=datetime(2026, 12, 29, 21, 0))
+        resolved_pred = predictions.create_prediction(self.conn, {
+            "category": "release_push", "target": "ReceiptApiTarget", "claim": "新曲初动会高于上一作",
+            "confidence": 0.6, "basis": "粉丝购买 / 实体", "basis_tags": ["粉丝购买/实体"],
+            "falsifiable_if": "初动低于上一作", "check_after": "2027-01-05", "sources": ["manual"],
+        }, now=datetime(2026, 12, 29, 21, 0))
+        predictions.resolve_prediction_manual(self.conn, resolved_pred["prediction_id"], {
+            "status": "partial", "outcome_summary": "初动持平，但流媒体高于上一作",
+            "difference": "高估了实体粉丝的追加购买", "next_time": "下一次把实体购买设为必要条件",
+            "evidence_text": "周榜初动与发行方公告",
+        }, today="2026-12-29")
+        p = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
+        self.assertTrue(any(x["prediction_id"] == due_pred["prediction_id"] for x in p["prediction_due"]))
+        self.assertTrue(any(c["prediction_id"] == resolved_pred["prediction_id"] and c["kind"] == "resolution" for c in p["prediction_callbacks"]))
+        self.assertIn("预测回执", p["markdown"])
+        self.assertIn("差异", p["markdown"])
+        self.assertIn("下次可改", p["markdown"])
+        self.assertIn("待到期待回执", p["markdown"])
+        self.assertIn("#" + resolved_pred["prediction_id"], p["markdown"])
+        text = push.render_telegram_html(p)
+        self.assertIn("预测回执", text)
+        self.assertIn("已到期、等待回执", text)
 
 
 if __name__ == "__main__":

@@ -190,6 +190,49 @@ CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
     value TEXT
 );
+
+CREATE TABLE IF NOT EXISTS predictions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prediction_id TEXT UNIQUE NOT NULL,
+    created_at TEXT NOT NULL,
+    created_date TEXT NOT NULL,
+    category TEXT DEFAULT 'other',
+    target TEXT,
+    artist TEXT,
+    title TEXT,
+    claim TEXT NOT NULL,
+    direction TEXT,
+    threshold TEXT,
+    time_window TEXT,
+    check_after TEXT,
+    check_until TEXT,
+    confidence REAL,
+    basis TEXT,
+    basis_tags_json TEXT DEFAULT '[]',
+    falsifiable_if TEXT,
+    sources_json TEXT DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'open',
+    baseline_week_date TEXT,
+    resolved_at TEXT,
+    outcome_summary TEXT,
+    difference TEXT,
+    next_time TEXT,
+    evidence_json TEXT DEFAULT '[]',
+    followups_json TEXT DEFAULT '[]',
+    resolved_by TEXT,
+    updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_predictions_status ON predictions(status, check_after);
+
+CREATE TABLE IF NOT EXISTS prediction_callbacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prediction_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    created_at TEXT,
+    payload_json TEXT,
+    UNIQUE(prediction_id, date, kind)
+);
 """
 
 

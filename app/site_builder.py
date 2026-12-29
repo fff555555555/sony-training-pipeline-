@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import __version__, library
+from . import __version__, library, predictions
 from .config import settings
 from .db import now_iso
 from .digest import ANATOMY_FALLBACK, CHART_SHORT, GENERIC_QUESTIONS, KIND_WHY, _sony_radar
@@ -250,11 +250,23 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
     for s in signals:
         s["why_it_matters"] = KIND_WHY.get(s.get("kind"), "")
     weekly = latest_weekly(conn)
+    ledger = predictions.site_ledger(conn, settings.today().isoformat())
     public_mode = bool(settings.public_site)
     if public_mode:
         # Never publish personal training logs / guesses in a hosted (public) build.
         progress = {"jp": {}, "knowledge": {}}
         logs = []
+        # The prediction ledger is a personal judgment record. In a hosted
+        # public build, publish only the structure labels needed by the UI.
+        ledger = {
+            "available": False,
+            "items": [], "callbacks": [], "due": [],
+            "months": [], "calibrations": {}, "stats": {},
+            "categories": predictions.CATEGORIES, "status_labels": predictions.STATUS_LABELS,
+            "basis_tags": predictions.BASIS_TAGS, "chart_keys": predictions.CHART_KEYS,
+            "chart_labels": predictions.CHART_LABELS,
+            "generated_at": now_iso(),
+        }
         for t in terms:
             t["learned"] = False
         for c in kcards:
@@ -264,12 +276,24 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
             rv = p.get("review")
             if isinstance(rv, dict):
                 rv["user_guess"] = ""
+            # Prediction receipts and due lists are personal judgment records;
+            # never ship them in a hosted public build.
+            p["prediction_callbacks"] = []
+            p["prediction_due"] = []
+            # The pre-rendered Markdown embeds the same personal answers and
+            # receipts; the public site renders from structured fields instead.
+            p["markdown"] = ""
+            yc = p.get("yesterday_check")
+            if isinstance(yc, dict):
+                yc["answer"] = ""
+                yc["has_answer"] = False
             # keep the latest digest payload consistent with the sanitised list
         if latest is not None:
             payload = latest["payload"]
         if isinstance(weekly, dict):
             weekly = json.loads(json.dumps(weekly, ensure_ascii=False))
             weekly["practice_stats"] = {"total": 0, "days_active": 0, "entries": []}
+            weekly["markdown"] = ""
             for key in ("learned_jp", "learned_knowledge"):
                 # these are curriculum selections, not personal data; keep
                 pass
@@ -314,6 +338,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         "progress": progress,
         "practice_log": logs,
         "weekly": weekly,
+        "prediction_ledger": ledger,
         "sources": _sources(conn),
         "sony_radar": payload.get("sony_radar") or _sony_radar(conn),
         "stats": payload.get("stats") or {},

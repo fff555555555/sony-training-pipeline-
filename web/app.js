@@ -108,6 +108,7 @@
     ['sony', '索尼解剖台', '#/sony'],
     ['learn', '学习库', '#/learn'],
     ['dossier', '企划档案', '#/dossier'],
+    ['predictions', '预测回执', '#/predictions'],
     ['weekly', '周复盘', '#/weekly'],
     ['archive', '往期', '#/archive'],
     ['sources', '数据源', '#/sources']
@@ -118,7 +119,7 @@
     if (!h || h === 'today') return { name: 'today' };
     const parts = h.split('/').filter(Boolean);
     if (parts[0] === 'issue' && parts[1]) return { name: 'issue', date: parts[1] };
-    const known = ['today', 'charts', 'sony', 'learn', 'dossier', 'weekly', 'archive', 'sources'];
+    const known = ['today', 'charts', 'sony', 'learn', 'dossier', 'predictions', 'weekly', 'archive', 'sources'];
     return known.indexOf(parts[0]) >= 0 ? { name: parts[0] } : { name: 'today' };
   }
 
@@ -135,6 +136,7 @@
     eventType: 'all',
     notifOpen: false,
     notifSeen: readLS(LS_NOTIF, ''),
+    predMonth: 'all',
     logs: {},
     progress: JSON.parse(JSON.stringify(DATA.progress || { jp: {}, knowledge: {} }))
   };
@@ -171,7 +173,12 @@
   }
   function api(path, body) {
     return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json().catch(function () { return { ok: true }; }); });
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+          return j;
+        });
+      });
   }
   function getLog(date, kind) { return state.logs[date + '|' + kind] || null; }
 
@@ -583,6 +590,7 @@
       '<div class="question-box bet-question"><span class="q-label">今天只写一句话</span><p>' + esc(b.question) + '</p></div>' +
       '<p class="muted small bet-instruction">' + esc(b.instruction || '') + '</p>' +
       editorBlock(p.date, 'bet', { label: '一句话预测 / 判断', prompt: b.question || '', rows: 2, saveLabel: '记下这句话', placeholder: '例如：更可能是……，因为……', meta: meta }) +
+      '<div class="bet-upgrade"><span>一句话判断适合 10 秒训练；要让系统到期拿证据回来对账，需要写清阈值、验证源与证伪条件。</span><a class="btn btn-ghost btn-sm" href="#/predictions">升级为结构化预测 →</a></div>' +
       ycHtml +
     '</article>';
   }
@@ -705,6 +713,7 @@
       '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
       '<section class="section">' + sectionHead('02', 'SONY CASEBOOK · 把一个动作拆成方法', '索尼宣发事件', '只选一条与索尼直接相关的事件，把它当作案例') + eventSectionSony(p) + '</section>' +
       '<section class="section">' + sectionHead('10', 'TEN-SECOND BET · 今天先押一个判断', '10 秒判断 · 明日核对', '10 秒、一句话；明天回来看你的判断和后续报道是否对得上') + dailyBetCard(p) + '</section>' +
+      todayPredictionSection(p, opts) +
       '<section class="section">' + sectionHead('聴', 'FUNCTIONAL LISTENING · 不要问「好不好听」，问它为谁、在什么场景成立', '今日功能性拆解 · Song / Story / Proof', '每栏 1–3 个要点或一句判断') + sspCard(p) + '</section>' +
       '<section class="section">' + sectionHead('03', 'INDUSTRY SIGNAL · 把别人的打法带回自己的处境', '行业信号', '防止视野收窄到只盯索尼') + eventSectionIndustry(p) + '</section>' +
       '<section class="section">' + sectionHead('+1', 'REVIEW LOOP · 让判断进入反馈循环', '判断复盘', '7 天后的回看，才是把信息变成判断力的地方') + reviewCard(p) + '</section>' +
@@ -1235,6 +1244,367 @@
     '</div>';
   }
 
+  // ---------- Prediction ledger / callback / calibration ----------
+  function pct(v) {
+    if (v === null || v === undefined || !isFinite(Number(v))) return '—';
+    return Math.round(Number(v) * 100) + '%';
+  }
+
+  function shiftDateStr(dateStr, days) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+    if (!m) return '';
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    d.setDate(d.getDate() + days);
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function formField(form, name) {
+    const el = form.querySelector('[name="' + name + '"]');
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function reloadWithFlash(msg) {
+    try { sessionStorage.setItem('aur_flash_v1', msg); } catch (e) { /* ignore */ }
+    toast(msg);
+    setTimeout(function () { window.location.reload(); }, 700);
+  }
+
+  function predStatusClass(status) {
+    if (status === 'hit') return 'is-hit';
+    if (status === 'partial') return 'is-partial';
+    if (status === 'miss') return 'is-miss';
+    if (status === 'open') return 'is-open';
+    return 'is-muted';
+  }
+
+  function predEvidenceItems(evidence) {
+    const items = (evidence || []).map(function (ev) {
+      if (!ev) return '';
+      if (ev.type === 'chart') {
+        const meta = [ev.chart || '', ev.week_date || ''].filter(Boolean).join(' · ');
+        const rank = ev.rank ? '第 ' + ev.rank + ' 位' : '已核对';
+        return '<li><span>' + esc(meta) + ' · ' + esc(ev.title || '') + (ev.artist ? ' / ' + esc(ev.artist) : '') + ' · ' + esc(rank) + '</span>' + (ev.url ? ' <a href="' + safeUrl(ev.url) + '" target="_blank" rel="noopener">查看榜单快照 ↗</a>' : '') + '</li>';
+      }
+      if (ev.type === 'chart_absence') {
+        return '<li><span>' + esc(ev.chart || '') + ' · ' + esc(ev.week_date || '') + ' · 已抓取前 ' + esc(ev.coverage || '—') + ' 名，目标未出现</span>' + (ev.url ? ' <a href="' + safeUrl(ev.url) + '" target="_blank" rel="noopener">查看榜单快照 ↗</a>' : '') + '</li>';
+      }
+      if (ev.type === 'manual') return '<li><span>人工回执：' + esc(ev.note || '未填写补充证据') + '</span></li>';
+      if (ev.type === 'deadline') return '<li><span>时间窗口已关闭（' + esc(ev.note || '') + '）</span></li>';
+      return '<li><span>' + esc(ev.note || ev.type || '证据') + '</span></li>';
+    }).filter(Boolean).join('');
+    return items ? '<ul class="pr-evidence">' + items + '</ul>' : '';
+  }
+
+  function predReceiptCard(c, opts) {
+    opts = opts || {};
+    const pred = c.prediction || {};
+    const cb = c.payload || {};
+    const status = cb.status || pred.status || 'open';
+    const cls = predStatusClass(status);
+    const tags = (pred.basis_tags || []).map(function (t) { return '<span class="pill pill-ghost">' + esc(t) + '</span>'; }).join('');
+    if (opts.compact) {
+      return '<article class="pred-today-card ' + cls + '">' +
+        '<div class="ptc-head"><span class="ptc-id">预测回执 #' + esc(pred.prediction_id || '') + '</span><span class="pill pred-status ' + cls + '">' + esc(cb.status_label || pred.status_label || '') + '</span></div>' +
+        '<p class="ptc-claim">' + esc(pred.claim || '') + '</p>' +
+        '<p class="ptc-row"><span class="pr-k">实际</span>' + esc(cb.outcome_summary || '') + '</p>' +
+        (cb.difference ? '<p class="ptc-row"><span class="pr-k">差异</span>' + esc(cb.difference) + '</p>' : '') +
+        (cb.next_time ? '<p class="ptc-row"><span class="pr-k">下次可改</span>' + esc(cb.next_time) + '</p>' : '') +
+        '<a class="ptc-link" href="#/predictions">查看完整回执、证据与下一轮追问 →</a>' +
+      '</article>';
+    }
+    const evidence = predEvidenceItems(cb.evidence);
+    const followups = (cb.followups || []).map(function (f, i) {
+      return '<li><span class="pr-fu-no">0' + (i + 1) + '</span><div><strong>' + esc(f.label || '') + '</strong><p>' + esc(f.question || '') + '</p></div></li>';
+    }).join('');
+    return '<article class="pred-receipt ' + cls + '">' +
+      '<div class="pr-head"><div><span class="pr-eyebrow">预测回执 · RECEIPT</span><span class="pr-id">#' + esc(pred.prediction_id || '') + '</span></div><span class="pill pred-status ' + cls + '">' + esc(cb.status_label || pred.status_label || '') + '</span></div>' +
+      '<div class="pr-meta"><span class="pill pill-ghost">' + esc(pred.created_date || '') + '</span><span class="pill pill-ghost">' + esc(pred.category_label || '') + '</span><span class="pill pill-ghost">置信度 ' + esc(pct(pred.confidence)) + '</span><span class="pill pill-ghost">' + esc((pred.source_labels || []).join(' / ')) + '</span></div>' +
+      '<div class="pr-claim"><span class="map-k">你当时判断</span><p>' + esc(pred.claim || '') + '</p>' + (pred.target ? '<div class="pr-target">对象：' + esc(pred.target) + (pred.threshold ? ' · 阈值：' + esc(pred.threshold) : '') + '</div>' : '') + '</div>' +
+      '<div class="pr-two"><div class="pr-field"><span class="pr-k">当时的依据</span><p>' + esc(pred.basis || '') + '</p>' + (tags ? '<div class="pr-tags">' + tags + '</div>' : '') + '</div><div class="pr-field"><span class="pr-k">什么算错（事前写下）</span><p>' + esc(pred.falsifiable_if || '') + '</p></div></div>' +
+      '<div class="pr-actual"><span class="map-k">事实回执 · 实际发生了什么</span><p>' + esc(cb.outcome_summary || '') + '</p>' + evidence + '</div>' +
+      '<div class="pr-two pr-two-core"><div class="pr-field"><span class="pr-k">差异 / 归因</span><p>' + esc(cb.difference || '') + '</p></div><div class="pr-field"><span class="pr-k">下次可改</span><p>' + esc(cb.next_time || '') + '</p></div></div>' +
+      (followups ? '<div class="pr-followups"><span class="map-k">下一轮追问 · 让台账滚动起来</span><ol>' + followups + '</ol></div>' : '') +
+      '<div class="pr-foot"><span class="muted small">' + esc(cb.resolved_by === 'auto' ? '系统按验证源自动回执' : '人工回执') + (cb.resolved_at || pred.resolved_at ? ' · ' + esc(fmtShort(cb.resolved_at || pred.resolved_at)) : '') + '</span><button type="button" class="btn btn-accent btn-sm" data-action="prefill-prediction" data-category="' + attr(pred.category || 'other') + '" data-target="' + attr(pred.target || '') + '" data-source="' + attr((pred.sources || ['manual'])[0] || 'manual') + '" data-confidence="' + attr(pred.confidence == null ? '' : pred.confidence) + '" data-check-after="' + attr(pred.check_after || '') + '">登记下一注 →</button></div>' +
+    '</article>';
+  }
+
+  function predRegisterForm(ledger) {
+    const cats = ledger.categories || {};
+    const sourceOptions = [];
+    (ledger.chart_keys || []).forEach(function (k) {
+      sourceOptions.push('<option value="' + attr(k) + '">' + esc((ledger.chart_labels || {})[k] || k) + ' · 到期自动比对</option>');
+    });
+    sourceOptions.push('<option value="news">新闻关键词 · 出现相关报道时轻提醒，之后人工回执</option>');
+    sourceOptions.push('<option value="manual">人工回执 · 自己找事实核对</option>');
+    const catOptions = Object.keys(cats).map(function (k) { return '<option value="' + attr(k) + '">' + esc(cats[k]) + '</option>'; }).join('');
+    const tags = (ledger.basis_tags || []).map(function (t) {
+      return '<label class="pf-tag"><input type="checkbox" name="basis_tags" value="' + attr(t) + '"><span>' + esc(t) + '</span></label>';
+    }).join('');
+    const today = DATA.meta.today || '';
+    return '<details class="card pred-register" id="pred-register" open>' +
+      '<summary class="pred-register-summary"><span class="pill pill-accent">下一条预测</span><strong>写一个「结果未知、但能被事实检验」的判断</strong><span class="muted small">不写「我觉得会火」 · 写清对象、阈值、依据与什么算错</span></summary>' +
+      '<div class="pred-rule-box"><span>没有这五个，预测就不可回执：</span><b>claim</b><b>threshold</b><b>time_window</b><b>falsifiable_if</b><b>source_to_check</b></div>' +
+      '<form id="pred-form" class="pred-form" novalidate>' +
+        '<label class="pf-field"><span>预测类型 <i>*</i></span><select name="category">' + catOptions + '</select></label>' +
+        '<label class="pf-field"><span>验证源（source_to_check）<i>*</i></span><select name="source">' + sourceOptions.join('') + '</select></label>' +
+        '<label class="pf-field pf-span-2"><span>对象（target）<i>*</i></span><input type="text" name="target" maxlength="160" placeholder="例：=LOVE《とくべチュ、して》" autocomplete="off"><small>榜单预测请写艺人・作品名；系统用它与榜单条目的标题 / 艺人做匹配。</small></label>' +
+        '<label class="pf-field pf-span-2"><span>一句话判断（claim）<i>*</i></span><textarea name="claim" rows="2" maxlength="500" placeholder="例：2027-01-05 的 Billboard Japan Hot 100 进入前 20。"></textarea></label>' +
+        '<label class="pf-field"><span>阈值（threshold）</span><input type="text" name="threshold" maxlength="80" placeholder="rank &lt;= 20 / 前20 / TOP20"><small>榜单预测必填；新闻与人工回执可留空。</small></label>' +
+        '<label class="pf-field"><span>方向（direction）</span><select name="direction"><option value="">不指定</option><option value="up">上升 / 进入更高位</option><option value="down">下降 / 回落</option><option value="stable">持平 / 维持</option><option value="other">其他 / 事件发生</option></select></label>' +
+        '<label class="pf-field"><span>验证日期（check_after）<i>*</i></span><input type="date" name="check_after" value="' + attr(shiftDateStr(today, 7)) + '"><small>到期后系统才会自动比对该期榜单；写今天可立刻验证。</small></label>' +
+        '<label class="pf-field"><span>最晚验证日（check_until）</span><input type="date" name="check_until"><small>超过仍未确认事实，会自动记为 expired，不硬判。</small></label>' +
+        '<label class="pf-field"><span>时间窗（time_window）</span><input type="text" name="time_window" maxlength="120" placeholder="例：2027-01-05 周榜 / 2027-02 之内"><small>留空则由验证日期与验证源自动生成。</small></label>' +
+        '<label class="pf-field"><span>置信度（0–1）<i>*</i></span><input type="number" name="confidence" min="0" max="1" step="0.05" value="0.65" inputmode="decimal"><small>写下你认为这件事发生的概率；校准报告会与真实命中率对比。</small></label>' +
+        '<label class="pf-field pf-span-2"><span>当时的依据（basis）<i>*</i></span><textarea name="basis" rows="2" maxlength="1000" placeholder="例：TikTok 使用量上升 + 电台追加 + 新曲初动。"></textarea></label>' +
+        '<div class="pf-field pf-span-2"><span>依据标签（用于校准：带哪种信号的预测更准）</span><div class="pf-tags">' + tags + '</div></div>' +
+        '<label class="pf-field pf-span-2"><span>什么算错（falsifiable_if）<i>*</i></span><textarea name="falsifiable_if" rows="2" maxlength="500" placeholder="例：未进前 20；或流媒体未同步上升。"></textarea></label>' +
+        '<div class="pf-submit"><button type="button" class="btn btn-accent" data-action="create-prediction">登记并进入台账</button><span class="muted small">登记后每天自动扫描；榜单到期自动回执，新闻 / 人工待到期待确认。只有证据，不做无根据判定。</span></div>' +
+      '</form>' +
+    '</details>';
+  }
+
+  function predStatCards(stats) {
+    const over = stats.overconfidence;
+    const overLabel = over === null || over === undefined ? '—' : (over > 0 ? '+' : '') + Math.round(Number(over) * 100) + ' pt';
+    return '<div class="pred-stats">' +
+      '<div class="pred-stat"><span class="ps-label">预测总数</span><strong>' + fmtNum(stats.total || 0) + '<small>条</small></strong><span class="ps-sub">进行中 ' + fmtNum(stats.open || 0) + '</span></div>' +
+      '<div class="pred-stat"><span class="ps-label">可校准</span><strong>' + fmtNum(stats.eligible || 0) + '<small>条</small></strong><span class="ps-sub">命中 ' + fmtNum(stats.hit || 0) + ' / 部分 ' + fmtNum(stats.partial || 0) + ' / 未中 ' + fmtNum(stats.miss || 0) + '</span></div>' +
+      '<div class="pred-stat"><span class="ps-label">调整命中率</span><strong>' + pct(stats.adjusted_hit_rate) + '</strong><span class="ps-sub">partial 按 0.5 计</span></div>' +
+      '<div class="pred-stat"><span class="ps-label">平均置信度</span><strong>' + pct(stats.avg_confidence) + '</strong><span class="ps-sub">你说自己有多确定</span></div>' +
+      '<div class="pred-stat ' + (over > 0.08 ? 'is-warn' : '') + '"><span class="ps-label">置信度 − 命中率</span><strong>' + overLabel + '</strong><span class="ps-sub">' + (over > 0.08 ? '偏过度自信' : (over < -0.08 ? '偏保守' : '大致对齐')) + '</span></div>' +
+    '</div>';
+  }
+
+  function calTable(title, rows, note) {
+    if (!rows || !rows.length) return '';
+    const body = rows.map(function (r) {
+      return '<tr><td>' + esc(r.label || '—') + '</td><td class="num">' + fmtNum(r.eligible || 0) + '</td><td class="num">' + fmtNum(r.hit || 0) + ' / ' + fmtNum(r.partial || 0) + ' / ' + fmtNum(r.miss || 0) + '</td><td class="num">' + pct(r.strict_hit_rate) + '</td><td class="num">' + pct(r.adjusted_hit_rate) + '</td><td class="num">' + pct(r.avg_confidence) + '</td></tr>';
+    }).join('');
+    return '<div class="cal-block"><div class="cal-head"><h4>' + esc(title) + '</h4>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div><div class="cal-table-wrap"><table class="cal-table"><thead><tr><th>分组</th><th>可校准 n</th><th>命中 / 部分 / 未中</th><th>严格命中率</th><th>调整命中率</th><th>平均置信度</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
+  }
+
+  function predOpenCard(p, signals) {
+    const cls = p.is_due ? 'is-due' : '';
+    const tags = (p.basis_tags || []).map(function (t) { return '<span class="pill pill-ghost">' + esc(t) + '</span>'; }).join('');
+    const sig = (signals || []).map(function (c) {
+      return '<li>' + esc(c.date || '') + '：' + (c.payload.articles || []).map(function (a) {
+        return '<a href="' + safeUrl(a.url) + '" target="_blank" rel="noopener">' + esc(a.title || '') + '</a>';
+      }).join(' / ') + '</li>';
+    }).join('');
+    const statusOpts = ['hit', 'partial', 'miss', 'unverifiable', 'expired'].map(function (s) {
+      return '<option value="' + s + '">' + esc(((DATA.prediction_ledger || {}).status_labels || {})[s] || s) + '</option>';
+    }).join('');
+    return '<article class="pred-open-card ' + cls + '">' +
+      '<div class="poc-head"><div><span class="pr-eyebrow">OPEN · 进行中</span><span class="pr-id">#' + esc(p.prediction_id || '') + '</span></div><div class="poc-pills">' + (p.is_due ? '<span class="pill pill-gold">已到期 · 等待回执</span>' : '<span class="pill pill-ghost">未到期</span>') + '<span class="pill pred-status is-open">' + esc(p.status_label || '进行中') + '</span></div></div>' +
+      '<p class="poc-claim">' + esc(p.claim || '') + '</p>' +
+      '<div class="poc-meta"><span>对象：' + esc(p.target || '') + '</span>' + (p.threshold ? '<span>阈值：' + esc(p.threshold) + '</span>' : '') + '<span>置信度：' + esc(pct(p.confidence)) + '</span><span>验证源：' + esc((p.source_labels || []).join(' / ')) + '</span><span>验证日：' + esc(p.check_after || '') + (p.check_until ? '（最晚 ' + esc(p.check_until) + '）' : '') + '</span></div>' +
+      '<div class="poc-basis"><span class="pr-k">依据</span><p>' + esc(p.basis || '') + '</p>' + (tags ? '<div class="pr-tags">' + tags + '</div>' : '') + '<span class="pr-k">什么算错</span><p>' + esc(p.falsifiable_if || '') + '</p></div>' +
+      (sig ? '<div class="poc-signals"><span class="map-k">相关信号（轻提醒，未判定）</span><ul>' + sig + '</ul></div>' : '') +
+      '<details class="resolve-box"><summary>事实已经出现？人工写回回执</summary>' +
+        '<div class="resolve-grid"><label class="pf-field"><span>判定 <i>*</i></span><select name="status"><option value="">请选择…</option>' + statusOpts + '</select></label>' +
+        '<label class="pf-field pf-span-2"><span>实际发生了什么（outcome_summary）<i>*</i></span><textarea name="outcome_summary" rows="2" placeholder="只写事实与数据，不写猜测。"></textarea></label>' +
+        '<label class="pf-field pf-span-2"><span>差异 / 归因（difference）<i>*</i></span><textarea name="difference" rows="2" placeholder="你当时高估 / 低估了什么？判断与事实的差距在哪里？"></textarea></label>' +
+        '<label class="pf-field pf-span-2"><span>下次可改（next_time）<i>*</i></span><textarea name="next_time" rows="2" placeholder="下一次同类判断，你会改哪个条件或置信度？"></textarea></label>' +
+        '<label class="pf-field pf-span-2"><span>证据文本 / 链接说明（可留空）</span><textarea name="evidence_text" rows="2" placeholder="例：Billboard Japan 2027-01-05 周榜第 23 位；https://…"></textarea></label></div>' +
+        '<button type="button" class="btn btn-accent btn-sm" data-action="resolve-prediction" data-pred-id="' + attr(p.prediction_id || '') + '">写入回执并校准</button>' +
+      '</details>' +
+    '</article>';
+  }
+
+  function renderPredictionsPage() {
+    const ledger = DATA.prediction_ledger || {};
+    const head = pageHead('PREDICTION LEDGER', '预测回执', '未知时押注，让事实回来对账', '登记一条可证伪的判断；系统在到期日拿榜单或相关事实回来写回执。不是「事实发生了提醒你」，而是带着证据和你对账，并把这次对账变成下一次判断的输入。', '响', '<span class="pill">预测台账</span><span class="pill">事实回执</span><span class="pill">校准报告</span>');
+    if (!ledger.available) {
+      return '<div class="page">' + head + '<div class="empty-box">预测台账是你的个人判断记录，<strong>公开站点不会发布</strong>它。<br>请在本地运行 <code>python run.py serve</code>，打开本机站点登记与回看预测。</div></div>';
+    }
+    const stats = ledger.stats || {};
+    const items = ledger.items || [];
+    const callbacks = ledger.callbacks || [];
+    const months = ledger.months || [];
+    if (state.predMonth !== 'all' && months.indexOf(state.predMonth) < 0) state.predMonth = 'all';
+    const cal = (ledger.calibrations || {})[state.predMonth] || (ledger.calibrations || {}).all || { stats: {}, by_category: [], by_confidence: [], by_basis: [], by_window: [], narrative: [] };
+    const resolved = callbacks.filter(function (c) { return c.kind === 'resolution'; });
+    const signals = callbacks.filter(function (c) { return c.kind === 'signal'; });
+    const openItems = items.filter(function (p) { return p.status === 'open'; }).sort(function (a, b) {
+      return Number(b.is_due) - Number(a.is_due) || String(a.check_after || '').localeCompare(String(b.check_after || ''));
+    });
+    const signalsByPred = {};
+    signals.forEach(function (c) {
+      const id = c.prediction_id || '';
+      signalsByPred[id] = signalsByPred[id] || [];
+      signalsByPred[id].push(c);
+    });
+    const dueBanner = (ledger.due || []).length ? '<div class="pred-due-banner"><div><strong>' + fmtNum((ledger.due || []).length) + ' 条预测已到期待回执</strong><span>榜单预测点「立即扫描」会用最新快照自动比对；新闻 / 人工预测请在下方打开对应条目，人工写下事实。</span></div><a class="btn btn-dark btn-sm" href="#pred-open">查看待回执 →</a></div>' : '';
+    const toolbar = '<div class="pred-toolbar"><span class="muted small">每天日报会自动扫描一次；也可以在事实出现后手动触发：</span><button type="button" class="btn btn-ghost btn-sm" data-action="scan-predictions">立即扫描到期预测</button></div>';
+    const receiptsHtml = resolved.length ? resolved.map(function (c) { return predReceiptCard(c); }).join('') : '<div class="empty-box">还没有事实回执。先登记一条——第一条到期回执出现时，这里才会开始真正校准你的判断。</div>';
+    const openHtml = openItems.length ? openItems.map(function (p) { return predOpenCard(p, signalsByPred[p.prediction_id] || []); }).join('') : '<div class="empty-box">没有进行中的预测。从一条具体、可证伪的小判断开始。</div>';
+    const signalsHtml = signals.length ? '<section class="section"><div id="pred-signals"></div>' + sectionHead('04', 'LIGHT SIGNAL · 只是相关报道，不判定命中', '相关信号 · 轻提醒', '目标 / 艺人在新报道中出现时先提醒；它不等于事实已经验证，判定仍以到期证据为准。') +
+      '<div class="pred-signal-list">' + signals.slice(0, 12).map(function (c) {
+        const pred = c.prediction || {};
+        const articles = (c.payload || {}).articles || [];
+        return '<article class="pred-signal-card"><div class="psc-head"><span class="pill pill-indigo">相关信号 · 未判定</span><span class="muted small">' + esc(c.date || '') + '</span><span class="pr-id">#' + esc(pred.prediction_id || '') + '</span></div><p class="psc-claim">' + esc(pred.claim || '') + '</p><ul>' + articles.map(function (a) { return '<li><a href="' + safeUrl(a.url) + '" target="_blank" rel="noopener">' + esc(a.title || '') + '</a><span class="muted small"> · ' + esc(a.source_name || '') + ' · ' + esc(fmtShort(a.published_at || '')) + '</span></li>'; }).join('') + '</ul></article>';
+      }).join('') + '</div></section>' : '';
+    const monthTabs = '<div class="cal-tabs"><button type="button" class="chip ' + (state.predMonth === 'all' ? 'is-active' : '') + '" data-action="set-pred-month" data-month="all">全部</button>' + months.map(function (m) {
+      return '<button type="button" class="chip ' + (state.predMonth === m ? 'is-active' : '') + '" data-action="set-pred-month" data-month="' + attr(m) + '">' + esc(m) + '</button>';
+    }).join('') + '</div>';
+    const calStats = cal.stats || {};
+    const narratives = (cal.narrative || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    return '<div class="page">' +
+      head +
+      predStatCards(stats) +
+      dueBanner +
+      toolbar +
+      '<section class="section">' + sectionHead('01', 'REGISTER · 先把判断写成可被检验的形式', '登记预测', '结果未知时写下；系统只做证据汇总，不替事实背书。') + predRegisterForm(ledger) + '</section>' +
+      '<section class="section"><div id="pred-inbox"></div>' + sectionHead('02', 'CALLBACK INBOX · 带着证据回来对账', '回执收件箱', '每张回执都必须有实际事实、证据、差异与下次可改。没有差异的解释，只是事后归因。') + '<div class="pred-receipt-list">' + receiptsHtml + '</div></section>' +
+      '<section class="section"><div id="pred-open"></div>' + sectionHead('03', 'OPEN LEDGER · 让台账滚动起来', '进行中 / 待到期待回执', '已到期且无法自动确认的，请人工写下事实。未到期的也可以提前回执。') + '<div class="pred-open-list">' + openHtml + '</div></section>' +
+      signalsHtml +
+      '<section class="section"><div id="pred-calibration"></div>' + sectionHead('05', 'CALIBRATION · 知道自己为什么对、为什么错', '校准报告', '命中率不是你多厉害，而是你了解自己在哪些条件下可靠。样本小时，只把结论当作下一步假设。') +
+        '<div class="cal-card">' + monthTabs + '<div class="cal-summary"><span>共 ' + fmtNum(calStats.total || 0) + ' 条</span><span>可校准 ' + fmtNum(calStats.eligible || 0) + ' 条</span><span>进行中 ' + fmtNum(calStats.open || 0) + '</span><span>无法验证 ' + fmtNum(calStats.unverifiable || 0) + '</span><span>已过期 ' + fmtNum(calStats.expired || 0) + '</span></div>' +
+        calTable('按预测类型', cal.by_category, '榜单 / tie-up / 宣发 / 厂牌 / 现场') +
+        calTable('按置信度', cal.by_confidence, '你说 80% 的预测，实际命中多少？') +
+        calTable('按依据标签', cal.by_basis, '带「电台追加」的是否比只带「TikTok」更准？') +
+        calTable('按时间窗', cal.by_window, '你通常高估还是低估传导速度？') +
+        (narratives ? '<div class="cal-narrative"><span class="map-k">本期校准解读</span><ul>' + narratives + '</ul></div>' : '') +
+        '<p class="muted small cal-footnote">口径：严格命中率 = 命中 / 可校准样本；调整命中率将 partial 计为 0.5。unverifiable 与 expired 不硬判、也不计入命中率。当前是小样本，统计只用来自我校准，不是行业规律。</p>' +
+        '</div></section>' +
+    '</div>';
+  }
+
+  function todayPredictionSection(p, opts) {
+    const ledger = DATA.prediction_ledger || {};
+    let callbacks = [];
+    let due = [];
+    if (opts && opts.isArchive) {
+      callbacks = p.prediction_callbacks || [];
+      due = p.prediction_due || [];
+    } else if (ledger.available) {
+      const since = p.date || DATA.meta.today || '';
+      callbacks = (ledger.callbacks || []).filter(function (c) { return String(c.date || '') >= since; });
+      due = ledger.due || [];
+    }
+    const resolved = callbacks.filter(function (c) { return c.kind === 'resolution'; });
+    const signals = callbacks.filter(function (c) { return c.kind === 'signal'; });
+    if (!resolved.length && !due.length && !signals.length) return '';
+    const cards = resolved.slice(0, 3).map(function (c) { return predReceiptCard(c, { compact: true }); }).join('');
+    const dueHtml = due.slice(0, 3).map(function (pr) {
+      return '<div class="pred-today-due"><span class="pill pill-gold">已到期 · 待到期待回执</span><span class="pr-id">#' + esc(pr.prediction_id || '') + '</span><p>' + esc(pr.claim || '') + '</p><a href="#/predictions">去写人工回执 →</a></div>';
+    }).join('');
+    const sigHtml = signals.length ? '<details class="pred-today-signals"><summary>相关信号（轻提醒，未判定） · ' + fmtNum(signals.length) + ' 条</summary><ul>' + signals.slice(0, 6).map(function (c) {
+      const pred = c.prediction || {};
+      return '<li><strong>#' + esc(pred.prediction_id || '') + '</strong> ' + esc(pred.claim || '') + (c.payload && c.payload.articles && c.payload.articles[0] ? ' — <a href="' + safeUrl(c.payload.articles[0].url) + '" target="_blank" rel="noopener">' + esc(c.payload.articles[0].title || '') + '</a>' : '') + '</li>';
+    }).join('') + '</ul></details>' : '';
+    return '<section class="section">' +
+      sectionHead('回', 'PREDICTION CALLBACK · 当时的判断，事实回来对账', '预测回执', '只有到期 / 事实出现后，才把判断和证据放在一起看。差异与下次可改，才是核心。') +
+      '<div class="pred-today-list">' + cards + dueHtml + '</div>' + sigHtml +
+      '<div class="pred-today-foot"><a class="btn btn-ghost btn-sm" href="#/predictions">进入预测台账 · 回执收件箱与校准报告 →</a></div>' +
+    '</section>';
+  }
+
+  async function createPredictionFromForm(form) {
+    if (!form) return;
+    const btn = form.querySelector('[data-action="create-prediction"]');
+    const confidence = parseFloat(formField(form, 'confidence'));
+    if (!isFinite(confidence)) { toast('置信度请填写 0–1 之间的数字'); return; }
+    const tags = Array.prototype.map.call(form.querySelectorAll('input[name="basis_tags"]:checked'), function (el) { return el.value; });
+    const payload = {
+      category: formField(form, 'category'),
+      target: formField(form, 'target'),
+      claim: formField(form, 'claim'),
+      direction: formField(form, 'direction'),
+      threshold: formField(form, 'threshold'),
+      time_window: formField(form, 'time_window'),
+      check_after: formField(form, 'check_after'),
+      check_until: formField(form, 'check_until'),
+      confidence: confidence,
+      basis: formField(form, 'basis'),
+      basis_tags: tags,
+      falsifiable_if: formField(form, 'falsifiable_if'),
+      sources: [formField(form, 'source')]
+    };
+    if (!payload.target) { toast('请填写预测对象（target）'); return; }
+    if (!payload.claim) { toast('请填写一句话判断（claim）'); return; }
+    if (!payload.check_after) { toast('请填写验证日期（check_after）'); return; }
+    if (!payload.basis) { toast('请填写当时的依据（basis）'); return; }
+    if (!payload.falsifiable_if) { toast('请填写什么算错（falsifiable_if）'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '登记中…'; }
+    try {
+      const r = await api('/api/predictions', payload);
+      const id = (r.prediction || {}).prediction_id || '';
+      reloadWithFlash('已登记预测 #' + id + '。到期后会带证据回来对账。');
+    } catch (err) {
+      toast(err.message || '登记失败，请检查字段');
+      if (btn) { btn.disabled = false; btn.textContent = '登记并进入台账'; }
+    }
+  }
+
+  async function resolvePredictionFromForm(btn) {
+    const box = btn.closest('.resolve-box'); if (!box) return;
+    const pid = btn.getAttribute('data-pred-id') || '';
+    const payload = {
+      prediction_id: pid,
+      status: formField(box, 'status'),
+      outcome_summary: formField(box, 'outcome_summary'),
+      difference: formField(box, 'difference'),
+      next_time: formField(box, 'next_time'),
+      evidence_text: formField(box, 'evidence_text')
+    };
+    if (!payload.status) { toast('请选择判定结果'); return; }
+    if (!payload.outcome_summary) { toast('请写清实际发生了什么'); return; }
+    if (!payload.difference) { toast('请写清判断与事实的差异 / 归因'); return; }
+    if (!payload.next_time) { toast('请写下一次可改什么'); return; }
+    btn.disabled = true; btn.textContent = '写入中…';
+    try {
+      await api('/api/predictions/resolve', payload);
+      reloadWithFlash('预测回执 #' + pid + ' 已写入。差异与下一轮追问已存档。');
+    } catch (err) {
+      toast(err.message || '写入失败');
+      btn.disabled = false; btn.textContent = '写入回执并校准';
+    }
+  }
+
+  async function scanPredictions(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = '扫描中…'; }
+    try {
+      const r = await api('/api/predictions/scan', {});
+      reloadWithFlash('扫描完成：今日回执 ' + (r.callbacks || 0) + ' 条，仍有 ' + (r.due || 0) + ' 条待到期待人工确认。');
+    } catch (err) {
+      toast(err.message || '扫描失败');
+      if (btn) { btn.disabled = false; btn.textContent = '立即扫描到期预测'; }
+    }
+  }
+
+  function prefillPrediction(el) {
+    const form = document.getElementById('pred-form');
+    if (!form) return;
+    const detail = document.getElementById('pred-register');
+    if (detail) detail.open = true;
+    const set = function (name, value) {
+      const f = form.querySelector('[name="' + name + '"]');
+      if (f) f.value = value == null ? '' : String(value);
+    };
+    set('category', el.getAttribute('data-category') || 'other');
+    set('target', el.getAttribute('data-target') || '');
+    const src = el.getAttribute('data-source') || 'manual';
+    set('source', src);
+    const c = el.getAttribute('data-confidence');
+    if (c !== null && c !== '') set('confidence', c);
+    const orig = el.getAttribute('data-check-after') || '';
+    const base = /^\d{4}-\d{2}-\d{2}$/.test(orig) ? orig : (DATA.meta.today || '');
+    set('check_after', shiftDateStr(base, 7));
+    set('check_until', '');
+    set('time_window', '');
+    set('claim', '');
+    set('threshold', '');
+    set('direction', '');
+    set('basis', '');
+    set('falsifiable_if', '');
+    form.querySelectorAll('input[name="basis_tags"]').forEach(function (cb) { cb.checked = false; });
+    if (detail) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { const f = form.querySelector('[name="claim"]'); if (f) f.focus({ preventScroll: true }); }, 420);
+    toast('已带入对象、验证源与建议验证日；请重写「下一注」的判断、依据与证伪条件。');
+  }
+
   // ---------- Router / render ----------
   function setTitle(t) { document.title = (t ? t + ' · ' : '') + '企划训练场 A&R Field Notes'; }
 
@@ -1249,6 +1619,7 @@
       case 'sony': html = renderSonyPage(); title = '索尼解剖台'; break;
       case 'learn': html = renderLearnPage(); title = '学习库'; break;
       case 'dossier': html = renderDossierPage(); title = '企划档案'; break;
+      case 'predictions': html = renderPredictionsPage(); title = '预测回执'; break;
       case 'weekly': html = renderWeeklyPage(); title = '周复盘'; break;
       case 'archive': html = renderArchivePage(); title = '往期日报'; break;
       case 'sources': html = renderSourcesPage(); title = '数据源'; break;
@@ -1361,6 +1732,11 @@
     if (act === 'speak') { speak(el.getAttribute('data-text')); return; }
     if (act === 'copy') { const text = el.getAttribute('data-text') || ''; if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { toast('已复制命令'); }, function () { toast('复制失败，请手动选择'); }); } else { toast('复制不可用，请手动选择'); } return; }
     if (act === 'export-dossier') { exportDossierMarkdown(); return; }
+    if (act === 'create-prediction') { createPredictionFromForm(document.getElementById('pred-form')); return; }
+    if (act === 'resolve-prediction') { resolvePredictionFromForm(el); return; }
+    if (act === 'scan-predictions') { scanPredictions(el); return; }
+    if (act === 'prefill-prediction') { prefillPrediction(el); return; }
+    if (act === 'set-pred-month') { state.predMonth = el.getAttribute('data-month') || 'all'; const y = window.scrollY; render(false); requestAnimationFrame(function () { window.scrollTo(0, y); }); return; }
     if (act === 'save') {
       const wrap = el.closest('.editor'); if (!wrap) return;
       const ta = wrap.querySelector('textarea[data-editor]'); if (!ta) return;
@@ -1394,6 +1770,13 @@
     if (t.matches('[data-k-search]')) { state.kQuery = t.value; filterGrid('#k-grid', t.value); return; }
   });
 
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'pred-form') {
+      e.preventDefault();
+      createPredictionFromForm(e.target);
+    }
+  });
+
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target && e.target.matches && e.target.matches('textarea[data-editor]')) {
       e.preventDefault();
@@ -1413,7 +1796,10 @@
     const savedTheme = readLS(LS_THEME, 'light');
     applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
     render(false);
+    let flash = '';
+    try { flash = sessionStorage.getItem('aur_flash_v1') || ''; if (flash) sessionStorage.removeItem('aur_flash_v1'); } catch (e) { /* ignore */ }
     const unread = notifUnreadCount();
-    if (unread > 0) setTimeout(function () { toast('有 ' + unread + ' 条新快讯，点击右上角铃铛查看'); }, 900);
+    if (flash) setTimeout(function () { toast(flash); }, 250);
+    else if (unread > 0) setTimeout(function () { toast('有 ' + unread + ' 条新快讯，点击右上角铃铛查看'); }, 900);
   })();
 })();

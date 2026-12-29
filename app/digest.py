@@ -18,7 +18,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from . import ai, library, outputs
+from . import ai, library, outputs, predictions
 from .config import settings
 from .db import get_meta, next_issue_no, now_iso
 from .events import events_with_sources
@@ -628,6 +628,51 @@ def digest_markdown(p: dict[str, Any]) -> str:
     if od.get("question"):
         lines.append(f"**如果我是{od.get('role', '')}（{od.get('focus', '')}）**：{od.get('question', '')}")
         lines.append("")
+    receipts = p.get("prediction_callbacks") or []
+    resolved_today = [c for c in receipts if c.get("kind") == "resolution"]
+    signals_today = [c for c in receipts if c.get("kind") == "signal"]
+    pending_due = p.get("prediction_due") or []
+    if resolved_today or pending_due or signals_today:
+        lines.append("## 预测回执 · 带着事实回来对账")
+        lines.append("")
+        for c in resolved_today:
+            pred = c.get("prediction") or {}
+            cb = c.get("payload") or {}
+            lines.append(f"### 预测回执 #{pred.get('prediction_id', '')} · {cb.get('status_label', pred.get('status_label', ''))}")
+            lines.append("")
+            lines.append(f"**你当时判断**：{pred.get('claim', '')}")
+            lines.append("")
+            lines.append(f"置信度 {round(float(pred.get('confidence') or 0) * 100)}% · 依据：{pred.get('basis', '')}")
+            lines.append("")
+            lines.append(f"**实际**：{cb.get('outcome_summary', '')}")
+            lines.append("")
+            for ev in cb.get("evidence") or []:
+                if ev.get("url"):
+                    extra = f"（第 {ev.get('rank')} 位）" if ev.get("rank") else ""
+                    lines.append(f"- 证据：[{ev.get('chart', '来源')}{extra}]({ev['url']})")
+                elif ev.get("note"):
+                    lines.append(f"- 证据：{ev['note']}")
+            if cb.get("difference"):
+                lines.append(f"**差异**：{cb['difference']}")
+                lines.append("")
+            if cb.get("next_time"):
+                lines.append(f"**下次可改**：{cb['next_time']}")
+                lines.append("")
+            for fu in cb.get("followups") or []:
+                lines.append(f"- {fu.get('label', '')}：{fu.get('question', '')}")
+            lines.append("")
+        for s in signals_today:
+            pred = s.get("prediction") or {}
+            cb = s.get("payload") or {}
+            lines.append(f"- **相关信号（轻提醒，未判定）** · {pred.get('prediction_id', '')}：{pred.get('claim', '')}")
+            for a in cb.get("articles") or []:
+                lines.append(f"  - [{a.get('title', '')}]({a.get('url', '')})（{a.get('source_name', '')}）")
+            lines.append("")
+        for pred in pending_due:
+            lines.append(f"- **待到期待回执** · {pred.get('prediction_id', '')}：{pred.get('claim', '')}")
+            lines.append(f"  - 验证源：{' / '.join(pred.get('source_labels') or [])}；原因：事实尚未自动确认，请到「预测回执」页人工核对。")
+        if resolved_today or pending_due or signals_today:
+            lines.append("")
     ind = p.get("industry_signal") or {}
     lines.append("## 03 / 行业信号")
     lines.append("")
@@ -840,6 +885,12 @@ def build_digest(
 
     review = _review_payload(conn, date_str)
 
+    # --- prediction ledger: due scan + evidence callbacks ---
+    # Runs after today's charts/articles have been collected and before the
+    # payload is composed, so today's receipts can be delivered in this issue.
+    prediction_callbacks = predictions.scan_predictions(conn, date_str)
+    prediction_due = predictions.open_due(conn, date_str)
+
     # --- sony radar ---
     radar = _sony_radar(conn)
 
@@ -864,6 +915,8 @@ def build_digest(
         "daily_ssp": daily_ssp,
         "other_department": other_department,
         "weekly_reject": weekly_reject,
+        "prediction_callbacks": prediction_callbacks,
+        "prediction_due": prediction_due,
         "industry_signal": ind_payload,
         "review": review,
         "jp_card": jp_card or {},
