@@ -7,6 +7,8 @@
 
 > 独立个人学习项目，与索尼音乐娱乐（Sony Music Entertainment）无隶属关系。所有新闻、榜单与商标归原权利人。
 
+> **在线站点**：<https://fff555555555.github.io/sony-training-pipeline-/>　·　**GitHub 仓库**：<https://github.com/fff555555555/sony-training-pipeline->
+
 > **第一次使用？** 直接看根目录的 **[交付与使用教程](交付与使用教程.md)**：里面有最终结果、未完成事项清单和逐步操作教程。
 
 ### 站点预览
@@ -223,7 +225,7 @@ bash scripts/setup_cron.sh --install    # 写入当前用户 crontab（每天 13
 
 ### 6.3 GitHub Actions + GitHub Pages（电脑关机也能跑）
 
-先准备好一个 GitHub 仓库（本项目仓库已转为 **Public**；训练档案、预测与回执不会提交，公开构建会自动脱敏），然后把本项目推上去。步骤：
+本项目已在 **Public** 仓库 `fff555555555/sony-training-pipeline-` 上线：GitHub Actions 已成功运行，Pages 已部署。训练档案、预测、打卡与回执不会提交，公开构建会自动脱敏。下面是通用步骤，便于换仓库或重建：
 
 1. 新建仓库 → 在 **Settings → Secrets and variables → Actions** 添加：
    - `LLM_API_KEY`（或 `DEEPSEEK_API_KEY`）
