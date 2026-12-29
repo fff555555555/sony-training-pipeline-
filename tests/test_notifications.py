@@ -16,6 +16,7 @@ class NotificationTests(unittest.TestCase):
             classify_deep("MOKA（ILLIT）がSEKAI NO OWARI「silent」をカバー", "2026年を振り返る", "billboard_news")[0]
         )
         self.assertFalse(classify_deep("THE YELLOW MONKEY、2027年アリーナツアー開催決定", "", "billboard_news")[0])
+        self.assertFalse(classify_deep("MON7A、デビュー年の軌跡を振り返る映像を公開", "", "billboard_news")[0])
         self.assertTrue(classify_deep("Cocotame 公式コラム", "", "cocotame")[0])
 
     def test_fallback_sentence_keeps_names_with_exclamation_marks(self):
