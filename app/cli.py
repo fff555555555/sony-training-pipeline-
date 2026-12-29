@@ -79,8 +79,10 @@ def cmd_daily(args: argparse.Namespace) -> int:
         print(f"   {payload.get('title')}")
         print(f"   生成方式：{payload.get('generator')} {payload.get('model') or ''}")
         weekday = date.fromisoformat(target_date).weekday()
-        if weekday == 6 or args.weekly:
-            print("④ 生成周报 …")
+        has_weekly = weekly.latest_weekly(conn) is not None
+        if weekday == 6 or args.weekly or not has_weekly:
+            reason = "（首次运行，自动补一份）" if not has_weekly and weekday != 6 and not args.weekly else ""
+            print(f"④ 生成周报 …{reason}")
             w = weekly.build_weekly(conn, target_date, use_ai=not args.no_ai)
             print(f"   {w.get('week_key')}：{w.get('title')}（{w.get('status')}）")
         else:
