@@ -1235,6 +1235,7 @@ ul, ol { margin: 0; padding: 0; }
 .cl-table tr:nth-child(even) td { background: var(--paper-2); }
 .cl-table td:first-child { font-family: var(--mono); color: var(--muted); white-space: nowrap; }
 .cl-caveat { margin-top: 12px; }
+.cl-verified { margin-top: 9px; line-height: 1.7; }
 .cl-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 24px; }
 
 @media (max-width: 760px) {

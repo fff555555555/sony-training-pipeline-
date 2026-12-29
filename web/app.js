@@ -986,6 +986,7 @@
       '<h3 class="kc-title">' + esc(c.title || '') + '</h3>' +
       '<p class="kc-detail">' + esc(c.brief || '') + '</p>' +
       (facts ? '<div class="cl-facts"><span class="map-k">先看数据</span><ul>' + facts + '</ul></div>' : '') +
+      (c.data_note ? '<p class="muted small cl-verified">数据核对：' + esc(c.data_note) + '</p>' : '') +
       tables +
       (steps ? '<div class="sub-label">作答步骤</div><ol class="practice-steps">' + steps + '</ol>' : '') +
       (rubric ? '<div class="rubric-row">' + rubric + '</div>' : '') +

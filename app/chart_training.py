@@ -70,16 +70,24 @@ def _norm(text: Any) -> str:
     return normalize_title(str(text or ""))
 
 
-def _find_work(entries: list[dict[str, Any]], title: Any) -> dict[str, Any] | None:
+def _same_work(entry: dict[str, Any], title: Any, artist: Any = None) -> bool:
+    if _norm(entry.get("title")) != _norm(title):
+        return False
+    if artist and _norm(entry.get("artist")) != _norm(artist):
+        return False
+    return True
+
+
+def _find_work(entries: list[dict[str, Any]], title: Any, artist: Any = None) -> dict[str, Any] | None:
     target = _norm(title)
     if not target:
         return None
-    return next((e for e in entries if _norm(e.get("title")) == target), None)
+    return next((e for e in entries if _same_work(e, title, artist)), None)
 
 
-def _contains_title(entries: list[dict[str, Any]], title: Any) -> bool:
+def _contains_title(entries: list[dict[str, Any]], title: Any, artist: Any = None) -> bool:
     target = _norm(title)
-    return bool(target) and any(_norm(e.get("title")) == target for e in entries)
+    return bool(target) and any(_same_work(e, title, artist) for e in entries)
 
 
 def _case_metric(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
@@ -105,7 +113,7 @@ def _case_metric(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]]) ->
         chart = by.get(key)
         if not chart:
             continue
-        found = _find_work(chart.get("entries") or [], focus.get("title"))
+        found = _find_work(chart.get("entries") or [], focus.get("title"), focus.get("artist"))
         if found:
             matches.append([label, f"第 {found.get('rank')} 位", _fmt_value(found)])
     tables = [
@@ -139,7 +147,7 @@ def _case_metric(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]]) ->
         "tables": tables,
         "steps": [
             "分别写出三张榜首榜在统计什么行为，以及单位（枚 / DL / 回 / PT）。",
-            "解释为什么 776,006 枚与 11,294,483 回不能直接比较，也不能相加。",
+            f"解释为什么实体单曲榜首的 {_fmt_value(js['entries'][0])} 与流媒体榜首的 {_fmt_value(st['entries'][0])} 不能直接比较，也不能相加。",
             "挑上面一首跨榜作品，各写一个支持『破圈』与反驳『破圈』的指标。",
         ],
         "question": "上面三张榜的『第一名』分别在统计什么行为？为什么不同单位的数字不能直接比较或相加？再看数字单曲榜首这首作品在其他榜的位置：如果要判断它是否『真的破圈』，你会优先补看哪个指标，为什么？",
@@ -149,6 +157,7 @@ def _case_metric(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]]) ->
             "给出一个可用于判断『破圈』的补充指标或验证动作",
         ],
         "caveat": "不同榜单的对象周、覆盖范围与单位不同；比较前先核对日期与原始页。",
+        "data_note": "以下数值直接取自本次最新快照；跨榜作品按标题+艺人匹配，对象周与单位保留原榜口径。",
     }
 
 
@@ -156,28 +165,25 @@ def _case_gap(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]]) -> di
     js, st, dis = by.get("oricon:js"), by.get("oricon:st"), by.get("oricon:dis")
     if not (js and st and dis and js.get("entries") and st.get("entries") and dis.get("entries")):
         return None
-    st_titles = [_norm(e.get("title")) for e in st["entries"]]
-    dis_titles = [_norm(e.get("title")) for e in dis["entries"]]
     focus = next(
         (
             e
             for e in js["entries"][:10]
-            if _norm(e.get("title")) not in st_titles and _norm(e.get("title")) not in dis_titles
+            if not _contains_title(st["entries"], e.get("title"), e.get("artist"))
+            and not _contains_title(dis["entries"], e.get("title"), e.get("artist"))
         ),
         None,
     )
     if focus is None:
-        focus = next((e for e in js["entries"][:10] if _norm(e.get("title")) not in st_titles), None)
-    if focus is None:
         return None
     cos = by.get("oricon:cos")
-    cos_entry = _find_work(cos.get("entries") or [], focus.get("title")) if cos else None
+    cos_entry = _find_work(cos.get("entries") or [], focus.get("title"), focus.get("artist")) if cos else None
     facts = [
         f"焦点作品：Oricon 单曲第 {focus.get('rank')} 位，{_work(focus)}，{_fmt_value(focus)}。",
-        f"按标题归一化匹配：Oricon 流媒体榜本次抓取前 {len(st['entries'])} 名中"
-        + ("出现了同名条目。" if _contains_title(st["entries"], focus.get("title")) else "没有匹配到同名条目。"),
-        f"按标题归一化匹配：Oricon 数字单曲榜本次抓取前 {len(dis['entries'])} 名中"
-        + ("出现了同名条目。" if _contains_title(dis["entries"], focus.get("title")) else "没有匹配到同名条目。"),
+        f"按标题+艺人归一化匹配：Oricon 流媒体榜本次抓取前 {len(st['entries'])} 名中"
+        + ("出现了同名同艺人条目。" if _contains_title(st["entries"], focus.get("title"), focus.get("artist")) else "没有匹配到同名同艺人条目。"),
+        f"按标题+艺人归一化匹配：Oricon 数字单曲榜本次抓取前 {len(dis['entries'])} 名中"
+        + ("出现了同名同艺人条目。" if _contains_title(dis["entries"], focus.get("title"), focus.get("artist")) else "没有匹配到同名同艺人条目。"),
     ]
     if cos_entry:
         facts.append(f"Oricon 合算单曲榜：第 {cos_entry.get('rank')} 位，{_fmt_value(cos_entry)}。")
@@ -209,14 +215,15 @@ def _case_gap(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]]) -> di
             "每个假设后写：下周查什么数据、看到什么算验证或推翻。",
             "最后写：预算只够做一件事时，先补哪一环？代价是什么？",
         ],
-        "question": "同一首歌在实体单曲榜排名靠前，但在本次抓取的流媒体榜与数字单曲榜里没有匹配到同名条目。请写三个互相竞争的假设：每个都要引用一个可见数据或机制；再为每个假设写一个下周可执行的验证或推翻检查。最后，若下阶段预算只够做一件事，你会先补哪个渠道？说明代价。",
+        "question": "同一首歌在实体单曲榜排名靠前，但在本次抓取的流媒体榜与数字单曲榜里没有匹配到同名同艺人条目。请写三个互相竞争的假设：每个都要引用一个可见数据或机制；再为每个假设写一个下周可执行的验证或推翻检查。最后，若下阶段预算只够做一件事，你会先补哪个渠道？说明代价。",
         "rubric": [
             "三个假设彼此不同，不是同一句话换说法",
             "每个假设都有可观察的验证或推翻方式",
             "区分『本次抓取范围未出现』与『零播放/零销量』",
             "给出渠道取舍并说明代价",
         ],
-        "caveat": "这里按标题归一化匹配；『未出现』可能是未上榜、标题写法/版本不同，或不在本次抓取范围。请把它当线索，不要当结论。",
+        "caveat": "这里按标题+艺人归一化匹配；『未出现』可能是未上榜、标题写法/版本不同、艺人表记不同，或不在本次抓取范围。请把它当线索，不要当结论。",
+        "data_note": "焦点作品与各榜位置均来自本次最新快照；只对『本次抓取范围』和『同名同艺人』负责，不把它写成『未上榜』或『零播放』。",
     }
 
 
@@ -281,6 +288,7 @@ def _case_structure(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]])
             "提出一项榜单之外的验证数据",
         ],
         "caveat": "集中度按当前抓取范围内有点数的条目计算；覆盖范围有限，不能外推到整个市场。",
+        "data_note": "榜首与 Top10 占比由本次快照中已抓取、有点数的条目直接计算；索尼系为发售元与种子名单辅助识别，需以官方信息核对。",
     }
 
 
@@ -347,6 +355,7 @@ def _case_momentum(charts: list[dict[str, Any]], by: dict[str, dict[str, Any]]) 
             "给出两个可验证的下周或明年数据",
         ],
         "caveat": "单周名次与在榜周数只能说明结果，不能直接说明原因；需要时间序列或外部数据验证。",
+        "data_note": "升幅由上期名次与本期的差值计算；在榜周数取快照中的 weeks_on_chart。『新动能 / 惯性』是题目要求比较的假设，不是系统结论。",
     }
 
 
