@@ -192,7 +192,8 @@ class PipelineTests(unittest.TestCase):
         parsed = json.loads((site / "data.json").read_text(encoding="utf-8"))
         self.assertEqual(len(parsed["charts"]), 8)
         self.assertIn("meta", parsed)
-        self.assertEqual(parsed["meta"]["issue_no"], 1)
+        self.assertEqual(parsed["meta"]["issue_no"], data["meta"]["issue_no"])
+        self.assertGreaterEqual(parsed["meta"]["issue_no"], 1)
 
     def test_public_mode_strips_personal_data(self):
         # Seed personal data into the temporary database only.
