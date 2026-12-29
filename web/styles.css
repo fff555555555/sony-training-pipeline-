@@ -1058,8 +1058,15 @@ ul, ol { margin: 0; padding: 0; }
 .notif-item:hover { background: var(--paper-2); color: var(--ink); }
 .notif-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--indigo); margin-top: 7px; flex-shrink: 0; }
 .notif-item.is-sony .notif-dot { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.notif-symbol { font-size: 11px; line-height: 1.3; color: var(--indigo); margin-top: 3px; flex-shrink: 0; }
+.notif-symbol.is-deep { color: var(--gold); font-size: 13px; }
 .notif-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .notif-title { font-size: 13.5px; font-weight: 650; line-height: 1.6; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.notif-summary { font-size: 13.5px; font-weight: 650; line-height: 1.65; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.notif-original { font-size: 11px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.notif-deep-tag { align-self: flex-start; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: .05em; }
+.notif-item.is-deep { background: linear-gradient(90deg, var(--gold-soft), transparent 78%); }
+.notif-item.is-deep:hover { background: var(--gold-soft); }
 .notif-meta { font-size: 11px; color: var(--muted); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .notif-empty { padding: 26px 16px; text-align: center; color: var(--muted); font-size: 13px; }
 .notif-foot { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); background: var(--paper-2); }
@@ -1069,6 +1076,8 @@ ul, ol { margin: 0; padding: 0; }
 .notif-mark:hover { color: var(--ink); border-color: var(--line-strong); background: var(--paper-2); }
 .notif-row.is-read .notif-dot { background: var(--line-strong); box-shadow: none; }
 .notif-row.is-read .notif-title { color: var(--muted); font-weight: 550; }
+.notif-row.is-read .notif-summary { color: var(--muted); font-weight: 550; }
+.notif-row.is-read .notif-original { color: var(--faint); }
 .notif-row.is-read .notif-item { opacity: .72; }
 .notif-row.is-read .notif-item:hover { opacity: 1; }
 .notif-allread { padding: 3px 0; border: 0; background: transparent; color: var(--accent-ink); font-size: 11px; font-weight: 650; white-space: nowrap; }
@@ -1084,8 +1093,12 @@ ul, ol { margin: 0; padding: 0; }
 .newsflash-item.is-read { opacity: .55; }
 .newsflash-item.is-read:hover { opacity: 1; }
 .newsflash-item.is-sony { background: var(--accent-soft); color: var(--accent-ink); }
+.newsflash-item.is-deep { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
 .newsflash-item .nf-time { flex-shrink: 0; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.newsflash-item .nf-symbol { flex-shrink: 0; font-size: 10px; color: var(--indigo); }
+.newsflash-item .nf-symbol.is-deep { color: var(--gold); }
 .newsflash-item .nf-sony { flex-shrink: 0; padding: 2px 6px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 700; line-height: 1.4; }
+.newsflash-item .nf-deep { flex-shrink: 0; padding: 2px 6px; border-radius: 999px; background: var(--gold); color: var(--on-accent); font-size: 9.5px; font-weight: 700; line-height: 1.4; }
 .newsflash-item .nf-title { max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
 .newsflash-more { flex-shrink: 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 650; padding: 6px 4px; white-space: nowrap; }
 .newsflash-more:hover { color: var(--accent); }

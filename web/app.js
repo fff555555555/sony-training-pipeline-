@@ -388,27 +388,39 @@
     if (!state.notifOpen) return '';
     const items = notifItems();
     const unread = items.filter(function (it) { return !isNotifRead(it); }).length;
+    const deepCount = items.filter(function (it) { return it.is_deep; }).length;
     const rows = items.length ? items.map(function (it) {
       const read = isNotifRead(it);
       const key = notifKey(it);
-      return '<div class="notif-row ' + (read ? 'is-read' : 'is-unread') + '">' +
-        '<a class="notif-item ' + (it.is_sony ? 'is-sony ' : '') + (read ? 'is-read' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" data-notif-id="' + attr(key) + '">' +
-        '<span class="notif-dot"></span><span class="notif-body"><span class="notif-title">' + esc(it.title) + '</span>' +
-        '<span class="notif-meta">' + esc(it.music_category || it.type_label || '') + ' · ' + esc(it.source_name || '') + ' · ' + esc(relTime(it.published_at)) + '</span></span></a>' +
+      const deep = !!it.is_deep;
+      const summary = it.one_line || it.summary || it.title;
+      const summarySource = it.summary_generator === 'ai' ? 'AI 摘要' : '原文摘要';
+      return '<div class="notif-row ' + (read ? 'is-read' : 'is-unread') + (deep ? ' is-deep' : '') + '">' +
+        '<a class="notif-item ' + (it.is_sony ? 'is-sony ' : '') + (read ? 'is-read ' : '') + (deep ? 'is-deep ' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" data-notif-id="' + attr(key) + '">' +
+        '<span class="notif-symbol ' + (deep ? 'is-deep' : '') + '" aria-hidden="true">' + (deep ? '◆' : '●') + '</span>' +
+        '<span class="notif-body">' +
+          (deep ? '<span class="notif-deep-tag" title="' + attr(it.deep_reason || '') + '">◆ 深读 · 分析</span>' : '') +
+          '<span class="notif-summary">' + esc(summary) + '</span>' +
+          '<span class="notif-original" title="原标题">' + esc(it.title) + '</span>' +
+          '<span class="notif-meta">' + esc(it.music_category || it.type_label || '') + ' · ' + esc(it.source_name || '') + ' · ' + esc(relTime(it.published_at)) + ' · ' + summarySource + '</span>' +
+        '</span></a>' +
         '<button type="button" class="notif-mark" data-action="toggle-notif" data-notif-id="' + attr(key) + '" aria-label="' + (read ? '标为未读' : '标为已读') + '" title="' + (read ? '标为未读' : '标为已读') + '">' + (read ? '标为未读' : '标为已读') + '</button>' +
       '</div>';
     }).join('') : '<div class="notif-empty">暂时没有音乐快讯，稍后再来看看。</div>';
     return '<aside class="notif-panel is-open" role="dialog" aria-label="最新音乐快讯">' +
-      '<div class="notif-head"><div><strong>最新音乐快讯</strong><small>只显示音乐相关消息 · ' + unread + ' 条未读 / 共 ' + items.length + ' 条</small></div><button class="notif-close" data-action="toggle-notifications" aria-label="关闭音乐快讯">×</button></div>' +
+      '<div class="notif-head"><div><strong>最新音乐快讯</strong><small>只显示音乐相关消息 · ' + unread + ' 条未读 / 共 ' + items.length + ' 条 · ◆ 深读 ' + deepCount + ' 条</small></div><button class="notif-close" data-action="toggle-notifications" aria-label="关闭音乐快讯">×</button></div>' +
       '<div class="notif-list">' + rows + '</div>' +
-      '<div class="notif-foot"><span>点击某条消息才标为已读</span>' + (unread ? '<button type="button" class="notif-allread" data-action="read-all-notifications">全部已读</button>' : '<span>已全部读完</span>') + '</div></aside>';
+      '<div class="notif-foot"><span>点击某条消息才标为已读 · ● 快讯 / ◆ 深读</span>' + (unread ? '<button type="button" class="notif-allread" data-action="read-all-notifications">全部已读</button>' : '<span>已全部读完</span>') + '</div></aside>';
   }
 
   function newsflashStrip() {
     const items = notifItems();
     if (!items.length) return '';
     return '<section class="newsflash" aria-label="最新音乐快讯"><span class="newsflash-label">音乐快讯</span><div class="newsflash-track">' + items.slice(0, 6).map(function (it) {
-      return '<a class="newsflash-item ' + (it.is_sony ? 'is-sony ' : '') + (isNotifRead(it) ? 'is-read' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" title="' + attr(it.title) + '" data-notif-id="' + attr(notifKey(it)) + '"><span class="nf-time">' + esc(relTime(it.published_at)) + '</span>' + (it.is_sony ? '<span class="nf-sony">索尼</span>' : '') + '<span class="nf-title">' + esc(it.title) + '</span></a>';
+      const deep = !!it.is_deep;
+      const summary = it.one_line || it.summary || it.title;
+      const tip = (deep ? '◆ 深读｜' : '') + '摘要：' + summary + '｜原标题：' + it.title;
+      return '<a class="newsflash-item ' + (it.is_sony ? 'is-sony ' : '') + (isNotifRead(it) ? 'is-read ' : '') + (deep ? 'is-deep ' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" title="' + attr(tip) + '" data-notif-id="' + attr(notifKey(it)) + '"><span class="nf-time">' + esc(relTime(it.published_at)) + '</span><span class="nf-symbol ' + (deep ? 'is-deep' : '') + '" aria-hidden="true">' + (deep ? '◆' : '●') + '</span>' + (it.is_sony ? '<span class="nf-sony">索尼</span>' : '') + (deep ? '<span class="nf-deep">深读</span>' : '') + '<span class="nf-title">' + esc(summary) + '</span></a>';
     }).join('') + '</div><button class="newsflash-more" data-action="toggle-notifications" aria-label="查看全部快讯">全部 →</button></section>';
   }
 

@@ -33,6 +33,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
     init_db()
     from .collect import run_collect
     from .events import rebuild_events
+    from .notifications import refresh_notifications
     from .signals import rebuild_signals
 
     conn = connect()
@@ -45,6 +46,11 @@ def cmd_collect(args: argparse.Namespace) -> int:
         n_signals = rebuild_signals(conn)
         conn.commit()
         print(f"事件归并：{n_events} 个事件；榜单信号：{n_signals} 条")
+        try:
+            notifications = refresh_notifications(conn, use_ai=True)
+            print(f"音乐快讯：{len(notifications)} 条（一句话摘要 + 深读标记）")
+        except Exception as exc:  # noqa: BLE001 - notification enrichment must not stop collection
+            print(f"音乐快讯摘要跳过：{exc}")
         return 0
     finally:
         conn.close()
@@ -56,6 +62,7 @@ def cmd_daily(args: argparse.Namespace) -> int:
     from . import digest, push, site_builder, weekly
     from .collect import run_collect
     from .events import rebuild_events
+    from .notifications import refresh_notifications
     from .signals import rebuild_signals
 
     t0 = time.time()
@@ -73,6 +80,11 @@ def cmd_daily(args: argparse.Namespace) -> int:
         n_signals = rebuild_signals(conn)
         conn.commit()
         print(f"   {n_events} 个事件 / {n_signals} 条信号")
+        try:
+            notifications = refresh_notifications(conn, use_ai=not args.no_ai)
+            print(f"   音乐快讯摘要：{len(notifications)} 条（一句话 + 深读标记）")
+        except Exception as exc:  # noqa: BLE001 - summaries must not stop the daily pipeline
+            print(f"   音乐快讯摘要跳过：{exc}")
         print("③ 生成日报 …")
         target_date = args.date or settings.today().isoformat()
         payload = digest.build_digest(conn, target_date, use_ai=not args.no_ai)

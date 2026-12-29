@@ -16,6 +16,7 @@ from .db import now_iso
 from .digest import ANATOMY_FALLBACK, CHART_SHORT, GENERIC_QUESTIONS, KIND_WHY, _sony_radar
 from .events import events_with_sources
 from .normalize import EVENT_TYPES, normalize_title, notification_music_category, source_display
+from .notifications import build_notifications
 from .signals import signal_candidates
 from .weekly import latest_weekly
 from .outputs import SUPPLY_CHAIN, industry_map, load_output_templates
@@ -138,54 +139,7 @@ def _events(conn: sqlite3.Connection) -> list[dict[str, Any]]:
 
 def _notifications(conn: sqlite3.Connection, limit: int = 12) -> list[dict[str, Any]]:
     """Short, freshly-published flashes for the site notification centre."""
-    events = events_with_sources(conn, limit=400)
-    items: list[dict[str, Any]] = []
-    for ev in events:
-        if ev.get("event_type") == "knowledge":
-            continue
-        sources = ev.get("sources") or []
-        pub = ""
-        for s in sources:
-            p = s.get("published_at") or ""
-            if p and p > pub:
-                pub = p
-        if not pub:
-            pub = (ev.get("event_date") or "") + "T00:00:00+09:00"
-        if not pub or pub.startswith("T"):
-            continue
-        primary = next((s for s in sources if (s.get("published_at") or "") == pub), sources[0] if sources else {})
-        summary = " ".join((ev.get("summary") or primary.get("summary") or "").split())
-        source = primary.get("source", "")
-        music_category = notification_music_category(ev.get("event_type"), ev.get("title") or "", source)
-        if not music_category:
-            continue
-        items.append(
-            {
-                "id": f"ev-{ev.get('id')}",
-                "title": ev.get("title", ""),
-                "summary": summary[:90],
-                "url": primary.get("url") or ev.get("primary_url") or "",
-                "source": source,
-                "source_name": source_display(primary.get("source", "")),
-                "source_kind": primary.get("source_kind", "media"),
-                "published_at": pub,
-                "event_type": ev.get("event_type", "other"),
-                "type_label": EVENT_TYPES.get(ev.get("event_type"), ev.get("event_type")),
-                "music": True,
-                "music_category": music_category,
-                "is_sony": bool(ev.get("is_sony")),
-                "score": ev.get("score") or 0,
-            }
-        )
-
-    def _ts(item: dict[str, Any]) -> float:
-        try:
-            return datetime.fromisoformat(item["published_at"]).timestamp()
-        except ValueError:
-            return 0.0
-
-    items.sort(key=lambda x: (-_ts(x), -(x.get("score") or 0)))
-    return items[:limit]
+    return build_notifications(conn, limit=limit)
 
 
 def _sources(conn: sqlite3.Connection) -> list[dict[str, Any]]:

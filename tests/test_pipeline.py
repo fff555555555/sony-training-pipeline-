@@ -181,6 +181,8 @@ class PipelineTests(unittest.TestCase):
         self.assertLessEqual(len(notifications), 12)
         self.assertTrue(all(n["title"] and n["url"] and n["published_at"] for n in notifications))
         self.assertTrue(all(n.get("music") and n.get("music_category") for n in notifications))
+        self.assertTrue(all(n.get("one_line") for n in notifications))
+        self.assertTrue(all(n.get("summary_generator") in ("ai", "rule") for n in notifications))
         self.assertFalse(any("WITH BOOKS" in n["title"] or "書籍チャート" in n["title"] or "5冊" in n["title"] for n in notifications))
         self.assertEqual([n["published_at"] for n in notifications], sorted([n["published_at"] for n in notifications], reverse=True))
         self.assertTrue(any(n["is_sony"] for n in notifications))

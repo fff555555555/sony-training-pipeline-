@@ -165,6 +165,17 @@ CREATE TABLE IF NOT EXISTS answer_reviews (
 );
 CREATE INDEX IF NOT EXISTS idx_answer_reviews_lookup ON answer_reviews(date, kind, id);
 
+CREATE TABLE IF NOT EXISTS notification_cache (
+    cache_key TEXT PRIMARY KEY,
+    title TEXT,
+    one_line TEXT,
+    is_deep INTEGER DEFAULT 0,
+    deep_reason TEXT,
+    generator TEXT,
+    model TEXT,
+    updated_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS card_progress (
     card_type TEXT NOT NULL,
     card_id TEXT NOT NULL,
