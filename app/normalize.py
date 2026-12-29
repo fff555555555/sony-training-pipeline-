@@ -235,6 +235,63 @@ def classify_event(*parts: str) -> str:
 
 EVENT_TYPE_LABEL = EVENT_TYPES
 
+MUSIC_CATEGORY_LABELS = {
+    "release": "音乐作品",
+    "tour": "音乐现场",
+    "tie_up": "音乐合作",
+    "chart": "音乐榜单",
+    "media": "音乐媒体",
+    "award": "音乐奖项",
+    "event": "音乐活动",
+    "brand": "音乐商业",
+    "other": "音乐动向",
+}
+_MUSIC_TITLE_MARKERS = (
+    "billboard", "ビルボード", "オリコン", "hot 100", "hot albums", "ソング", "シングル", "アルバム",
+    "楽曲", "曲", "歌", "アーティスト", "ライブ", "ツアー", "再生数", "ストリーミング", "配信",
+    "音楽", "mv", "ミュージック", "サウンドトラック", "サントラ", "主題歌", "カバー", "フェス",
+    "アンコール", "ボーカル", "バンド",
+)
+_NON_MUSIC_TITLE_MARKERS = (
+    "書籍", "書店", "文庫", "小説", "コミック", "漫画", "雑誌", "出版", "読書", "本棚",
+    "with books", "book charts", "5冊",
+)
+_MUSIC_FEED_SOURCES = {"billboard_news", "billboard_japan", "cocotame", "oricon"}
+
+
+def notification_music_category(event_type: str | None, title: str | None, source: str | None = "") -> str | None:
+    """Return a music-facing category for the notification centre.
+
+    The notification centre is a music-only feed: corporate/HR/capital actions,
+    acting auditions, book charts and other non-music culture stories are
+    deliberately excluded.  The event lists and Sony casebook keep the wider
+    industry picture; this filter is only for push-like flashes.
+    """
+    et = event_type or "other"
+    t = (title or "").lower()
+    has_music = any(w in t for w in _MUSIC_TITLE_MARKERS)
+    has_non_music = any(w in t for w in _NON_MUSIC_TITLE_MARKERS)
+    if et == "chart":
+        # Billboard Japan also publishes book charts; require an explicit music
+        # marker rather than treating every "chart" as a music chart.
+        if has_non_music:
+            return None
+        return MUSIC_CATEGORY_LABELS["chart"] if has_music else None
+    if et in ("release", "tour", "tie_up", "media", "award"):
+        # Exclude a book/culture release unless the title also clearly names
+        # a music work or artist.
+        if has_non_music and not has_music:
+            return None
+        return MUSIC_CATEGORY_LABELS.get(et)
+    if et in ("event", "brand", "other"):
+        if has_music:
+            return MUSIC_CATEGORY_LABELS.get(et, "音乐动向")
+        if et == "other" and source in _MUSIC_FEED_SOURCES:
+            return MUSIC_CATEGORY_LABELS["other"]
+        return None
+    # business / knowledge / unknown types are not music-feed material.
+    return None
+
 
 def source_display(source: str) -> str:
     return {

@@ -14,7 +14,7 @@ from .config import settings
 from .db import now_iso
 from .digest import ANATOMY_FALLBACK, CHART_SHORT, GENERIC_QUESTIONS, KIND_WHY, _sony_radar
 from .events import events_with_sources
-from .normalize import EVENT_TYPES, normalize_title, source_display
+from .normalize import EVENT_TYPES, normalize_title, notification_music_category, source_display
 from .signals import signal_candidates
 from .weekly import latest_weekly
 from .outputs import SUPPLY_CHAIN, industry_map
@@ -154,18 +154,24 @@ def _notifications(conn: sqlite3.Connection, limit: int = 12) -> list[dict[str, 
             continue
         primary = next((s for s in sources if (s.get("published_at") or "") == pub), sources[0] if sources else {})
         summary = " ".join((ev.get("summary") or primary.get("summary") or "").split())
+        source = primary.get("source", "")
+        music_category = notification_music_category(ev.get("event_type"), ev.get("title") or "", source)
+        if not music_category:
+            continue
         items.append(
             {
                 "id": f"ev-{ev.get('id')}",
                 "title": ev.get("title", ""),
                 "summary": summary[:90],
                 "url": primary.get("url") or ev.get("primary_url") or "",
-                "source": primary.get("source", ""),
+                "source": source,
                 "source_name": source_display(primary.get("source", "")),
                 "source_kind": primary.get("source_kind", "media"),
                 "published_at": pub,
                 "event_type": ev.get("event_type", "other"),
                 "type_label": EVENT_TYPES.get(ev.get("event_type"), ev.get("event_type")),
+                "music": True,
+                "music_category": music_category,
                 "is_sony": bool(ev.get("is_sony")),
                 "score": ev.get("score") or 0,
             }

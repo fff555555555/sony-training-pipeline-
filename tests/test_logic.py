@@ -3,6 +3,7 @@ import unittest
 from app.normalize import (
     classify_event,
     mentions_sony,
+    notification_music_category,
     normalize_title,
     parse_int,
     parse_number,
@@ -49,6 +50,22 @@ class LogicTests(unittest.TestCase):
         self.assertGreater(sony, other)
         official = score_article("sme_press", "新プロジェクト設立のお知らせ", "", is_sony=True, **common)
         self.assertGreater(official, 50)
+
+    def test_notification_music_classification(self):
+        self.assertEqual(notification_music_category("release", "ReoNa、初ベストAL『ハロー、アンハッピー』全収録内容を公開"), "音乐作品")
+        self.assertEqual(notification_music_category("tour", "THE YELLOW MONKEY、2027年アリーナツアー開催決定"), "音乐现场")
+        self.assertEqual(notification_music_category("chart", "【米ビルボード・ソング・チャート】マライア・キャリーが首位"), "音乐榜单")
+        self.assertEqual(notification_music_category("media", "声優7名がEBiDANを紹介"), "音乐媒体")
+        self.assertEqual(notification_music_category("other", "STARGLOW、グループ誕生からの軌跡を公開", "billboard_news"), "音乐动向")
+        self.assertEqual(notification_music_category("other", "音楽フェス開催決定"), "音乐动向")
+        # Book charts must not masquerade as music charts.
+        self.assertIsNone(notification_music_category("chart", "【WITH BOOKS総集編】朝井リョウ／三宅香帆が「2026年の顔」を振り返る"))
+        self.assertIsNone(notification_music_category("chart", "＜書籍チャートから2026年を振り返る＞書店・EC・図書館の2026年の5冊"))
+        # Corporate / HR / non-music auditions are not in the music notification feed.
+        self.assertIsNone(notification_music_category("business", "ガンホーの株式取得完了に関するお知らせ"))
+        self.assertIsNone(notification_music_category("business", "グループ会社役員人事について"))
+        self.assertIsNone(notification_music_category("event", "俳優オーディション「TREASURE HUNTING」開催決定"))
+        self.assertIsNone(notification_music_category("other", "茨城プロダクションセンターにおける協力会社作業員の死亡事故発生について"))
 
 
 if __name__ == "__main__":
