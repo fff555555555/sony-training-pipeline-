@@ -103,6 +103,22 @@ def render_telegram_html(p: dict[str, Any]) -> str:
         lines.append(_esc(rb["event"].get("title", "")))
         lines.append(_esc(rb.get("prompt", "")))
         lines.append("")
+    ssp = p.get("daily_ssp") or {}
+    subj = ssp.get("subject") or {}
+    if subj.get("title"):
+        lines.append("<b>今日功能性拆解 · Song / Story / Proof</b>")
+        lines.append(f"{_esc(subj.get('artist'))}《{_esc(subj.get('title'))}》—— 不写『好不好听』，写清 Song / Story / Proof。")
+        lines.append("")
+    od = p.get("other_department") or {}
+    if od.get("question"):
+        lines.append(f"<b>如果我是{_esc(od.get('role'))}</b>")
+        lines.append(_esc(od.get("question")))
+        lines.append("")
+    ts = (p.get("industry_signal") or {}).get("tieup_structure") or (p.get("sony_event") or {}).get("tieup_structure")
+    if ts:
+        lines.append(f"<b>{_esc(ts.get('title'))}</b>")
+        lines.append(_esc(ts.get("question")))
+        lines.append("")
     lines.append("完整版（含跨榜数据、案例四问与练习输入框）：打开本地站点。")
     return "\n".join(lines)
 

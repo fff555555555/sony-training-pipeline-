@@ -282,7 +282,7 @@ def _event_payload(ev: dict[str, Any], kind: str, eyebrow: str) -> dict[str, Any
             else "（该事件暂无摘要文本，请打开来源阅读原文。）"
         )
         significance = ANATOMY_FALLBACK.get(etype, ANATOMY_FALLBACK["other"])["transferable_zh"]
-    return {
+    payload = {
         "event_id": ev.get("id"),
         "eyebrow": eyebrow,
         "event_type": etype,
@@ -308,6 +308,10 @@ def _event_payload(ev: dict[str, Any], kind: str, eyebrow: str) -> dict[str, Any
         "map_position": outputs.industry_map(etype),
         "score": ev.get("score"),
     }
+    tieup = outputs.build_tieup_structure(payload)
+    if tieup:
+        payload["tieup_structure"] = tieup
+    return payload
 
 
 # ---------------------------------------------------------------------------
@@ -606,6 +610,24 @@ def digest_markdown(p: dict[str, Any]) -> str:
             elif yc.get("message"):
                 lines.append(yc["message"])
             lines.append("")
+    ssp = p.get("daily_ssp") or {}
+    subj = ssp.get("subject") or {}
+    if subj.get("title"):
+        lines.append("## 今日功能性拆解 · Song / Story / Proof")
+        lines.append("")
+        lines.append(f"**{subj.get('artist', '')}《{subj.get('title', '')}》**（{subj.get('context', '')}）")
+        lines.append("")
+        lines.append(ssp.get("instruction", ""))
+        lines.append("")
+        for col in ssp.get("columns", []):
+            lines.append(f"- **{col.get('label', '')} · {col.get('title', '')}**：" + "；".join(col.get("hints", [])))
+        lines.append("")
+        lines.append(ssp.get("note", ""))
+        lines.append("")
+    od = p.get("other_department") or {}
+    if od.get("question"):
+        lines.append(f"**如果我是{od.get('role', '')}（{od.get('focus', '')}）**：{od.get('question', '')}")
+        lines.append("")
     ind = p.get("industry_signal") or {}
     lines.append("## 03 / 行业信号")
     lines.append("")
@@ -624,6 +646,14 @@ def digest_markdown(p: dict[str, Any]) -> str:
         lines.append("")
     if ind.get("url"):
         lines.append(f"来源：[{ind.get('source_name', '原文')}]({ind['url']})")
+        lines.append("")
+    ts = ind.get("tieup_structure") or se.get("tieup_structure")
+    if ts:
+        lines.append(f"**{ts.get('title', '')}**")
+        lines.append("")
+        lines.append(ts.get("explanation", ""))
+        lines.append("")
+        lines.append(f"追问：{ts.get('question', '')}")
         lines.append("")
     rv = p.get("review") or {}
     lines.append("## +1 / 判断复盘")
@@ -789,6 +819,12 @@ def build_digest(
     daily_bet = outputs.build_daily_bet(date_str, sony_payload)
     yesterday_check = outputs.build_yesterday_check(conn, date_str)
     reverse_brief = outputs.build_reverse_brief(conn, date_str) if weekday == 4 else None
+    daily_ssp = outputs.build_ssp(date_str, chart_signal, sony_payload)
+    other_department = outputs.build_other_department(date_str, sony_payload)
+    weekly_reject = (
+        outputs.build_weekly_reject(date_str, None, (reverse_brief or {}).get("event") or {})
+        if weekday == 4 and reverse_brief else None
+    )
 
     # --- learning cards ---
     material_parts = [
@@ -825,6 +861,9 @@ def build_digest(
         "daily_bet": daily_bet,
         "yesterday_check": yesterday_check,
         "reverse_brief": reverse_brief,
+        "daily_ssp": daily_ssp,
+        "other_department": other_department,
+        "weekly_reject": weekly_reject,
         "industry_signal": ind_payload,
         "review": review,
         "jp_card": jp_card or {},

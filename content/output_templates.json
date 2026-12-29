@@ -1,0 +1,39 @@
+{
+  "_note": "输出端模板：Song / Story / Proof 功能性聆听、每周 A&R 的拒绝。",
+  "ssp": {
+    "instruction": "不要写『我觉得好听 / 不好听』。用三栏装一条真实素材；每栏 1–3 个要点或一句判断即可。",
+    "note": "Proof 栏只写你目前能观察到的小信号，并注明去哪里验证；没有的数据不要编。",
+    "columns": [
+      {
+        "key": "song",
+        "label": "Song",
+        "title": "作品本身",
+        "hints": ["hook：前 25 秒有没有兑现承诺？", "vocal：歌手的声音是否有可识别性？", "arrangement / mix：编曲与混音把什么放在了最前面？", "replay value：听完为什么想再点一次？"]
+      },
+      {
+        "key": "story",
+        "label": "Story",
+        "title": "为什么是现在",
+        "hints": ["为什么是『现在』有人需要在意这位艺人 / 这首歌？", "它回应了什么情绪、场景或社会变化？", "如果明天发布，Story 还成立吗？如果换成另一位艺人呢？"]
+      },
+      {
+        "key": "proof",
+        "label": "Proof",
+        "title": "能改变决策的信号",
+        "hints": ["saves / repeat listeners / 完播率", "Shazam movement / 搜索与二创数量", "ticket sales / 现场动员 / Discord 活跃度", "一个小而真实的信号，比一个巨大的空洞数字更有价值——它改变了你哪一个决定？"]
+      }
+    ]
+  },
+  "weekly_reject": {
+    "title": "模拟 A&R 的拒绝：写一次『不』",
+    "prompt": "从本周你接触到的歌曲 / 艺人中，选一个你认为『不应该被签』或『现在还不是时候』的对象，用三句话说明理由。不能写『我不喜欢』，每条理由必须落在 Song / Story / Proof 某一栏上。",
+    "template": [
+      {"label": "对象", "hint": "写清艺人 / 歌曲，以及你为什么在此时评估它（榜单、tie-up、短视频、朋友推荐…）。"},
+      {"label": "Song", "hint": "它自身缺什么？hook / vocal / arrangement / mix / replay value 具体是哪一项不够？"},
+      {"label": "Story", "hint": "为什么现在没有人需要在意这位艺人？Story 没有回答哪个『为什么是现在』？"},
+      {"label": "Proof", "hint": "哪些信号没有证明它？缺哪一种能改变决策的小信号？你接下来会观察什么来验证自己的拒绝？"}
+    ],
+    "rubric": ["三句话分别对应 Song / Story / Proof 的具体栏位", "不是『不喜欢』或对人身 / 人格的评价", "至少写下一个你接下来会观察的验证信号"],
+    "note": "说『不』的能力，比说『是』的能力更接近 A&R 的真实工作。"
+  }
+}

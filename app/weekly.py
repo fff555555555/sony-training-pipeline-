@@ -120,6 +120,7 @@ def build_weekly(
         if len(material_jp) >= 3:
             break
     jp_scenario = outputs.build_jp_scenario(today.isoformat(), week_key, material_jp)
+    weekly_reject = outputs.build_weekly_reject(today.isoformat(), week_key, (reverse_brief or {}).get("event") or {})
     top_sig = signals[0] if signals else None
     summary_rule = (
         f"本周（{start.strftime('%m/%d')}–{end.strftime('%m/%d')}）管道共收录 {len(digests)} 期日报、"
@@ -159,6 +160,7 @@ def build_weekly(
         "integration": integration,
         "reverse_brief": reverse_brief,
         "jp_scenario": jp_scenario,
+        "weekly_reject": weekly_reject,
         "stats": {
             "digests": len(digests), "signals": len(signals), "sony_moves": len(sony_moves),
             "industry": len(industry), "jp_cards": len(jp_cards), "knowledge_cards": len(k_cards),
@@ -257,6 +259,13 @@ def weekly_markdown(p: dict[str, Any]) -> str:
             lines.append(f"- {x}")
         lines.append("")
         lines.append(f"替换练习：{jp.get('before', '')} → {jp.get('after', '')}")
+    wr = p.get("weekly_reject") or {}
+    if wr.get("available"):
+        lines += ["", f"## {wr.get('title', '模拟 A&R 的拒绝')}", "", wr.get("prompt", ""), ""]
+        for t in wr.get("template", []):
+            lines.append(f"- {t.get('label', '')}：{t.get('hint', '')}")
+        lines.append("")
+        lines.append(wr.get("note", ""))
     return "\n".join(lines).strip() + "\n"
 
 

@@ -99,5 +99,16 @@
   "daily_bet": {
     "question": "用一句话判断：=LOVE 的下一步增长，更依赖『新曲继续放大初动』还是『旧曲被现场持续激活』？明天回来看后续。",
     "instruction": "10 秒、一句话即可。写下后明天同一时间回来核对——后续报道会出现在这里。"
+  },
+  "daily_ssp": {
+    "subject": {
+      "artist": "=LOVE",
+      "title": "とくべチュ、して",
+      "context": "Billboard JAPAN〈2026年の聴かれ方〉（2026-12-28）· 2025-02-10 配信开始",
+      "url": "https://www.billboard-japan.com/d_news/detail/168735",
+      "event_url": "https://www.billboard-japan.com/d_news/detail/168735",
+      "event_title": "=LOVE：一首 TikTok 爆款，如何变成『新曲接棒、旧曲复利』的飞轮",
+      "event_type": "tour"
+    }
   }
 }

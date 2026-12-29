@@ -429,6 +429,8 @@
         return '<div class="anatomy-item"><span class="a-no">Q' + a[0] + '</span><h4>' + esc(a[1]) + '</h4><p>' + esc(a[2]) + '</p></div>';
       }).join('') + '</div>' +
       (ev.map_position ? '<div class="sub-label">产业结构活地图 · 这条动作发生在哪个节点</div>' + industryMapBlock(ev.map_position) : '') +
+      otherDepartmentBlock(p) +
+      committeeBlock(ev.tieup_structure) +
       (qs.length ? '<div class="sub-label">把问题带走</div><ul class="questions-list">' + qs.slice(0, 4).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') +
       sourceLinks(ev.links) +
       (orig.length ? '<details class="original-box"><summary>查看原文摘要与全文（自主抓取，用于核对事实）</summary><div class="orig-body">' + orig.join('') + '</div></details>' : '') +
@@ -447,6 +449,7 @@
       (ev.title_zh && ev.title_zh !== ev.title_jp ? '<p class="event-title-zh">' + esc(ev.title_zh) + '</p>' : '') +
       '<p class="event-summary">' + esc(ev.summary_zh || '') + '</p>' +
       (ev.lesson_zh ? '<div class="insight-box"><span class="label">可迁移的一点 · Transferable</span><p>' + esc(ev.lesson_zh) + '</p></div>' : '') +
+      committeeBlock(ev.tieup_structure) +
       (ev.question ? '<div class="question-box"><span class="q-label">带到自己的处境里</span><p>' + esc(ev.question) + '</p></div>' : '') +
       sourceLinks(ev.links) +
       (orig.length ? '<details class="original-box"><summary>查看原文摘要与全文（自主抓取，用于核对事实）</summary><div class="orig-body">' + orig.join('') + '</div></details>' : '') +
@@ -626,6 +629,71 @@
     '</article>';
   }
 
+  function committeeBlock(ts) {
+    if (!ts) return '';
+    const parties = (ts.parties || []).map(function (x) { return '<span class="pill pill-gold">' + esc(x) + '</span>'; }).join('');
+    return '<div class="committee-box">' +
+      '<div class="committee-head"><span class="pill pill-gold">Tie-up 的对方结构</span><strong>' + esc(ts.title || '') + '</strong></div>' +
+      '<p>' + esc(ts.explanation || '') + '</p>' +
+      (parties ? '<div class="committee-parties">' + parties + '</div>' : '') +
+      '<div class="question-box" style="margin-top:12px"><span class="q-label">A&R 的谈判位置</span><p>' + esc(ts.question || '') + '</p></div>' +
+    '</div>';
+  }
+
+  function otherDepartmentBlock(p) {
+    const od = p.other_department || {};
+    if (!od.question) return '';
+    const se = p.sony_event || {};
+    const meta = { event_url: se.url || od.event_url || '', event_title: se.title_zh || se.title_jp || od.event_title || '', event_type: se.event_type || od.event_type || '', event_date: p.date, source: 'other_dept' };
+    return '<div class="dept-box">' +
+      '<div class="dept-head"><span class="pill pill-indigo">如果我是另一个部门 · 今日视角</span><span class="pill pill-ghost">' + esc(od.role || '') + ' · ' + esc(od.focus || '') + '</span></div>' +
+      '<p class="dept-q">' + esc(od.question || '') + '</p>' +
+      '<p class="muted small">' + esc(od.hint || '') + '</p>' +
+      editorBlock(p.date, 'other_dept', { label: '如果我是' + (od.role || '另一个部门') + '（一句话）', prompt: od.question || '', rows: 2, saveLabel: '保存换位回答', placeholder: '一句话即可：我会先……', meta: meta }) +
+    '</div>';
+  }
+
+  function sspCard(p) {
+    const s = p.daily_ssp || {};
+    const subj = s.subject || {};
+    if (!subj.title) return '';
+    const metaBase = { event_url: subj.event_url || '', event_title: subj.event_title || '', event_type: subj.event_type || '', event_date: p.date, source: 'ssp', song_title: subj.title, artist: subj.artist || '' };
+    const cols = (s.columns || []).map(function (col) {
+      const kind = 'ssp_' + col.key;
+      return '<div class="ssp-col ssp-' + esc(col.key) + '">' +
+        '<div class="ssp-col-head"><span class="ssp-letter">' + esc(col.label || '') + '</span><span class="ssp-col-title">' + esc(col.title || '') + '</span></div>' +
+        '<ul class="ssp-hints">' + (col.hints || []).map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
+        editorBlock(p.date, kind, { label: (col.label || '') + ' 栏', prompt: (subj.artist || '') + '《' + (subj.title || '') + '》· ' + (col.label || ''), rows: 3, saveLabel: '保存 ' + (col.label || ''), placeholder: (col.label || '') + '：' + ((col.hints || [])[0] || ''), meta: metaBase }) +
+      '</div>';
+    }).join('');
+    return '<article class="card ssp-card" id="sec-ssp">' +
+      '<div class="kc-top"><span class="pill pill-accent">今日功能性拆解</span><span class="pill pill-ghost">Song / Story / Proof</span><span class="pill pill-ghost">约 5 分钟</span></div>' +
+      '<h3 class="kc-title">' + esc(subj.artist || '') + '《' + esc(subj.title || '') + '》</h3>' +
+      '<div class="source-row"><span>' + esc(subj.context || '') + '</span>' + (subj.url ? '<a href="' + safeUrl(subj.url) + '" target="_blank" rel="noopener">查看素材 ↗</a>' : '') + '</div>' +
+      '<p class="kc-detail">' + esc(s.instruction || '') + '</p>' +
+      '<div class="ssp-grid">' + cols + '</div>' +
+      '<p class="muted small" style="margin-top:10px">' + esc(s.note || '') + '</p>' +
+    '</article>';
+  }
+
+  function rejectCard(wr, opts) {
+    opts = opts || {};
+    if (!wr || !wr.available) return '';
+    const steps = (wr.template || []).map(function (t) {
+      return '<div class="rb-step"><span class="rb-no">' + esc(t.label || '') + '</span><div><strong>' + esc(t.label || '') + '</strong><p>' + esc(t.hint || '') + '</p></div></div>';
+    }).join('');
+    const rubric = (wr.rubric || []).map(function (r) { return '<span class="rubric">' + esc(r) + '</span>'; }).join('');
+    return '<article class="card reject-card" ' + (opts.id ? 'id="' + opts.id + '"' : '') + '>' +
+      '<div class="kc-top"><span class="pill pill-accent">每周固定动作</span><span class="pill pill-ghost">A&R 的拒绝</span><span class="pill pill-ghost">' + esc(wr.week_key || '') + '</span></div>' +
+      '<h3 class="kc-title">' + esc(wr.title || '') + '</h3>' +
+      '<p class="kc-detail">' + esc(wr.prompt || '') + '</p>' +
+      '<div class="rb-steps">' + steps + '</div>' +
+      (rubric ? '<div class="rubric-row">' + rubric + '</div>' : '') +
+      (wr.note ? '<p class="muted small" style="margin-top:8px">' + esc(wr.note) + '</p>' : '') +
+      editorBlock(wr.date || DATA.meta.today, 'weekly_reject', { label: '我的拒绝理由（三句话）', prompt: wr.title || '', rows: 5, saveLabel: '保存我的拒绝', placeholder: '对象：……\nSong：……\nStory：……\nProof：……', meta: { week_key: wr.week_key || '', source: 'weekly_reject', date: wr.date || '' } }) +
+    '</article>';
+  }
+
   function renderTodayPage(p, opts) {
     opts = opts || {};
     if (!p || !p.date) {
@@ -637,12 +705,14 @@
       '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
       '<section class="section">' + sectionHead('02', 'SONY CASEBOOK · 把一个动作拆成方法', '索尼宣发事件', '只选一条与索尼直接相关的事件，把它当作案例') + eventSectionSony(p) + '</section>' +
       '<section class="section">' + sectionHead('10', 'TEN-SECOND BET · 今天先押一个判断', '10 秒判断 · 明日核对', '10 秒、一句话；明天回来看你的判断和后续报道是否对得上') + dailyBetCard(p) + '</section>' +
+      '<section class="section">' + sectionHead('聴', 'FUNCTIONAL LISTENING · 不要问「好不好听」，问它为谁、在什么场景成立', '今日功能性拆解 · Song / Story / Proof', '每栏 1–3 个要点或一句判断') + sspCard(p) + '</section>' +
       '<section class="section">' + sectionHead('03', 'INDUSTRY SIGNAL · 把别人的打法带回自己的处境', '行业信号', '防止视野收窄到只盯索尼') + eventSectionIndustry(p) + '</section>' +
       '<section class="section">' + sectionHead('+1', 'REVIEW LOOP · 让判断进入反馈循环', '判断复盘', '7 天后的回看，才是把信息变成判断力的地方') + reviewCard(p) + '</section>' +
       '<section class="section">' + sectionHead('語', 'PROFESSIONAL JAPANESE · 从素材里长出来的词', '今日日语', '不背通用词表，只学今天用得上的') + jpCard(p) + '</section>' +
       '<section class="section">' + sectionHead('知', 'INDUSTRY KNOWLEDGE · 一张卡，一个判断框架', '今日知识卡', '按企划部每天要做的判断来组织') + knowledgeCard(p) + '</section>' +
       '<section class="section">' + sectionHead('練', 'DAILY PRACTICE · 把信息变成可展示的产出', '今日练习', '每天一个微小、可交付的企划练习') + practiceCard(p) + '</section>' +
       ((p.reverse_brief && p.reverse_brief.available) ? '<section class="section">' + sectionHead('週', 'WEEKLY REVERSE BRIEF · 在约束下做一次取舍', '本周反向企划题', '每周五固定练习：拆一个真实决策，写一个替代方案') + reverseBriefCard(p.reverse_brief, { id: 'sec-reverse' }) + '</section>' : '') +
+      ((p.weekly_reject && p.weekly_reject.available) ? '<section class="section">' + sectionHead('拒', 'WEEKLY REJECT · 说「不」更接近 A&R 的日常', '本周 A&R 的拒绝', '三句话，必须落在 Song / Story / Proof 上') + rejectCard(p.weekly_reject, { id: 'sec-reject' }) + '</section>' : '') +
       (p.weekly_note ? '<div class="weekend-note"><span>' + esc(p.weekly_note) + '</span><a class="btn btn-dark btn-sm" href="#/weekly">去周复盘 →</a></div>' : '') +
       radarSection(p) +
       issueNav(p, !!opts.isArchive) +
@@ -911,6 +981,7 @@
         '<div class="week-section" style="margin-top:0"><h3>本周知识卡 <span class="ws-en">KNOWLEDGE</span></h3><div class="learned-list">' + learnedK + '</div></div>' +
       '</div>' +
       ((w.reverse_brief && w.reverse_brief.available) ? '<div class="week-section"><h3>本周反向企划题 <span class="ws-en">REVERSE BRIEF</span></h3>' + reverseBriefCard(w.reverse_brief, { id: 'sec-reverse' }) + '</div>' : '') +
+      ((w.weekly_reject && w.weekly_reject.available) ? '<div class="week-section"><h3>本周 A&amp;R 的拒绝 <span class="ws-en">SAY NO</span></h3>' + rejectCard(w.weekly_reject, { id: 'sec-reject' }) + '</div>' : '') +
       ((w.jp_scenario && w.jp_scenario.available) ? '<div class="week-section"><h3>本周日语场景写作 <span class="ws-en">JP OUTPUT</span></h3>' + jpScenarioCard(w.jp_scenario, { reverse_event: (w.reverse_brief && w.reverse_brief.event) || null, id: 'sec-jp-scenario' }) + '</div>' : '') +
       '<div class="card integration-card" style="margin-top:28px"><div class="kc-top"><span class="pill pill-indigo">周日整合 · 本周作业</span><span class="pill pill-ghost">' + esc(it.time_min || 20) + ' 分钟</span></div>' +
         '<h3 class="kc-title">' + esc(it.title || '150 字索尼观察') + '</h3><p class="kc-detail">' + esc(it.brief || '') + '</p>' +
@@ -923,15 +994,18 @@
   }
 
   // ---------- Archive ----------
-  const OUTPUT_KINDS = { bet: '10 秒判断', reverse_brief: '反向企划案', jp_scenario: '日语场景写作', sony_note: '案例笔记' };
+  const OUTPUT_KINDS = { bet: '10 秒判断', reverse_brief: '反向企划案', jp_scenario: '日语场景写作', sony_note: '案例笔记', ssp_song: 'Song · 作品', ssp_story: 'Story · 为什么是现在', ssp_proof: 'Proof · 决策信号', other_dept: '换位部门追问', weekly_reject: 'A&R 的拒绝' };
 
   function buildDossierModel() {
     const events = (DATA.events || []).filter(function (e) { return e.is_sony && e.event_type !== 'knowledge'; });
-    const logs = Object.keys(state.logs).map(function (k) {
+    const logsAll = Object.keys(state.logs).map(function (k) {
       const l = state.logs[k] || {};
       const parts = k.split('|');
       return { key: k, date: parts[0], kind: parts.slice(1).join('|'), content: String(l.content || '').trim(), prompt: l.prompt || '', meta: l.meta || {}, updated_at: l.updated_at || '' };
-    }).filter(function (l) { return l.content && OUTPUT_KINDS[l.kind]; });
+    });
+    const logs = logsAll.filter(function (l) { return l.content && OUTPUT_KINDS[l.kind]; });
+    const outcomes = {};
+    logsAll.forEach(function (l) { if (l.kind === 'bet_outcome') outcomes[l.date] = l; });
     const byUrl = {};
     events.forEach(function (e) {
       (e.sources || []).forEach(function (s) { if (s.url) byUrl[s.url] = e; });
@@ -939,6 +1013,18 @@
     });
     const digestByDate = {};
     (DATA.digests || []).forEach(function (d) { digestByDate[d.date] = d; });
+    const bets = logsAll.filter(function (l) { return l.kind === 'bet' && l.content; }).sort(function (a, b) { return b.date.localeCompare(a.date); }).map(function (l) {
+      let object = (l.meta && l.meta.event_title) || '';
+      if (!object && digestByDate[l.date]) object = (digestByDate[l.date].payload.sony_event || {}).title_zh || (digestByDate[l.date].payload.sony_event || {}).title_jp || '';
+      if (!object) object = l.prompt || '';
+      const followups = [];
+      (DATA.digests || []).forEach(function (d) {
+        const yc = d.payload && d.payload.yesterday_check;
+        if (yc && yc.prev_date === l.date && yc.followups) yc.followups.forEach(function (f) { followups.push(f); });
+      });
+      const out = outcomes[l.date];
+      return { date: l.date, object: object, question: l.prompt || '', judgment: l.content, followups: followups, outcome: out ? out.content : '', meta: l.meta || {} };
+    });
     function resolveEvent(l) {
       const m = l.meta || {};
       if (m.event_url && byUrl[m.event_url]) return byUrl[m.event_url];
@@ -966,9 +1052,14 @@
     const all = Array.from(groups.values());
     const withOut = all.filter(function (g) { return g.outputs.length; }).sort(function (a, b) { return (b.outputs.length - a.outputs.length) || (b.event.event_date || '').localeCompare(a.event.event_date || ''); });
     const without = all.filter(function (g) { return !g.outputs.length; }).sort(function (a, b) { return (b.event.event_date || '').localeCompare(a.event.event_date || ''); });
-    const stats = { outputs: logs.length, eventsWith: withOut.length, bets: 0, reverse: 0, jp: 0, notes: 0 };
-    logs.forEach(function (l) { if (l.kind === 'bet') stats.bets++; else if (l.kind === 'reverse_brief') stats.reverse++; else if (l.kind === 'jp_scenario') stats.jp++; else if (l.kind === 'sony_note') stats.notes++; });
-    return { groups: withOut.concat(without.slice(0, 24)), unmatched: unmatched, stats: stats };
+    const stats = { outputs: logs.length, eventsWith: withOut.length, bets: 0, reverse: 0, jp: 0, notes: 0, ssp: 0, dept: 0, reject: 0 };
+    logs.forEach(function (l) {
+      if (l.kind === 'bet') stats.bets++; else if (l.kind === 'reverse_brief') stats.reverse++;
+      else if (l.kind === 'jp_scenario') stats.jp++; else if (l.kind === 'sony_note') stats.notes++;
+      else if (l.kind.indexOf('ssp_') === 0) stats.ssp++; else if (l.kind === 'other_dept') stats.dept++;
+      else if (l.kind === 'weekly_reject') stats.reject++;
+    });
+    return { groups: withOut.concat(without.slice(0, 24)), unmatched: unmatched, stats: stats, bets: bets };
   }
 
   function dossierOutputHtml(o) {
@@ -1000,10 +1091,18 @@
       '</article>';
     }).join('');
     const unmatchedHtml = model.unmatched.length ? '<div class="dossier-unmatched"><div class="sub-head"><h2>其他输出</h2><span class="sub-note">还没有绑定到具体索尼事件（例如对艺人场景写作）</span></div>' + model.unmatched.map(dossierOutputHtml).join('') + '</div>' : '';
+    const betTable = model.bets.length ? '<div class="bet-table-wrap"><table class="bet-table"><thead><tr><th>日期</th><th>对象</th><th>判断（一句话）</th><th>后来发生了什么</th></tr></thead><tbody>' + model.bets.map(function (b) {
+      const auto = (b.followups || []).map(function (f) { return '<a href="' + safeUrl(f.url) + '" target="_blank" rel="noopener">' + esc(f.title) + '</a>'; }).join('<br>');
+      return '<tr><td class="bt-date">' + esc(b.date) + '</td><td class="bt-object">' + esc(b.object) + '</td><td class="bt-judgment">' + esc(b.judgment) + '</td><td class="bt-outcome">' +
+        (auto ? '<div class="bt-auto">' + auto + '</div>' : '') +
+        editorBlock(b.date, 'bet_outcome', { label: '后来发生了什么', prompt: b.question || b.object || '', rows: 2, saveLabel: '保存结果', placeholder: '被验证 / 被推翻 / 仍待观察……', meta: b.meta || {} }) +
+      '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty-box">还没有事前判断。每天的「10 秒判断」会自动按日期进入这张表；在结果发生前写下它，才有价值。</div>';
     return '<div class="page">' +
       pageHead('DOSSIER', '企划档案', '不要按日期堆积笔记，要按索尼的真实事件积累判断', '这里不展示你看了多少新闻，而是展示：你对哪些索尼决策下过判断、写过替代方案、练过什么表达。三个月后打开它，这就是「関わりの厚み」的证据。', '档', '<div class="pill pill-ghost">' + fmtNum(st.outputs) + ' 条输出</div><div class="pill pill-ghost">' + fmtNum(st.eventsWith) + ' 个事件已有判断</div>') +
       statGrid +
-      '<div class="dossier-toolbar"><button class="btn btn-dark btn-sm" data-action="export-dossier">导出档案 Markdown</button><span class="muted small">导出的文件可直接放进你的 ES / 面试素材库</span></div>' +
+      '<div class="dossier-toolbar"><button class="btn btn-dark btn-sm" data-action="export-dossier">导出档案 Markdown</button><span class="muted small">Song/Story/Proof ' + fmtNum(st.ssp) + ' 栏 · 换位追问 ' + fmtNum(st.dept) + ' 条 · 拒绝 ' + fmtNum(st.reject) + ' 篇 · 导出可直接放进 ES / 面试素材库</span></div>' +
+      '<div class="sub-head"><h2>事前判断档案</h2><span class="sub-note">字段只有四个：日期 / 对象 / 判断（一句话） / 后来发生了什么</span></div>' + betTable +
       (st.outputs === 0 ? '<div class="empty-box">还没有任何输出。从今天的「10 秒判断」开始——去 <a href="#/today">今日日报</a> 写一句话，明天它会回来找你核对。</div>' : '') +
       '<div class="dossier-list">' + eventCards + '</div>' + unmatchedHtml +
     '</div>';
@@ -1011,7 +1110,16 @@
 
   function exportDossierMarkdown() {
     const model = buildDossierModel();
-    const lines = ['# 企划档案 · A&R Field Notes', '', '导出时间：' + new Date().toISOString(), '', '## 概览', '', '- 输出总数：' + model.stats.outputs, '- 已留下判断的索尼事件：' + model.stats.eventsWith, '- 10 秒判断：' + model.stats.bets, '- 反向企划案：' + model.stats.reverse, '- 日语场景写作：' + model.stats.jp, '- 案例笔记：' + model.stats.notes];
+    const lines = ['# 企划档案 · A&R Field Notes', '', '导出时间：' + new Date().toISOString(), '', '## 概览', '', '- 输出总数：' + model.stats.outputs, '- 已留下判断的索尼事件：' + model.stats.eventsWith, '- 10 秒判断：' + model.stats.bets, '- 反向企划案：' + model.stats.reverse, '- 日语场景写作：' + model.stats.jp, '- Song/Story/Proof 栏位：' + model.stats.ssp, '- 换位部门追问：' + model.stats.dept, '- A&R 的拒绝：' + model.stats.reject, '- 案例笔记：' + model.stats.notes];
+    const cell = function (s) { return String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' '); };
+    if (model.bets.length) {
+      lines.push('', '## 事前判断档案（写在结果之前）', '', '| 日期 | 对象 | 判断（一句话） | 后来发生了什么 |', '|---|---|---|---|');
+      model.bets.forEach(function (b) {
+        let later = (b.followups || []).map(function (f) { return f.title; }).join('；');
+        if (b.outcome) later += (later ? '；' : '') + b.outcome;
+        lines.push('| ' + cell(b.date) + ' | ' + cell(b.object) + ' | ' + cell(b.judgment) + ' | ' + cell(later || '（待观察）') + ' |');
+      });
+    }
     model.groups.forEach(function (g) {
       if (!g.outputs.length) return;
       const e = g.event;

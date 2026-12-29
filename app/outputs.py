@@ -287,3 +287,113 @@ def build_jp_scenario(date_str: str, week_key: str | None = None, material_jp: l
         }
     )
     return out
+
+
+def load_output_templates() -> dict[str, Any]:
+    data = load_json(settings.content_dir / "output_templates.json", {}) or {}
+    return data if isinstance(data, dict) else {}
+
+
+def build_ssp(date_str: str, chart_signal: dict[str, Any] | None = None, sony_event: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Daily functional-listening slot: Song / Story / Proof."""
+    tpl = load_output_templates().get("ssp", {})
+    cs = chart_signal or {}
+    se = sony_event or {}
+    if cs.get("title"):
+        subject = {
+            "artist": cs.get("artist", ""), "title": cs.get("title", ""),
+            "context": f"{cs.get('chart_name', '')} 第 {cs.get('rank', '')} 位 · {cs.get('week_date', '')}",
+            "url": cs.get("source_url", ""), "event_url": "", "event_title": "", "event_type": "",
+        }
+    else:
+        subject = {
+            "artist": ", ".join(se.get("artists") or []), "title": se.get("title_jp", ""),
+            "context": (se.get("title_zh") or "")[:80], "url": se.get("url", ""),
+            "event_url": se.get("url", ""), "event_title": se.get("title_zh") or se.get("title_jp", ""),
+            "event_type": se.get("event_type", ""),
+        }
+    return {
+        "date": date_str,
+        "subject": subject,
+        "instruction": tpl.get("instruction", "不要写『我觉得好听 / 不好听』。用三栏装一条真实素材。"),
+        "note": tpl.get("note", "Proof 栏只写你目前能观察到的小信号，并注明去哪里验证。"),
+        "columns": tpl.get("columns", []),
+    }
+
+
+_ROLE_ROTATION = [
+    ("宣伝", "メディア / デジタルプロモーション"),
+    ("営業", "店头・EC・流通・DSP"),
+    ("マネジメント", "艺人整体运营・长期品牌"),
+]
+
+_ROLE_GENERIC = {
+    "宣伝": "如果我是宣伝负责人：这条消息能怎么变成电视 / 电台 / 杂志 / 数字媒体的出演或刊载交涉材料？我会先找哪个节目或媒体，给对方的『一句话卖点』是什么？",
+    "営業": "如果我是営業：看到这条消息，对下周的店头施策 / 配信キャンペーン意味着什么？我会先改哪一个货架、特典或推荐位？",
+    "マネジメント": "如果我是マネジメント：这条消息会改变艺人的档期、品牌合作或长期方向吗？我需要提前守住或争取什么？",
+}
+
+_ROLE_BY_TYPE = {
+    ("宣伝", "tie_up"): "如果我是宣伝：这条 tie-up 的对方内容 / 品牌受众是谁？我会怎么把它变成电视 / 电台 / 杂志的出演与刊载交涉材料？",
+    ("営業", "tie_up"): "如果我是営業：看到这条 tie-up，对下周的店头施策意味着什么？联动陈列、特典、配信推荐位，我会先动哪一个？",
+    ("マネジメント", "tie_up"): "如果我是マネジメント：我会怎么安排后续露出与档期，让这次 tie-up 的价值不被一次消耗？",
+    ("宣伝", "release"): "如果我是宣伝：这张作品的『首发周』，我会把预算先压在 MV、电视 / 电台露出，还是 SNS 话题上？为什么？",
+    ("営業", "release"): "如果我是営業：发行前一周，我会先确认哪个渠道（店头 / EC / DSP / 特典）的库存与推荐位？",
+    ("マネジメント", "release"): "如果我是マネジメント：这次发行会怎样排进艺人的巡演 / 媒体档期？哪一个长期资产值得留下？",
+    ("宣伝", "tour"): "如果我是宣伝：这场巡演最值得剪成哪种内容资产（纪录片、现场影像、短视频）？会在哪个窗口放？",
+    ("営業", "tour"): "如果我是営業：票务、周边、追加公演——哪一个数据会决定我下一步的投入？",
+    ("マネジメント", "tour"): "如果我是マネジメント：这场演出之后，艺人的长期品牌应该往哪里再走一步？",
+}
+
+
+def build_other_department(date_str: str, sony_event: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Daily rotation: answer one question from another department's seat."""
+    d = date.fromisoformat(date_str)
+    role, focus = _ROLE_ROTATION[d.weekday() % len(_ROLE_ROTATION)]
+    se = sony_event or {}
+    etype = se.get("event_type") or "other"
+    question = _ROLE_BY_TYPE.get((role, etype)) or _ROLE_GENERIC[role]
+    return {
+        "date": date_str, "role": role, "role_jp": {"宣伝": "宣伝", "営業": "営業", "マネジメント": "マネジメント"}.get(role, role),
+        "focus": focus, "question": question,
+        "hint": "不用写长答案，一句话即可。明天会轮换到另一个部门——试着连续几天站在不同部门想同一件事。",
+        "event_title": se.get("title_zh") or se.get("title_jp") or "", "event_url": se.get("url", ""),
+        "event_type": etype,
+    }
+
+
+PRODUCTION_COMMITTEE_EXPLANATION = (
+    "动画、电影等内容常由複数企業共同出資的「製作委員会」持有版权：電視台 / 局、制作会社、出版社、広告代理店、映像販売会社等共同参与。"
+    "A&R 面对的不是一个『客户』，而是一个由多方利益相关者组成的结构；即使是一条节目或品牌 tie-up，也常有制作方、播出方、广告主、权利方等多个决策者。"
+)
+
+
+def build_tieup_structure(event: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    ev = event or {}
+    if (ev.get("event_type") or "") != "tie_up":
+        return None
+    return {
+        "title": "Tie-up 的对方不是一个公司，而可能是一个「製作委員会」",
+        "explanation": PRODUCTION_COMMITTEE_EXPLANATION,
+        "parties": ["放送局 / 电视台", "制作会社", "出版社", "広告代理店", "映像・DVD販売会社", "音楽レーベル / 原盤権者"],
+        "question": "这条 tie-up 的『对方』到底是谁？A&R 在这个多方结构里的谈判位置是什么？他会先争取哪一方、守住哪一条权利？",
+        "event_title": ev.get("title_zh") or ev.get("title_jp") or "",
+        "event_url": ev.get("url") or "",
+    }
+
+
+def build_weekly_reject(date_str: str, week_key: str | None = None, week_event: dict[str, Any] | None = None) -> dict[str, Any]:
+    d = date.fromisoformat(date_str)
+    start = d - timedelta(days=d.weekday())
+    week_key = week_key or _week_key(start)
+    tpl = load_output_templates().get("weekly_reject", {})
+    return {
+        "available": bool(tpl),
+        "date": date_str, "week_key": week_key,
+        "title": tpl.get("title", "模拟 A&R 的拒绝：写一次『不』"),
+        "prompt": tpl.get("prompt", ""),
+        "template": tpl.get("template", []),
+        "rubric": tpl.get("rubric", []),
+        "note": tpl.get("note", ""),
+        "context_event": week_event or {},
+    }

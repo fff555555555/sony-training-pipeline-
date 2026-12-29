@@ -112,8 +112,14 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("## 01 / 榜单信号", p["markdown"])
         self.assertIn("daily_bet", p)
         self.assertTrue(p["daily_bet"]["question"])
+        self.assertIn("daily_ssp", p)
+        self.assertEqual([c["label"] for c in p["daily_ssp"]["columns"]], ["Song", "Story", "Proof"])
+        self.assertIn("other_department", p)
+        self.assertTrue(p["other_department"]["role"])
+        self.assertTrue(p["other_department"]["question"])
         self.assertIn("map_position", p["sony_event"])
         self.assertTrue(p["sony_event"]["map_position"]["node_label"])
+        self.assertTrue(p["industry_signal"].get("tieup_structure"))
         self.assertIn("yesterday_check", p)
         self.assertIn("reverse_brief", p)
         # Next-day: seed a one-sentence bet on the first day and verify it comes back.
@@ -206,6 +212,8 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(w["reverse_brief"]["template"])
         self.assertTrue(w["jp_scenario"]["available"])
         self.assertTrue(w["jp_scenario"]["title"])
+        self.assertTrue(w["weekly_reject"]["available"])
+        self.assertTrue(w["weekly_reject"]["title"])
         self.assertTrue((settings.outbox_dir / "weekly_2026-W53.md").exists())
 
     def test_push_render_and_dry_run(self):
