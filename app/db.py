@@ -152,6 +152,19 @@ CREATE TABLE IF NOT EXISTS practice_log (
     UNIQUE(date, kind)
 );
 
+CREATE TABLE IF NOT EXISTS answer_reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    prompt TEXT,
+    answer TEXT,
+    result_json TEXT,
+    model TEXT,
+    generator TEXT,
+    created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_answer_reviews_lookup ON answer_reviews(date, kind, id);
+
 CREATE TABLE IF NOT EXISTS card_progress (
     card_type TEXT NOT NULL,
     card_id TEXT NOT NULL,

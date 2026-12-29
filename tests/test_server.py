@@ -91,6 +91,33 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 400)
         ctx.exception.close()
 
+    def test_grade_endpoint(self):
+        status, data = self._post(
+            "/api/grade",
+            {
+                "date": "2000-02-03",
+                "kind": "chartlab_metric",
+                "prompt": "口径题",
+                "answer": "单曲榜是 776,006 枚，流媒体是 11,294,483 回；口径不同，不能直接相加。我不确定，需要验证。",
+                "use_ai": False,
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        review = data["review"]
+        self.assertEqual(review["generator"], "rule")
+        self.assertEqual(
+            set(review["result"]["dimensions"]),
+            {"evidence", "logic", "decision", "calibration"},
+        )
+        conn = connect()
+        row = conn.execute(
+            "SELECT answer FROM answer_reviews WHERE date=? AND kind=?",
+            ("2000-02-03", "chartlab_metric"),
+        ).fetchone()
+        conn.close()
+        self.assertIn("776,006", row["answer"])
+
     def test_progress_persistence(self):
         status, data = self._post("/api/progress", {"card_type": "jp", "card_id": "jp-ar", "status": "learned"})
         self.assertEqual(status, 200)

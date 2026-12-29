@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from app import checkins, digest, predictions, push, weekly
+from app import checkins, coaching, digest, predictions, push, weekly
 from app.config import settings
 from app.db import connect, init_db
 from app.site_builder import build_site, collect_site_data
@@ -146,6 +146,11 @@ class PipelineTests(unittest.TestCase):
             self.assertGreater(len(chart["entries"]), 30)
             self.assertTrue(chart["key"])
             self.assertTrue(all(e["title"] for e in chart["entries"]))
+        self.assertTrue(data["chart_training"]["available"])
+        self.assertGreaterEqual(len(data["chart_training"]["cases"]), 4)
+        for case in data["chart_training"]["cases"]:
+            self.assertTrue(case["id"] and case["question"] and case["facts"] and case["rubric"])
+            self.assertTrue(case["kind"].startswith("chartlab_"))
         self.assertEqual(len(data["library"]["jp_terms"]), 70)
         self.assertEqual(len(data["library"]["knowledge_cards"]), 24)
         self.assertEqual(len(data["library"]["exercises"]), 15)
@@ -195,6 +200,14 @@ class PipelineTests(unittest.TestCase):
             "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2026-12-29"}],
         }, now=datetime(2026, 12, 29, 21, 0))
         checkins.check_in(self.conn, "2026-12-29", "SECRET_CHECKIN")
+        coaching.grade_answer(
+            self.conn,
+            date="2026-12-29",
+            kind="chartlab_metric",
+            prompt="q",
+            answer="SECRET_GRADE_ANSWER",
+            use_ai=False,
+        )
         self.conn.commit()
         built = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
         self.assertTrue(any(x["claim"] == "SECRET_PREDICTION" for x in built["prediction_due"]))
@@ -205,6 +218,7 @@ class PipelineTests(unittest.TestCase):
             data = collect_site_data(self.conn)
             self.assertTrue(data["meta"]["public_mode"])
             self.assertEqual(data["practice_log"], [])
+            self.assertEqual(data["answer_reviews"], [])
             self.assertFalse(data["prediction_ledger"]["available"])
             self.assertEqual(data["prediction_ledger"]["items"], [])
             self.assertEqual(data["prediction_ledger"]["callbacks"], [])
@@ -225,6 +239,7 @@ class PipelineTests(unittest.TestCase):
             self.assertNotIn("SECRET_PREDICTION", blob)
             self.assertNotIn("SECRET_TARGET", blob)
             self.assertNotIn("SECRET_CHECKIN", blob)
+            self.assertNotIn("SECRET_GRADE_ANSWER", blob)
             self.assertIn('"public_mode":true', blob)
         finally:
             settings.public_site = old_public

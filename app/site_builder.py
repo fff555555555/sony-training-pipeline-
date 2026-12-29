@@ -9,7 +9,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import __version__, checkins, library, predictions
+from . import __version__, checkins, coaching, library, predictions
+from .chart_training import build_chart_training
 from .config import settings
 from .db import now_iso
 from .digest import ANATOMY_FALLBACK, CHART_SHORT, GENERIC_QUESTIONS, KIND_WHY, _sony_radar
@@ -231,6 +232,8 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
     digests = _latest_digests(conn, limit=31)
     latest = digests[0] if digests else None
     payload = latest["payload"] if latest else {}
+    charts = _charts(conn)
+    reviews = coaching.latest_reviews(conn)
     layers, kcards = library.load_knowledge()
     ex_types, ex_items = library.load_exercises()
     terms = library.load_terms()
@@ -263,6 +266,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         # Never publish personal training logs / guesses in a hosted (public) build.
         progress = {"jp": {}, "knowledge": {}}
         logs = []
+        reviews = []
         # The prediction ledger is a personal judgment record. In a hosted
         # public build, publish only the structure labels needed by the UI.
         ledger = {
@@ -337,7 +341,8 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
             }
             for d in digests
         ],
-        "charts": _charts(conn),
+        "charts": charts,
+        "chart_training": build_chart_training(charts),
         "events": _events(conn),
         "signals": signals,
         "notifications": _notifications(conn),
@@ -348,6 +353,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         },
         "progress": progress,
         "practice_log": logs,
+        "answer_reviews": reviews,
         "weekly": weekly,
         "prediction_ledger": ledger,
         "checkin_ledger": checkin_ledger,

@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import checkins, predictions
+from . import checkins, coaching, predictions
 from .config import settings
 from .db import connect, init_db, now_iso
 from .site_builder import build_site, collect_site_data
@@ -127,6 +127,22 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
                 self._send_json({"ok": True, "date": date_str, "kind": kind, "saved_at": now})
+                return
+            if path == "/api/grade":
+                review = coaching.grade_answer(
+                    conn,
+                    date=str(data.get("date") or settings.today().isoformat()),
+                    kind=str(data.get("kind") or ""),
+                    prompt=str(data.get("prompt") or ""),
+                    answer=str(data.get("answer") or ""),
+                    context=data.get("context") if isinstance(data.get("context"), dict) else {},
+                    use_ai=bool(data.get("use_ai", True)),
+                )
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "review": review})
                 return
             if path == "/api/progress":
                 card_type = str(data.get("card_type") or "")
