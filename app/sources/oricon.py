@@ -33,13 +33,12 @@ BASE_URL = "https://www.oricon.co.jp"
 _IGNORE_ITEMS = {"CD", "ダウンロード", "ストリーミング", "ストリーミング再生", "DL"}
 _RATE_LOCK = threading.Lock()
 _LAST_REQUEST = [0.0]
-_MIN_INTERVAL = 1.0
 
 
 def _throttle() -> None:
     """Keep Oricon requests gentle; the site rate-limits bursts with HTTP 429."""
     with _RATE_LOCK:
-        wait = _LAST_REQUEST[0] + _MIN_INTERVAL - time.time()
+        wait = _LAST_REQUEST[0] + settings.oricon_min_interval - time.time()
         if wait > 0:
             time.sleep(wait)
         _LAST_REQUEST[0] = time.time()
@@ -149,7 +148,7 @@ def parse_header(html_text: str, code: str) -> dict[str, str]:
 def _fetch_page(code: str, week: str | None, page: int) -> str:
     url = chart_url(code, week, page)
     _throttle()
-    resp = fetch(url, timeout=30, retries=4)
+    resp = fetch(url, timeout=30, retries=settings.oricon_retries)
     save_raw("oricon", resp.data)
     return resp.text
 
@@ -170,7 +169,7 @@ def fetch_chart(code: str, max_pages: int | None = None) -> dict[str, Any]:
     last_page = min(max(pages_found) if pages_found else 1, max_pages)
     page_errors: list[str] = []
     if last_page > 1:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=settings.oricon_workers) as pool:
             futures = {pool.submit(_fetch_page, code, week_date, p): p for p in range(2, last_page + 1)}
             for fut in concurrent.futures.as_completed(futures):
                 p = futures[fut]
@@ -273,5 +272,5 @@ def collect(conn: sqlite3.Connection, codes: tuple[str, ...] | None = None) -> l
             record_run(conn, f"oricon:{code}", started, "error", 0, str(exc) + hint)
             results.append({"source": f"oricon:{code}", "status": "error", "items": 0, "message": str(exc) + hint})
         conn.commit()
-        time.sleep(1.5)
+        time.sleep(settings.oricon_chart_pause)
     return results

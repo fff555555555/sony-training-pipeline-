@@ -42,10 +42,6 @@ jobs:
       - name: Install (zero third-party deps)
         run: python -m pip install -r requirements.txt
 
-      - name: Run unit + integration tests
-        run: python -m unittest discover -s tests -t . -v
-        continue-on-error: true
-
       - name: Collect, build digest & site, push
         env:
           PUBLIC_SITE: "1"
@@ -62,8 +58,18 @@ jobs:
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
           DIGEST_TO_EMAIL: ${{ secrets.DIGEST_TO_EMAIL }}
           ORICON_PAGES: "5"
+          # Oricon aggressively rate-limits shared GitHub runner IPs (HTTP 429).
+          # Use one worker and a much gentler pace in Actions than on a laptop.
+          ORICON_MIN_INTERVAL: "6"
+          ORICON_WORKERS: "1"
+          ORICON_CHART_PAUSE: "8"
+          ORICON_RETRIES: "5"
           BILLBOARD_NEWS_PAGES: "2"
         run: python -X utf8 run.py daily
+
+      - name: Run unit + integration tests
+        run: python -m unittest discover -s tests -t . -v
+        continue-on-error: true
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

@@ -51,6 +51,14 @@ def env_int(name: str, default: int) -> int:
         return default
 
 
+def env_float(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    try:
+        return float(raw) if raw not in (None, "") else default
+    except ValueError:
+        return default
+
+
 @dataclass
 class Settings:
     root: Path = field(default_factory=lambda: ROOT)
@@ -68,6 +76,10 @@ class Settings:
     )
     save_raw: bool = field(default_factory=lambda: env_bool("SAVE_RAW", True))
     oricon_pages: int = field(default_factory=lambda: env_int("ORICON_PAGES", 5))
+    oricon_min_interval: float = field(default_factory=lambda: env_float("ORICON_MIN_INTERVAL", 1.0))
+    oricon_workers: int = field(default_factory=lambda: max(1, env_int("ORICON_WORKERS", 2)))
+    oricon_chart_pause: float = field(default_factory=lambda: env_float("ORICON_CHART_PAUSE", 1.5))
+    oricon_retries: int = field(default_factory=lambda: max(1, env_int("ORICON_RETRIES", 4)))
     billboard_news_pages: int = field(default_factory=lambda: env_int("BILLBOARD_NEWS_PAGES", 2))
     billboard_charts: tuple[str, ...] = ("hot100", "hot_albums")
     oricon_charts: tuple[str, ...] = ("js", "ja", "dis", "st", "cos", "coa")
