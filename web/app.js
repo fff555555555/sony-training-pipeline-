@@ -20,6 +20,7 @@
   const LS_PROG = 'aur_local_progress_v1';
   const LS_THEME = 'aur_theme_v1';
   const LS_NOTIF = 'aur_notif_seen_v1';
+  const LS_NOTIF_READ = 'aur_notif_read_v2';
   function readLS(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
   }
@@ -78,27 +79,47 @@
     return fmtShort(iso).slice(0, 5);
   }
   function notifItems() { return DATA.notifications || []; }
-  function notifUnreadCount() {
-    const items = notifItems();
-    const seen = state.notifSeen ? Date.parse(state.notifSeen) : 0;
+  function notifKey(it) { return String((it && (it.id || it.url)) || ((it && it.title) || '') + '|' + ((it && it.published_at) || '')); }
+  function isNotifRead(it) { return !!state.notifRead[notifKey(it)]; }
+  function initNotifRead() {
+    // New format: one read timestamp per stable notification id.
+    let read = readLS(LS_NOTIF_READ, null);
+    if (read && typeof read === 'object' && !Array.isArray(read)) return read;
+    read = {};
+    const legacy = readLS(LS_NOTIF, '');
+    const seenTs = legacy ? Date.parse(legacy) : 0;
     const now = Date.now();
-    let n = 0;
-    items.forEach(function (it) {
+    notifItems().forEach(function (it) {
       const t = Date.parse(it.published_at || '');
       if (!isFinite(t)) return;
-      if (seen) { if (t > seen) n++; }
-      else if (now - t <= 72 * 3600 * 1000) n++;
+      // Preserve the old "read up to timestamp" state by expanding it to
+      // per-message state. A fresh visitor keeps the old 72-hour default.
+      if ((seenTs && t <= seenTs) || (!seenTs && now - t > 72 * 3600 * 1000)) {
+        read[notifKey(it)] = legacy || it.published_at || new Date(t).toISOString();
+      }
+    });
+    writeLS(LS_NOTIF_READ, read);
+    try { localStorage.removeItem(LS_NOTIF); } catch (e) { /* ignore */ }
+    return read;
+  }
+  function persistNotifRead() { writeLS(LS_NOTIF_READ, state.notifRead); }
+  function markNotificationRead(id, read) {
+    if (!id) return;
+    if (read === false) delete state.notifRead[id];
+    else state.notifRead[id] = new Date().toISOString();
+    persistNotifRead();
+  }
+  function markAllNotificationsRead() {
+    notifItems().forEach(function (it) { state.notifRead[notifKey(it)] = new Date().toISOString(); });
+    persistNotifRead();
+  }
+  function notifUnreadCount() {
+    const items = notifItems();
+    let n = 0;
+    items.forEach(function (it) {
+      if (!isNotifRead(it)) n++;
     });
     return n;
-  }
-  function markNotificationsSeen() {
-    const items = notifItems();
-    if (!items.length) return;
-    const latest = Date.parse(items[0].published_at || '');
-    if (isFinite(latest)) {
-      state.notifSeen = items[0].published_at;
-      writeLS(LS_NOTIF, state.notifSeen);
-    }
   }
 
   // ---------- state ----------
@@ -136,7 +157,7 @@
     exType: '',
     eventType: 'all',
     notifOpen: false,
-    notifSeen: readLS(LS_NOTIF, ''),
+    notifRead: initNotifRead(),
     predMonth: 'all',
     checkinMonth: 'all',
     logs: {},
@@ -230,22 +251,28 @@
   function notifPanelHtml() {
     if (!state.notifOpen) return '';
     const items = notifItems();
+    const unread = items.filter(function (it) { return !isNotifRead(it); }).length;
     const rows = items.length ? items.map(function (it) {
-      return '<a class="notif-item ' + (it.is_sony ? 'is-sony' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener">' +
+      const read = isNotifRead(it);
+      const key = notifKey(it);
+      return '<div class="notif-row ' + (read ? 'is-read' : 'is-unread') + '">' +
+        '<a class="notif-item ' + (it.is_sony ? 'is-sony ' : '') + (read ? 'is-read' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" data-notif-id="' + attr(key) + '">' +
         '<span class="notif-dot"></span><span class="notif-body"><span class="notif-title">' + esc(it.title) + '</span>' +
-        '<span class="notif-meta">' + esc(it.type_label || '') + ' · ' + esc(it.source_name || '') + ' · ' + esc(relTime(it.published_at)) + '</span></span></a>';
+        '<span class="notif-meta">' + esc(it.type_label || '') + ' · ' + esc(it.source_name || '') + ' · ' + esc(relTime(it.published_at)) + '</span></span></a>' +
+        '<button type="button" class="notif-mark" data-action="toggle-notif" data-notif-id="' + attr(key) + '" aria-label="' + (read ? '标为未读' : '标为已读') + '" title="' + (read ? '标为未读' : '标为已读') + '">' + (read ? '标为未读' : '标为已读') + '</button>' +
+      '</div>';
     }).join('') : '<div class="notif-empty">暂时没有新快讯，稍后再来看看。</div>';
     return '<aside class="notif-panel is-open" role="dialog" aria-label="最新快讯">' +
-      '<div class="notif-head"><div><strong>最新快讯</strong><small>' + items.length + ' 条短消息 · 点击查看原文</small></div><button class="notif-close" data-action="toggle-notifications" aria-label="关闭快讯">×</button></div>' +
+      '<div class="notif-head"><div><strong>最新快讯</strong><small>' + unread + ' 条未读 · 共 ' + items.length + ' 条短消息 · 点击打开单条</small></div><button class="notif-close" data-action="toggle-notifications" aria-label="关闭快讯">×</button></div>' +
       '<div class="notif-list">' + rows + '</div>' +
-      '<div class="notif-foot"><span>打开即自动标为已读</span><span>日报更新时刷新</span></div></aside>';
+      '<div class="notif-foot"><span>点击某条消息才标为已读</span>' + (unread ? '<button type="button" class="notif-allread" data-action="read-all-notifications">全部已读</button>' : '<span>已全部读完</span>') + '</div></aside>';
   }
 
   function newsflashStrip() {
     const items = notifItems();
     if (!items.length) return '';
     return '<section class="newsflash" aria-label="最新快讯"><span class="newsflash-label">最新快讯</span><div class="newsflash-track">' + items.slice(0, 6).map(function (it) {
-      return '<a class="newsflash-item ' + (it.is_sony ? 'is-sony' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" title="' + attr(it.title) + '"><span class="nf-time">' + esc(relTime(it.published_at)) + '</span>' + (it.is_sony ? '<span class="nf-sony">索尼</span>' : '') + '<span class="nf-title">' + esc(it.title) + '</span></a>';
+      return '<a class="newsflash-item ' + (it.is_sony ? 'is-sony ' : '') + (isNotifRead(it) ? 'is-read' : '') + '" href="' + safeUrl(it.url) + '" target="_blank" rel="noopener" title="' + attr(it.title) + '" data-notif-id="' + attr(notifKey(it)) + '"><span class="nf-time">' + esc(relTime(it.published_at)) + '</span>' + (it.is_sony ? '<span class="nf-sony">索尼</span>' : '') + '<span class="nf-title">' + esc(it.title) + '</span></a>';
     }).join('') + '</div><button class="newsflash-more" data-action="toggle-notifications" aria-label="查看全部快讯">全部 →</button></section>';
   }
 
@@ -2155,10 +2182,23 @@
       state.notifOpen = false;
       renderHeader();
     }
+    const notifLink = e.target.closest('a[data-notif-id]');
+    if (notifLink) {
+      const id = notifLink.getAttribute('data-notif-id') || '';
+      markNotificationRead(id, true);
+      // Update the clicked strip/panel item immediately, then refresh the
+      // badge without blocking the link's default "open original" action.
+      document.querySelectorAll('a[data-notif-id]').forEach(function (node) {
+        if (node.getAttribute('data-notif-id') === id) node.classList.add('is-read');
+      });
+      setTimeout(renderHeader, 0);
+    }
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const act = el.getAttribute('data-action');
-    if (act === 'toggle-notifications') { state.notifOpen = !state.notifOpen; if (state.notifOpen) markNotificationsSeen(); renderHeader(); return; }
+    if (act === 'toggle-notifications') { state.notifOpen = !state.notifOpen; renderHeader(); return; }
+    if (act === 'toggle-notif') { e.preventDefault(); const id = el.getAttribute('data-notif-id') || ''; markNotificationRead(id, isNotifRead({ id: id }) ? false : true); renderHeader(); return; }
+    if (act === 'read-all-notifications') { markAllNotificationsRead(); renderHeader(); return; }
     if (act === 'toggle-theme') { toggleTheme(); return; }
     if (act === 'goto') { e.preventDefault(); const t = document.getElementById(el.getAttribute('data-target')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (act === 'print') { e.preventDefault(); window.print(); return; }
