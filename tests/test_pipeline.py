@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from app import digest, predictions, push, weekly
+from app import checkins, digest, predictions, push, weekly
 from app.config import settings
 from app.db import connect, init_db
 from app.site_builder import build_site, collect_site_data
@@ -154,6 +154,9 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(data["weekly"])
         self.assertTrue(data["prediction_ledger"]["available"])
         self.assertEqual(set(data["prediction_ledger"]) >= {"items", "callbacks", "due", "calibrations", "months"}, True)
+        self.assertTrue(data["checkin_ledger"]["available"])
+        self.assertEqual(len(data["checkin_ledger"]["last7"]), 7)
+        self.assertEqual(len(data["checkin_ledger"]["calendar"]), 84)
         self.assertEqual(len(data["library"]["supply_chain"]), 8)
         self.assertTrue(any("map_position" in e for e in data["events"]))
         self.assertTrue(all(s["status"] == "ok" for s in data["sources"]))
@@ -189,6 +192,7 @@ class PipelineTests(unittest.TestCase):
             "check_after": "2026-12-29", "sources": ["manual"],
             "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2026-12-29"}],
         }, now=datetime(2026, 12, 29, 21, 0))
+        checkins.check_in(self.conn, "2026-12-29", "SECRET_CHECKIN")
         self.conn.commit()
         built = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
         self.assertTrue(any(x["claim"] == "SECRET_PREDICTION" for x in built["prediction_due"]))
@@ -203,6 +207,8 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(data["prediction_ledger"]["items"], [])
             self.assertEqual(data["prediction_ledger"]["callbacks"], [])
             self.assertEqual(data["prediction_ledger"]["due"], [])
+            self.assertFalse(data["checkin_ledger"]["available"])
+            self.assertEqual(data["checkin_ledger"]["days"], [])
             self.assertEqual(data["digest"]["prediction_due"], [])
             self.assertEqual(data["digest"]["prediction_callbacks"], [])
             self.assertEqual(data["digest"]["prediction_horizon_due"], [])
@@ -216,6 +222,7 @@ class PipelineTests(unittest.TestCase):
             self.assertNotIn("SECRET_NOTE", blob)
             self.assertNotIn("SECRET_PREDICTION", blob)
             self.assertNotIn("SECRET_TARGET", blob)
+            self.assertNotIn("SECRET_CHECKIN", blob)
             self.assertIn('"public_mode":true', blob)
         finally:
             settings.public_site = old_public

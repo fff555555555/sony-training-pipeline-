@@ -261,6 +261,14 @@ CREATE TABLE IF NOT EXISTS prediction_horizons (
     UNIQUE(prediction_id, layer)
 );
 CREATE INDEX IF NOT EXISTS idx_prediction_horizons_due ON prediction_horizons(status, check_after);
+
+CREATE TABLE IF NOT EXISTS checkins (
+    date TEXT PRIMARY KEY,
+    checked_at TEXT,
+    note TEXT DEFAULT '',
+    source TEXT DEFAULT 'manual',
+    updated_at TEXT
+);
 """
 
 

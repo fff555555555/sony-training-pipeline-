@@ -109,6 +109,7 @@
     ['learn', '学习库', '#/learn'],
     ['dossier', '企划档案', '#/dossier'],
     ['predictions', '预测回执', '#/predictions'],
+    ['checkins', '打卡记录', '#/checkins'],
     ['weekly', '周复盘', '#/weekly'],
     ['archive', '往期', '#/archive'],
     ['sources', '数据源', '#/sources']
@@ -119,7 +120,7 @@
     if (!h || h === 'today') return { name: 'today' };
     const parts = h.split('/').filter(Boolean);
     if (parts[0] === 'issue' && parts[1]) return { name: 'issue', date: parts[1] };
-    const known = ['today', 'charts', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'weekly', 'archive', 'sources'];
+    const known = ['today', 'charts', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'weekly', 'archive', 'sources'];
     return known.indexOf(parts[0]) >= 0 ? { name: parts[0] } : { name: 'today' };
   }
 
@@ -137,6 +138,7 @@
     notifOpen: false,
     notifSeen: readLS(LS_NOTIF, ''),
     predMonth: 'all',
+    checkinMonth: 'all',
     logs: {},
     progress: JSON.parse(JSON.stringify(DATA.progress || { jp: {}, knowledge: {} }))
   };
@@ -710,6 +712,7 @@
     return '<div class="page">' +
       todayHero(p, !!opts.isArchive) +
       (!opts.isArchive ? newsflashStrip() : '') +
+      (!opts.isArchive ? checkinCard() : '') +
       '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
       '<section class="section">' + sectionHead('02', 'SONY CASEBOOK · 把一个动作拆成方法', '索尼宣发事件', '只选一条与索尼直接相关的事件，把它当作案例') + eventSectionSony(p) + '</section>' +
       '<section class="section">' + sectionHead('10', 'TEN-SECOND BET · 今天先押一个判断', '10 秒判断 · 明日核对', '10 秒、一句话；明天回来看你的判断和后续报道是否对得上') + dailyBetCard(p) + '</section>' +
@@ -1715,6 +1718,126 @@
     '</div>';
   }
 
+  // ---------- Daily check-in ----------
+  function checkinSummaryPills(s) {
+    s = s || {};
+    const items = [];
+    if (s.practice_count) items.push(['练习', s.practice_count]);
+    if (s.prediction_count) items.push(['登记预测', s.prediction_count]);
+    if (s.receipt_count) items.push(['回执', s.receipt_count]);
+    if (s.learned_count) items.push(['已掌握', s.learned_count]);
+    if (!items.length) return '<span class="muted small">今天暂未留下其他训练记录——写一句、登记一条，或先完成打卡。</span>';
+    return items.map(function (x) { return '<span class="pill pill-ghost"><strong>' + fmtNum(x[1]) + '</strong> ' + esc(x[0]) + '</span>'; }).join('');
+  }
+
+  function checkinWeekStrip(c) {
+    const cells = (c.last7 || []).map(function (d) {
+      return '<div class="ck-week-day ' + (d.checked ? 'is-on' : '') + (d.is_today ? ' is-today' : '') + '" title="' + attr(d.date + ' ' + d.weekday + (d.checked ? ' · 已打卡' : '')) + '"><span>' + esc(d.weekday.replace('周', '')) + '</span><strong>' + esc(d.day) + '</strong><i></i></div>';
+    }).join('');
+    return '<div class="ck-week-strip-head"><span>最近 7 天</span><span class="muted small">已打卡 ' + fmtNum((c.last7 || []).filter(function (d) { return d.checked; }).length) + ' / 7</span></div><div class="ck-week-strip">' + cells + '</div>';
+  }
+
+  function checkinCard() {
+    const c = DATA.checkin_ledger || {};
+    if (!c.available) return '';
+    const checked = !!c.checked_today;
+    return '<section class="checkin-card ' + (checked ? 'is-checked' : '') + '" id="sec-checkin">' +
+      '<div class="checkin-top"><div class="checkin-top-left"><span class="pill pill-accent">每日打卡</span><span class="checkin-date">' + esc(c.today || '') + ' · ' + esc(weekdayOf(c.today || '')) + '</span></div><span class="pill ' + (checked ? 'pill-ok' : 'pill-gold') + '">' + (checked ? '今日已打卡' : '今天还没打卡') + '</span></div>' +
+      '<div class="checkin-body">' +
+        '<div class="checkin-main">' +
+          '<div class="checkin-num"><strong>' + fmtNum(c.current_streak || 0) + '</strong><span>连续天数</span></div>' +
+          '<div class="checkin-info"><div class="checkin-stats"><span>最长 <b>' + fmtNum(c.longest_streak || 0) + '</b> 天</span><span>本月 <b>' + fmtNum(c.this_month || 0) + '</b> 天</span><span>累计 <b>' + fmtNum(c.total || 0) + '</b> 天</span>' + (checked && c.today_checked_at ? '<span>今日打卡于 <b>' + esc(fmtShort(c.today_checked_at)) + '</b></span>' : '') + '</div>' +
+          '<div class="checkin-activity">' + checkinSummaryPills(c.today_summary) + '</div></div>' +
+        '</div>' +
+        '<div class="checkin-side">' + checkinWeekStrip(c) + '<a class="checkin-all" href="#/checkins">全部打卡记录 →</a></div>' +
+      '</div>' +
+      '<div class="checkin-action"><input id="checkin-note" class="checkin-note" type="text" maxlength="500" value="' + attr(c.today_note || '') + '" placeholder="一句话记录今天（可选）：今天留下了什么判断？" aria-label="今日打卡备注"><button type="button" class="btn btn-accent btn-sm" data-action="checkin">' + (checked ? '更新今日备注' : '完成今日打卡') + '</button>' + (checked ? '<button type="button" class="checkin-undo" data-action="undo-checkin">撤销今日打卡</button>' : '') + '</div>' +
+    '</section>';
+  }
+
+  function checkinHeatmap(c) {
+    const cal = c.calendar || [];
+    const monthLabels = [];
+    let lastMonth = '';
+    for (let w = 0; w < 12; w++) {
+      const d = cal[w * 7];
+      if (!d) { monthLabels.push('<span></span>'); continue; }
+      const m = d.date.slice(0, 7);
+      if (m !== lastMonth) { monthLabels.push('<span>' + Number(d.date.slice(5, 7)) + '月</span>'); lastMonth = m; } else monthLabels.push('<span></span>');
+    }
+    const cells = cal.map(function (d) {
+      const status = d.future ? '未来' : (d.checked ? '已打卡' : '未打卡');
+      return '<span class="heat-cell ' + (d.checked ? 'is-on' : '') + (d.is_today ? ' is-today' : '') + (d.future ? ' is-future' : '') + '" title="' + attr(d.date + ' ' + d.weekday + ' · ' + status) + '"></span>';
+    }).join('');
+    return '<div class="heatmap-wrap"><div class="heatmap-head"><h3>过去 12 周</h3><span class="muted small">每一格是一天 · 从 ' + esc((cal[0] || {}).date || '') + ' 到今天</span></div>' +
+      '<div class="heatmap-months">' + monthLabels.join('') + '</div>' +
+      '<div class="heatmap-body"><div class="heatmap-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="heatmap-grid">' + cells + '</div></div>' +
+      '<div class="heatmap-legend"><span><i class="is-on"></i> 已打卡</span><span><i></i> 未打卡</span><span><i class="is-today"></i> 今天</span><span class="muted">连续记录不是为了完美，而是让「今天也练了」看得见。</span></div></div>';
+  }
+
+  function checkinHistoryDay(d) {
+    const parts = String(d.date || '').split('-');
+    const sum = d.summary || {};
+    return '<article class="ck-day"><div class="ck-day-date"><strong>' + esc(parts[2] || '') + '</strong><span>' + esc(d.weekday || '') + '</span><small>' + esc(parts[0] + '.' + parts[1]) + '</small></div>' +
+      '<div class="ck-day-body"><div class="ck-day-head"><span class="pill pill-ok">已打卡</span><span class="muted small">' + esc(fmtShort(d.checked_at) || '') + '</span>' + (sum.activity_count ? '<span class="pill pill-ghost">当天 ' + fmtNum(sum.activity_count) + ' 项活动</span>' : '') + '</div>' +
+      (d.note ? '<p class="ck-day-note">' + esc(d.note) + '</p>' : '') +
+      '<div class="ck-day-summary">' + checkinSummaryPills(sum) + '</div></div></article>';
+  }
+
+  function renderCheckinsPage() {
+    const c = DATA.checkin_ledger || {};
+    const head = pageHead('CHECK-IN LOG', '每日打卡', '让「今天也练了」看得见', '打卡不是仪式感，是把每天微小的训练变成可回看的连续记录。今天写了判断、登记了预测、收到了回执，或者只是来过——都值得留下一个日期。', '勤', '<span class="pill">连续天数</span><span class="pill">12 周热力图</span><span class="pill">按月回看</span>');
+    if (!c.available) {
+      return '<div class="page">' + head + '<div class="empty-box">每日打卡记录属于个人训练档案，公开站点不会发布。<br>请在本地运行 <code>python run.py serve</code>，打开本机站点使用。</div></div>';
+    }
+    const months = c.months || [];
+    if (state.checkinMonth !== 'all' && months.indexOf(state.checkinMonth) < 0) state.checkinMonth = 'all';
+    const days = (c.days || []).filter(function (d) { return state.checkinMonth === 'all' || d.date.slice(0, 7) === state.checkinMonth; });
+    const monthTabs = '<div class="cal-tabs"><button type="button" class="chip ' + (state.checkinMonth === 'all' ? 'is-active' : '') + '" data-action="set-checkin-month" data-month="all">全部 ' + fmtNum(c.total || 0) + '</button>' + months.map(function (m) {
+      return '<button type="button" class="chip ' + (state.checkinMonth === m ? 'is-active' : '') + '" data-action="set-checkin-month" data-month="' + attr(m) + '">' + esc(m) + ' · ' + fmtNum((c.month_counts || {})[m] || 0) + '</button>';
+    }).join('') + '</div>';
+    const status = '<div class="checkin-log-status ' + (c.checked_today ? 'is-on' : '') + '"><div><span class="pill ' + (c.checked_today ? 'pill-ok' : 'pill-gold') + '">' + (c.checked_today ? '今日已打卡' : '今天还没打卡') + '</span><p>' + (c.checked_today ? (c.today_note ? '今日备注：' + esc(c.today_note) : '今天已留下日期；没有备注也可以。') : '回到今日日报，写一句判断或直接打卡。') + '</p></div>' + (c.checked_today ? '<a class="btn btn-ghost btn-sm" href="#/today">回今日日报更新备注 →</a>' : '<a class="btn btn-accent btn-sm" href="#/today">去今日日报打卡 →</a>') + '</div>';
+    const history = days.length ? '<div class="ck-history">' + days.map(checkinHistoryDay).join('') + '</div>' : '<div class="empty-box">这个月还没有打卡记录。今天的第一次打卡，就是连续的第一天。</div>';
+    return '<div class="page">' + head +
+      '<div class="checkin-big-stats">' +
+        '<div class="ck-big"><span>当前连续</span><strong>' + fmtNum(c.current_streak || 0) + '<small>天</small></strong></div>' +
+        '<div class="ck-big"><span>最长连续</span><strong>' + fmtNum(c.longest_streak || 0) + '<small>天</small></strong></div>' +
+        '<div class="ck-big"><span>本月打卡</span><strong>' + fmtNum(c.this_month || 0) + '<small>天</small></strong></div>' +
+        '<div class="ck-big"><span>累计打卡</span><strong>' + fmtNum(c.total || 0) + '<small>天</small></strong></div>' +
+      '</div>' +
+      status +
+      '<div class="card checkin-heat-card">' + checkinHeatmap(c) + '</div>' +
+      '<div class="sub-head"><h2>打卡历史</h2><span class="sub-note">日期 / 一句话备注 / 当天留下的训练活动</span></div>' +
+      monthTabs + history +
+    '</div>';
+  }
+
+  async function doCheckin(btn) {
+    const noteEl = document.getElementById('checkin-note');
+    const note = noteEl ? noteEl.value : '';
+    btn.disabled = true; btn.textContent = '打卡中…';
+    try {
+      const r = await api('/api/checkins', { note: note });
+      const streak = (r.ledger || {}).current_streak || 0;
+      reloadWithFlash('今日已打卡 · 连续 ' + streak + ' 天。明天再回来看看。');
+    } catch (err) {
+      toast(err.message || '打卡失败');
+      btn.disabled = false; btn.textContent = '完成今日打卡';
+    }
+  }
+
+  async function undoCheckin(btn) {
+    if (!window.confirm('撤销今天的打卡？打卡记录会删除，但今天的练习、预测和回执不会受影响。')) return;
+    btn.disabled = true; btn.textContent = '撤销中…';
+    try {
+      await api('/api/checkins/undo', {});
+      reloadWithFlash('已撤销今日打卡。');
+    } catch (err) {
+      toast(err.message || '撤销失败');
+      btn.disabled = false; btn.textContent = '撤销今日打卡';
+    }
+  }
+
   function todayPredictionSection(p, opts) {
     const ledger = DATA.prediction_ledger || {};
     let callbacks = [];
@@ -1929,6 +2052,7 @@
       case 'dossier': html = renderDossierPage(); title = '企划档案'; break;
       case 'predictions': html = renderPredictionsPage(); title = '预测回执'; break;
       case 'miss': html = renderMissArchivePage(); title = 'Miss 档案'; break;
+      case 'checkins': html = renderCheckinsPage(); title = '每日打卡'; break;
       case 'weekly': html = renderWeeklyPage(); title = '周复盘'; break;
       case 'archive': html = renderArchivePage(); title = '往期日报'; break;
       case 'sources': html = renderSourcesPage(); title = '数据源'; break;
@@ -2048,6 +2172,9 @@
     if (act === 'scan-predictions') { scanPredictions(el); return; }
     if (act === 'prefill-prediction') { prefillPrediction(el); return; }
     if (act === 'prefill-reverse') { prefillReverse(); return; }
+    if (act === 'checkin') { doCheckin(el); return; }
+    if (act === 'undo-checkin') { undoCheckin(el); return; }
+    if (act === 'set-checkin-month') { state.checkinMonth = el.getAttribute('data-month') || 'all'; const y = window.scrollY; render(false); requestAnimationFrame(function () { window.scrollTo(0, y); }); return; }
     if (act === 'set-pred-month') { state.predMonth = el.getAttribute('data-month') || 'all'; const y = window.scrollY; render(false); requestAnimationFrame(function () { window.scrollTo(0, y); }); return; }
     if (act === 'save') {
       const wrap = el.closest('.editor'); if (!wrap) return;

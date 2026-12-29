@@ -197,6 +197,34 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(cal["shadow"]["n"], 1)
         self.assertEqual(cal["shadow"]["shadow_adjusted_hit_rate"], 1.0)
 
+    def test_checkin_api_and_history_ledger(self):
+        conn = connect()
+        conn.execute("DELETE FROM checkins")
+        conn.commit()
+        conn.close()
+        status, first = self._post("/api/checkins", {"note": "第一条打卡"})
+        self.assertEqual(status, 200)
+        self.assertTrue(first["ok"])
+        self.assertTrue(first["ledger"]["checked_today"])
+        self.assertEqual(first["ledger"]["current_streak"], 1)
+        self.assertEqual(first["ledger"]["days"][0]["note"], "第一条打卡")
+        checked_at = first["checkin"]["checked_at"]
+        status, second = self._post("/api/checkins", {"note": "更新后的打卡备注"})
+        self.assertEqual(status, 200)
+        self.assertEqual(second["checkin"]["checked_at"], checked_at)
+        self.assertEqual(second["ledger"]["days"][0]["note"], "更新后的打卡备注")
+        self.assertEqual(second["ledger"]["total"], 1)
+        with urllib.request.urlopen(self._url("/api/state"), timeout=15) as r:
+            data = json.loads(r.read().decode("utf-8"))["data"]
+        self.assertTrue(data["checkin_ledger"]["available"])
+        self.assertEqual(data["checkin_ledger"]["days"][0]["note"], "更新后的打卡备注")
+        self.assertEqual(len(data["checkin_ledger"]["calendar"]), 84)
+        status, undone = self._post("/api/checkins/undo", {})
+        self.assertEqual(status, 200)
+        self.assertTrue(undone["ok"])
+        self.assertFalse(undone["ledger"]["checked_today"])
+        self.assertEqual(undone["ledger"]["total"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

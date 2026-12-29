@@ -964,6 +964,86 @@ ul, ol { margin: 0; padding: 0; }
   .pred-horizon-event { padding: 13px 12px; }
 }
 
+/* ---------- Daily check-in ---------- */
+.checkin-card { margin-top: 18px; padding: 15px 18px 14px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 20px; box-shadow: var(--shadow-sm); }
+.checkin-card.is-checked { border-left-color: var(--ok); }
+.checkin-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.checkin-top-left { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.checkin-date { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+.checkin-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 20px; align-items: center; margin-top: 11px; }
+.checkin-main { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.checkin-num { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; min-width: 66px; padding-right: 16px; border-right: 1px solid var(--line); }
+.checkin-num strong { font-family: var(--serif); font-size: 40px; font-weight: 800; line-height: 1.05; color: var(--accent-ink); }
+.checkin-num span { margin-top: 3px; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+.checkin-info { min-width: 0; }
+.checkin-stats { display: flex; flex-wrap: wrap; gap: 5px 15px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.checkin-stats b { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+.checkin-activity { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.checkin-activity .pill { font-size: 10.5px; padding: 4px 8px; }
+.checkin-side { min-width: 0; }
+.ck-week-strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; color: var(--muted); }
+.ck-week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ck-week-day { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0 4px; border-radius: 9px; }
+.ck-week-day span { font-size: 9px; color: var(--muted); }
+.ck-week-day strong { font-family: var(--serif); font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--ink-2); }
+.ck-week-day i { display: block; width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; background: var(--line); }
+.ck-week-day.is-on { background: var(--ok-soft); }
+.ck-week-day.is-on i { background: var(--ok); }
+.ck-week-day.is-today { box-shadow: inset 0 0 0 1px var(--gold); }
+.checkin-all { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 650; color: var(--accent-ink); }
+.checkin-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.checkin-note { flex: 1; min-width: 220px; padding: 9px 13px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper-2); color: var(--ink); font-size: 12.5px; line-height: 1.6; outline: none; }
+.checkin-note:focus { border-color: var(--accent); background: var(--paper); box-shadow: 0 0 0 3px var(--accent-soft); }
+.checkin-note::placeholder { color: var(--faint); }
+.checkin-undo { padding: 5px 4px; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; text-decoration: underline; text-underline-offset: 3px; }
+.checkin-undo:hover { color: var(--bad); }
+.checkin-big-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 15px; }
+.ck-big { display: flex; flex-direction: column; gap: 3px; padding: 15px 17px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); }
+.ck-big > span { font-family: var(--mono); font-size: 9.5px; font-weight: 650; letter-spacing: .08em; color: var(--muted); }
+.ck-big strong { font-family: var(--serif); font-size: 31px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.ck-big strong small { margin-left: 4px; font-family: var(--sans); font-size: 11px; font-weight: 500; color: var(--muted); }
+.checkin-log-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 15px; padding: 13px 16px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 16px; }
+.checkin-log-status.is-on { border-left-color: var(--ok); }
+.checkin-log-status p { margin-top: 6px; font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+.checkin-heat-card { margin-bottom: 26px; padding: 20px 22px; }
+.heatmap-wrap { display: flex; flex-direction: column; align-items: flex-start; }
+.heatmap-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+.heatmap-head h3 { font-family: var(--serif); font-size: 18px; font-weight: 800; color: var(--ink); }
+.heatmap-months { display: grid; grid-template-columns: repeat(12, 20px); gap: 0; margin-left: 18px; min-height: 15px; font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+.heatmap-body { display: flex; gap: 6px; }
+.heatmap-weekdays { display: grid; grid-template-rows: repeat(7, 16px); gap: 4px; width: 12px; font-family: var(--mono); font-size: 8.5px; line-height: 16px; color: var(--faint); text-align: center; }
+.heatmap-grid { display: grid; grid-template-rows: repeat(7, 16px); grid-auto-flow: column; grid-auto-columns: 16px; gap: 4px; }
+.heat-cell { display: block; width: 16px; height: 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper-2); }
+.heat-cell.is-on { border-color: transparent; background: var(--accent); }
+.heat-cell.is-today { box-shadow: 0 0 0 2px var(--gold); }
+.heat-cell.is-future { opacity: .28; }
+.heatmap-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; font-size: 10.5px; color: var(--muted); }
+.heatmap-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.heatmap-legend i { display: inline-block; width: 11px; height: 11px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper-2); }
+.heatmap-legend i.is-on { border-color: transparent; background: var(--accent); }
+.heatmap-legend i.is-today { box-shadow: 0 0 0 2px var(--gold); border-color: transparent; background: var(--paper-2); }
+.ck-history { display: grid; gap: 10px; }
+.ck-day { display: flex; gap: 14px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-sm); }
+.ck-day-date { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 58px; padding-right: 12px; border-right: 1px solid var(--line); }
+.ck-day-date strong { font-family: var(--serif); font-size: 28px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+.ck-day-date span { margin-top: 2px; font-size: 11px; color: var(--muted); }
+.ck-day-date small { margin-top: 4px; font-family: var(--mono); font-size: 8.5px; color: var(--faint); }
+.ck-day-body { min-width: 0; flex: 1; }
+.ck-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.ck-day-note { margin-top: 6px; font-family: var(--serif); font-size: 14px; line-height: 1.8; color: var(--ink); overflow-wrap: anywhere; }
+.ck-day-summary { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.ck-day-summary .pill { font-size: 10.5px; padding: 4px 8px; }
+@media (max-width: 760px) {
+  .checkin-body { grid-template-columns: 1fr; gap: 10px; }
+  .checkin-side { max-width: 260px; }
+  .checkin-big-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .checkin-note { min-width: 100%; }
+  .checkin-heat-card { padding: 16px 14px; overflow-x: auto; }
+  .ck-day { gap: 10px; padding: 13px 12px; }
+  .ck-day-date { width: 47px; padding-right: 8px; }
+  .ck-day-date strong { font-size: 24px; }
+}
+
 /* ---------- Notifications / news flash ---------- */
 .notif-btn { position: relative; }
 .notif-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 700 10px/18px var(--mono); text-align: center; box-shadow: 0 0 0 2px var(--bg); letter-spacing: 0; }

@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import predictions
+from . import checkins, predictions
 from .config import settings
 from .db import connect, init_db, now_iso
 from .site_builder import build_site, collect_site_data
@@ -202,6 +202,22 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
                 self._send_json({"ok": True, "prediction": updated})
+                return
+            if path == "/api/checkins":
+                record = checkins.check_in(conn, None, str(data.get("note") or ""), source="manual")
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "checkin": record, "ledger": checkins.ledger(conn)})
+                return
+            if path == "/api/checkins/undo":
+                removed = checkins.undo(conn, None)
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "removed": removed, "ledger": checkins.ledger(conn)})
                 return
             self._send_json({"ok": False, "error": "Not Found"}, 404)
         except ValueError as exc:

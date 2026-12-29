@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import __version__, library, predictions
+from . import __version__, checkins, library, predictions
 from .config import settings
 from .db import now_iso
 from .digest import ANATOMY_FALLBACK, CHART_SHORT, GENERIC_QUESTIONS, KIND_WHY, _sony_radar
@@ -251,6 +251,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         s["why_it_matters"] = KIND_WHY.get(s.get("kind"), "")
     weekly = latest_weekly(conn)
     ledger = predictions.site_ledger(conn, settings.today().isoformat())
+    checkin_ledger = checkins.ledger(conn, settings.today().isoformat())
     public_mode = bool(settings.public_site)
     if public_mode:
         # Never publish personal training logs / guesses in a hosted (public) build.
@@ -269,6 +270,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
             "evidence_grades": predictions.EVIDENCE_GRADES,
             "generated_at": now_iso(),
         }
+        checkin_ledger = {"available": False, "days": [], "last7": [], "calendar": [], "months": [], "month_counts": {}}
         for t in terms:
             t["learned"] = False
         for c in kcards:
@@ -342,6 +344,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         "practice_log": logs,
         "weekly": weekly,
         "prediction_ledger": ledger,
+        "checkin_ledger": checkin_ledger,
         "sources": _sources(conn),
         "sony_radar": payload.get("sony_radar") or _sony_radar(conn),
         "stats": payload.get("stats") or {},
