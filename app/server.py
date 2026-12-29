@@ -172,11 +172,36 @@ class Handler(BaseHTTPRequestHandler):
                 today = settings.today().isoformat()
                 callbacks = predictions.scan_predictions(conn, today)
                 due = predictions.open_due(conn, today)
+                horizon_due = predictions.open_horizon_due(conn, today)
                 try:
                     build_site(conn)
                 except Exception:
                     pass
-                self._send_json({"ok": True, "date": today, "callbacks": len(callbacks), "due": len(due)})
+                self._send_json({"ok": True, "date": today, "callbacks": len(callbacks), "due": len(due), "horizon_due": len(horizon_due)})
+                return
+            if path == "/api/predictions/resolve-horizon":
+                prediction_id = str(data.get("prediction_id") or "").strip()
+                layer = str(data.get("layer") or "").strip()
+                if not prediction_id or not layer:
+                    raise ValueError("prediction_id 与 layer 不能为空")
+                resolved_h = predictions.resolve_horizon_manual(conn, prediction_id, layer, data)
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "horizon": resolved_h})
+                return
+            if path == "/api/predictions/shadow":
+                prediction_id = str(data.get("prediction_id") or "").strip()
+                if not prediction_id:
+                    raise ValueError("prediction_id 不能为空")
+                use_ai = bool(data.get("use_ai", True))
+                updated = predictions.generate_shadow(conn, prediction_id, use_ai=use_ai)
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "prediction": updated})
                 return
             self._send_json({"ok": False, "error": "Not Found"}, 404)
         except ValueError as exc:

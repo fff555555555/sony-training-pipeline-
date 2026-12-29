@@ -631,8 +631,11 @@ def digest_markdown(p: dict[str, Any]) -> str:
     receipts = p.get("prediction_callbacks") or []
     resolved_today = [c for c in receipts if c.get("kind") == "resolution"]
     signals_today = [c for c in receipts if c.get("kind") == "signal"]
+    horizon_resolved = [c for c in receipts if str(c.get("kind", "")).startswith("horizon_resolution:")]
+    horizon_signals = [c for c in receipts if str(c.get("kind", "")).startswith("horizon_signal:")]
     pending_due = p.get("prediction_due") or []
-    if resolved_today or pending_due or signals_today:
+    pending_horizon = p.get("prediction_horizon_due") or []
+    if resolved_today or pending_due or signals_today or horizon_resolved or horizon_signals or pending_horizon:
         lines.append("## 预测回执 · 带着事实回来对账")
         lines.append("")
         for c in resolved_today:
@@ -661,6 +664,21 @@ def digest_markdown(p: dict[str, Any]) -> str:
             for fu in cb.get("followups") or []:
                 lines.append(f"- {fu.get('label', '')}：{fu.get('question', '')}")
             lines.append("")
+        for c in horizon_resolved:
+            pred = c.get("prediction") or {}
+            cb = c.get("payload") or {}
+            lines.append(f"### 多尺度回执 · {cb.get('layer_label', '')} · 主判断 #{pred.get('prediction_id', '')} · {cb.get('status_label', '')}")
+            lines.append("")
+            lines.append(f"**主判断**：{pred.get('claim', '')}")
+            lines.append("")
+            lines.append(f"**这一层的实际**：{cb.get('outcome_summary', '')}")
+            lines.append("")
+            if cb.get("difference"):
+                lines.append(f"**差异**：{cb['difference']}")
+                lines.append("")
+            if cb.get("ja_reflection"):
+                lines.append(f"**日本語の振り返り**：{cb['ja_reflection']}")
+                lines.append("")
         for s in signals_today:
             pred = s.get("prediction") or {}
             cb = s.get("payload") or {}
@@ -668,10 +686,20 @@ def digest_markdown(p: dict[str, Any]) -> str:
             for a in cb.get("articles") or []:
                 lines.append(f"  - [{a.get('title', '')}]({a.get('url', '')})（{a.get('source_name', '')}）")
             lines.append("")
+        for s in horizon_signals:
+            pred = s.get("prediction") or {}
+            cb = s.get("payload") or {}
+            lines.append(f"- **相关信号（{cb.get('layer_label', '')}，轻提醒，未判定）** · {pred.get('prediction_id', '')}：{pred.get('claim', '')}")
+            for a in cb.get("articles") or []:
+                lines.append(f"  - [{a.get('title', '')}]({a.get('url', '')})（{a.get('source_name', '')}）")
+            lines.append("")
         for pred in pending_due:
             lines.append(f"- **待到期待回执** · {pred.get('prediction_id', '')}：{pred.get('claim', '')}")
             lines.append(f"  - 验证源：{' / '.join(pred.get('source_labels') or [])}；原因：事实尚未自动确认，请到「预测回执」页人工核对。")
-        if resolved_today or pending_due or signals_today:
+        for h in pending_horizon:
+            lines.append(f"- **待到期待回执 · {h.get('label', '')} · {h.get('prediction_id', '')}**：{h.get('claim', '')}")
+            lines.append("  - 这一层的验证日已到，请在「预测回执」页的人工回执入口核对。")
+        if resolved_today or pending_due or signals_today or horizon_resolved or horizon_signals or pending_horizon:
             lines.append("")
     ind = p.get("industry_signal") or {}
     lines.append("## 03 / 行业信号")
@@ -890,6 +918,7 @@ def build_digest(
     # payload is composed, so today's receipts can be delivered in this issue.
     prediction_callbacks = predictions.scan_predictions(conn, date_str)
     prediction_due = predictions.open_due(conn, date_str)
+    prediction_horizon_due = predictions.open_horizon_due(conn, date_str)
 
     # --- sony radar ---
     radar = _sony_radar(conn)
@@ -917,6 +946,7 @@ def build_digest(
         "weekly_reject": weekly_reject,
         "prediction_callbacks": prediction_callbacks,
         "prediction_due": prediction_due,
+        "prediction_horizon_due": prediction_horizon_due,
         "industry_signal": ind_payload,
         "review": review,
         "jp_card": jp_card or {},

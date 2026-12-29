@@ -209,6 +209,8 @@ CREATE TABLE IF NOT EXISTS predictions (
     confidence REAL,
     basis TEXT,
     basis_tags_json TEXT DEFAULT '[]',
+    stance TEXT DEFAULT 'forward',
+    basis_grade TEXT DEFAULT 'C',
     falsifiable_if TEXT,
     sources_json TEXT DEFAULT '[]',
     status TEXT NOT NULL DEFAULT 'open',
@@ -220,6 +222,9 @@ CREATE TABLE IF NOT EXISTS predictions (
     evidence_json TEXT DEFAULT '[]',
     followups_json TEXT DEFAULT '[]',
     resolved_by TEXT,
+    baseline_rule TEXT DEFAULT '',
+    baseline_prediction TEXT DEFAULT '',
+    shadow_json TEXT DEFAULT '{}',
     updated_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_predictions_status ON predictions(status, check_after);
@@ -233,6 +238,29 @@ CREATE TABLE IF NOT EXISTS prediction_callbacks (
     payload_json TEXT,
     UNIQUE(prediction_id, date, kind)
 );
+
+CREATE TABLE IF NOT EXISTS prediction_horizons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prediction_id TEXT NOT NULL,
+    layer TEXT NOT NULL,
+    label TEXT,
+    source TEXT,
+    threshold TEXT,
+    check_after TEXT,
+    check_until TEXT,
+    status TEXT NOT NULL DEFAULT 'open',
+    baseline_week_date TEXT,
+    resolved_at TEXT,
+    outcome_summary TEXT,
+    difference TEXT,
+    next_time TEXT,
+    evidence_json TEXT DEFAULT '[]',
+    resolved_by TEXT,
+    created_at TEXT,
+    updated_at TEXT,
+    UNIQUE(prediction_id, layer)
+);
+CREATE INDEX IF NOT EXISTS idx_prediction_horizons_due ON prediction_horizons(status, check_after);
 """
 
 
@@ -254,6 +282,16 @@ def init_db(db_path: Path | str | None = None) -> None:
         cols = {row[1] for row in conn.execute("PRAGMA table_info(practice_log)")}
         if "meta_json" not in cols:
             conn.execute("ALTER TABLE practice_log ADD COLUMN meta_json TEXT DEFAULT ''")
+        pcols = {row[1] for row in conn.execute("PRAGMA table_info(predictions)")}
+        for name, ddl in (
+            ("stance", "TEXT DEFAULT 'forward'"),
+            ("basis_grade", "TEXT DEFAULT 'C'"),
+            ("baseline_rule", "TEXT DEFAULT ''"),
+            ("baseline_prediction", "TEXT DEFAULT ''"),
+            ("shadow_json", "TEXT DEFAULT '{}'"),
+        ):
+            if name not in pcols:
+                conn.execute(f"ALTER TABLE predictions ADD COLUMN {name} {ddl}")
         conn.commit()
     finally:
         conn.close()

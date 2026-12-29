@@ -170,7 +170,12 @@ class PredictionTests(unittest.TestCase):
         self.assertTrue(cal["by_category"])
         self.assertTrue(cal["by_confidence"])
         self.assertTrue(cal["by_basis"])
+        self.assertTrue(cal["by_evidence_grade"])
+        self.assertTrue(cal["by_stance"])
         self.assertTrue(cal["by_window"])
+        self.assertEqual(cal["baseline"]["n"], 2)
+        self.assertEqual(cal["baseline"]["user_hit_rate"], 0.5)
+        self.assertEqual(cal["baseline"]["baseline_hit_rate"], 0.0)
         self.assertTrue(any("过度自信" in x for x in cal["narrative"]) or any("校准" in x for x in cal["narrative"]))
         dec = predictions.calibration_report(self.conn, "2026-12")
         self.assertEqual(cal["stats"], dec["stats"])
@@ -182,6 +187,9 @@ class PredictionTests(unittest.TestCase):
         self.assertTrue(ledger["available"])
         self.assertIn("2026-12", ledger["months"])
         self.assertTrue(any(c["kind"] == "resolution" for c in ledger["callbacks"]))
+        manual_cb = next(c for c in ledger["callbacks"] if c["prediction_id"] == manual["prediction_id"] and c["kind"] == "resolution")
+        self.assertIn("今回の予測", manual_cb["payload"]["ja_reflection"])
+        self.assertEqual(manual_cb["payload"]["evidence"][0]["grade"], "C")
         due_ids = {p["prediction_id"] for p in ledger["due"]}
         self.assertIn(keyword["prediction_id"], due_ids)  # news prediction is due, awaiting human receipt
         self.assertNotIn(future["prediction_id"], due_ids)
@@ -196,6 +204,9 @@ class PredictionTests(unittest.TestCase):
             {"confidence": 1.5},
             {"check_after": "2027-01-10", "check_until": "2027-01-01"},
             {"sources": ["unknown"]},
+            {"stance": "sideways"},
+            {"basis_grade": "E"},
+            {"horizons": [{"layer": "monthly"}]},
         ):
             with self.assertRaises(ValueError):
                 predictions.create_prediction(self.conn, _payload(**patch), now=NOW)
@@ -215,6 +226,95 @@ class PredictionTests(unittest.TestCase):
         row = self.conn.execute("SELECT status FROM predictions WHERE prediction_id=?", (miss["prediction_id"],)).fetchone()
         self.assertEqual(row["status"], "open")
         self.assertEqual(miss["prediction_id"], "2026-12-29-002")
+
+    def test_multi_horizon_layers_continue_after_primary_resolution(self):
+        pred = predictions.create_prediction(self.conn, _payload(
+            check_after="2027-01-05", check_until="2027-01-12",
+            horizons=[
+                {"layer": "monthly", "source": "manual", "check_after": "2027-01-20", "check_until": "2027-01-27"},
+                {"layer": "quarterly", "source": "billboard_japan:hot100", "threshold": "rank <= 5", "check_after": "2027-02-01", "check_until": "2027-02-08"},
+            ],
+        ), now=NOW)
+        self.assertEqual([h["layer"] for h in pred["horizons"]], ["monthly", "quarterly"])
+        self._seed_chart("2027-01-05", [("Song", "Artist", 23), ("Other", "Someone", 3)])
+        predictions.scan_predictions(self.conn, "2027-01-05")
+        primary = predictions._get_prediction(self.conn, pred["prediction_id"])
+        self.assertEqual(primary["status"], "miss")
+        self.assertEqual([h["status"] for h in primary["horizons"]], ["open", "open"])
+        ledger_mid = predictions.site_ledger(self.conn, "2027-01-20")
+        self.assertEqual([(x["prediction_id"], x["layer"]) for x in ledger_mid["horizon_due"]], [(pred["prediction_id"], "monthly")])
+        # Monthly can be hit manually even though the weekly primary already missed.
+        resolved_month = predictions.resolve_horizon_manual(self.conn, pred["prediction_id"], "monthly", {
+            "status": "hit", "outcome_summary": "一个月后的流媒体累计进入前 20",
+            "difference": "周榜先 miss，但流媒体长尾在月度层兑现",
+            "next_time": "下一注把周榜与月度的验证日分开写",
+            "evidence_text": "月度累计数据（测试）", "evidence_grade": "B",
+        }, today="2027-01-20")
+        self.assertEqual(resolved_month["status"], "hit")
+        self.assertEqual(resolved_month["label"], "月度")
+        # Quarterly chart layer must still be scanned after the primary is closed.
+        self._seed_chart("2027-02-01", [("Song", "Artist", 3), ("Other", "Someone", 8)])
+        predictions.scan_predictions(self.conn, "2027-02-01")
+        final = predictions._get_prediction(self.conn, pred["prediction_id"])
+        self.assertEqual(final["status"], "miss")
+        self.assertEqual({h["layer"]: h["status"] for h in final["horizons"]}, {"monthly": "hit", "quarterly": "hit"})
+        cb = predictions.enriched_callbacks(self.conn, "2027-02-01")
+        horizon_cb = [c for c in cb if c["prediction_id"] == pred["prediction_id"] and c["kind"] == "horizon_resolution:quarterly"]
+        self.assertEqual(len(horizon_cb), 1)
+        self.assertEqual(horizon_cb[0]["payload"]["status"], "hit")
+        self.assertIn("今回の予測", horizon_cb[0]["payload"]["ja_reflection"])
+        ledger = predictions.site_ledger(self.conn, "2027-02-01")
+        item = next(p for p in ledger["items"] if p["prediction_id"] == pred["prediction_id"])
+        self.assertEqual([h["status"] for h in item["horizons"]], ["hit", "hit"])
+        cal = predictions.calibration_report(self.conn, "all")
+        self.assertEqual({h["key"]: h["hit"] for h in cal["by_horizon"]}, {"monthly": 1, "quarterly": 1})
+        # An idempotent rescan must not create a duplicate layer callback.
+        predictions.scan_predictions(self.conn, "2027-02-01")
+        n = self.conn.execute("SELECT COUNT(*) n FROM prediction_callbacks WHERE prediction_id=? AND kind='horizon_resolution:quarterly'", (pred["prediction_id"],)).fetchone()["n"]
+        self.assertEqual(n, 1)
+
+    def test_reverse_stance_shadow_evidence_grade_and_ja_reflection(self):
+        pred = predictions.create_prediction(self.conn, _payload(
+            category="label_action", target="NoSecondWave", claim="这个厂牌动作半年内不会出现第二弹",
+            stance="reverse", basis_grade="D", threshold="", sources=["manual"], confidence=0.7,
+            basis="SNS 热度很高，但没有官方后续公告", basis_tags=["其他"],
+            falsifiable_if="半年内出现第二弹", check_after="2027-01-05", check_until="2027-01-31",
+        ), now=NOW)
+        self.assertEqual(pred["stance"], "reverse")
+        self.assertEqual(pred["basis_grade"], "D")
+        self.assertEqual(pred["source_labels"], ["人工回执"])
+        with_shadow = predictions.generate_shadow(self.conn, pred["prediction_id"], use_ai=False)
+        self.assertEqual(with_shadow["shadow"]["generator"], "rule")
+        self.assertIn("相反立场", with_shadow["shadow"]["opposite_claim"])
+        self.assertTrue(with_shadow["shadow"]["reason"])
+        self.assertEqual(with_shadow["shadow"]["confidence"], 0.3)
+        resolved = predictions.resolve_prediction_manual(self.conn, pred["prediction_id"], {
+            "status": "miss", "outcome_summary": "三个月后厂牌宣布第二弹",
+            "difference": "把 SNS 热度当成了官方推进的替代证据，忽略了时间差",
+            "next_time": "下次把官方公告与招聘 / 商标等 A 级证据设为必要条件",
+            "evidence_text": "官方新闻稿（测试 D → A 级纠错）", "evidence_grade": "A",
+            "grade_reflection": "当时把 D 级 SNS 热度当成了 A 级依据",
+        }, today="2027-01-08")
+        self.assertEqual(resolved["evidence"][0]["grade"], "A")
+        callbacks = predictions.enriched_callbacks(self.conn, "2027-01-08")
+        receipt_cb = next(c for c in callbacks if c["prediction_id"] == pred["prediction_id"])
+        self.assertIn("今回の予測は外れました", receipt_cb["payload"]["ja_reflection"])
+        self.assertIn("D 级", receipt_cb["payload"]["grade_reflection"])
+        ledger = predictions.site_ledger(self.conn, "2026-12-29")
+        self.assertEqual(ledger["week_key"], "2026-W53")
+        self.assertGreaterEqual(ledger["reverse_this_week"], 1)
+        self.assertEqual(ledger["reverse_total"], 1)
+        cal = predictions.calibration_report(self.conn, "all")
+        rev = next(x for x in cal["by_stance"] if x["key"] == "reverse")
+        self.assertEqual(rev["eligible"], 1)
+        self.assertEqual(rev["miss"], 1)
+        grade_d = next(x for x in cal["by_evidence_grade"] if x["key"] == "D")
+        self.assertEqual(grade_d["eligible"], 1)
+        self.assertEqual(cal["shadow"]["n"], 1)
+        self.assertEqual(cal["shadow"]["user_adjusted_hit_rate"], 0.0)
+        self.assertEqual(cal["shadow"]["shadow_adjusted_hit_rate"], 1.0)
+        self.assertEqual(cal["shadow"]["rule_generated"], 1)
+        self.assertEqual(cal["by_category"][0]["label"], "厂牌动作")
 
 
 if __name__ == "__main__":

@@ -122,7 +122,10 @@ def render_telegram_html(p: dict[str, Any]) -> str:
     receipts = p.get("prediction_callbacks") or []
     resolved_today = [c for c in receipts if c.get("kind") == "resolution"]
     signals_today = [c for c in receipts if c.get("kind") == "signal"]
+    horizon_resolved = [c for c in receipts if str(c.get("kind", "")).startswith("horizon_resolution:")]
+    horizon_signals = [c for c in receipts if str(c.get("kind", "")).startswith("horizon_signal:")]
     pending_due = p.get("prediction_due") or []
+    pending_horizon = p.get("prediction_horizon_due") or []
     if resolved_today:
         lines.append("<b>预测回执 · 带着事实回来对账</b>")
         for c in resolved_today[:3]:
@@ -141,10 +144,32 @@ def render_telegram_html(p: dict[str, Any]) -> str:
             pred = s.get("prediction") or {}
             lines.append(f"#{_esc(pred.get('prediction_id'))} {_esc(pred.get('claim'))}")
         lines.append("")
+    if horizon_resolved:
+        lines.append("<b>多尺度追加回执</b>")
+        for c in horizon_resolved[:4]:
+            pred = c.get("prediction") or {}
+            cb = c.get("payload") or {}
+            lines.append(f"{_esc(cb.get('layer_label'))} · #{_esc(pred.get('prediction_id'))} {_esc(cb.get('status_label'))}")
+            lines.append("这一层实际：" + _esc(cb.get("outcome_summary")))
+            if cb.get("ja_reflection"):
+                lines.append(_esc(cb.get("ja_reflection")))
+        lines.append("")
+    if horizon_signals:
+        lines.append("<b>多尺度相关信号（轻提醒，未判定）</b>")
+        for s in horizon_signals[:3]:
+            pred = s.get("prediction") or {}
+            cb = s.get("payload") or {}
+            lines.append(f"{_esc(cb.get('layer_label'))} · #{_esc(pred.get('prediction_id'))} {_esc(pred.get('claim'))}")
+        lines.append("")
     if pending_due:
         lines.append(f"<b>已到期、等待回执：{len(pending_due)} 条</b>")
         for pred in pending_due[:3]:
             lines.append(f"#{_esc(pred.get('prediction_id'))} {_esc(pred.get('claim'))}")
+        lines.append("")
+    if pending_horizon:
+        lines.append(f"<b>多尺度层已到期、等待回执：{len(pending_horizon)} 层</b>")
+        for h in pending_horizon[:3]:
+            lines.append(f"{_esc(h.get('label'))} · #{_esc(h.get('prediction_id'))} {_esc(h.get('claim'))}")
         lines.append("")
     lines.append("完整版（含跨榜数据、案例四问与练习输入框）：打开本地站点。")
     return "\n".join(lines)

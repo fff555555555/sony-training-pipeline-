@@ -108,6 +108,7 @@ class ServerTests(unittest.TestCase):
     def test_prediction_api_create_receipt_and_ledger(self):
         conn = connect()
         conn.execute("DELETE FROM prediction_callbacks")
+        conn.execute("DELETE FROM prediction_horizons")
         conn.execute("DELETE FROM predictions")
         conn.commit()
         conn.close()
@@ -147,6 +148,54 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(ledger["callbacks"][0]["kind"], "resolution")
         self.assertEqual(ledger["stats"]["eligible"], 1)
         self.assertEqual(ledger["stats"]["partial"], 1)
+
+    def test_prediction_shadow_and_horizon_api(self):
+        conn = connect()
+        conn.execute("DELETE FROM prediction_callbacks")
+        conn.execute("DELETE FROM prediction_horizons")
+        conn.execute("DELETE FROM predictions")
+        conn.commit()
+        conn.close()
+        payload = {
+            "category": "label_action", "target": "API Horizon Target", "claim": "半年内不会出现第二弹",
+            "confidence": 0.7, "basis": "SNS 热度，无官方后续", "basis_tags": ["其他"],
+            "falsifiable_if": "半年内出现第二弹", "check_after": "2027-01-05", "sources": ["manual"],
+            "stance": "reverse", "basis_grade": "D", "generate_shadow": False,
+            "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2027-02-05", "check_until": "2027-02-12"}],
+        }
+        status, created = self._post("/api/predictions", payload)
+        self.assertEqual(status, 200)
+        pid = created["prediction"]["prediction_id"]
+        self.assertEqual([h["layer"] for h in created["prediction"]["horizons"]], ["monthly"])
+        status, shadowed = self._post("/api/predictions/shadow", {"prediction_id": pid, "use_ai": False})
+        self.assertEqual(status, 200)
+        self.assertEqual(shadowed["prediction"]["shadow"]["generator"], "rule")
+        self.assertIn("相反立场", shadowed["prediction"]["shadow"]["opposite_claim"])
+        status, primary = self._post("/api/predictions/resolve", {
+            "prediction_id": pid, "status": "miss", "outcome_summary": "第二弹出现",
+            "difference": "把 SNS 热度当成官方证据", "next_time": "把官方公告设为必要条件",
+            "evidence_grade": "A",
+        })
+        self.assertEqual(status, 200)
+        status, horizon = self._post("/api/predictions/resolve-horizon", {
+            "prediction_id": pid, "layer": "monthly", "status": "hit",
+            "outcome_summary": "月度层面没有第二弹", "difference": "周榜判断与月度事实相反",
+            "next_time": "下一注把月度层单独写清", "evidence_grade": "B",
+        })
+        self.assertEqual(status, 200)
+        self.assertEqual(horizon["horizon"]["status"], "hit")
+        with urllib.request.urlopen(self._url("/api/state"), timeout=15) as r:
+            ledger = json.loads(r.read().decode("utf-8"))["data"]["prediction_ledger"]
+        item = next(p for p in ledger["items"] if p["prediction_id"] == pid)
+        self.assertEqual(item["status"], "miss")
+        self.assertEqual({h["layer"]: h["status"] for h in item["horizons"]}, {"monthly": "hit"})
+        kinds = {c["kind"] for c in ledger["callbacks"]}
+        self.assertIn("horizon_resolution:monthly", kinds)
+        cal = ledger["calibrations"]["all"]
+        self.assertEqual(cal["stats"]["eligible"], 1)
+        self.assertEqual(cal["by_stance"][0]["key"], "reverse")
+        self.assertEqual(cal["shadow"]["n"], 1)
+        self.assertEqual(cal["shadow"]["shadow_adjusted_hit_rate"], 1.0)
 
 
 if __name__ == "__main__":

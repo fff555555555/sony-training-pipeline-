@@ -260,11 +260,13 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         # public build, publish only the structure labels needed by the UI.
         ledger = {
             "available": False,
-            "items": [], "callbacks": [], "due": [],
+            "items": [], "callbacks": [], "due": [], "horizon_due": [],
             "months": [], "calibrations": {}, "stats": {},
             "categories": predictions.CATEGORIES, "status_labels": predictions.STATUS_LABELS,
             "basis_tags": predictions.BASIS_TAGS, "chart_keys": predictions.CHART_KEYS,
             "chart_labels": predictions.CHART_LABELS,
+            "layers": predictions.LAYERS, "stances": predictions.STANCES,
+            "evidence_grades": predictions.EVIDENCE_GRADES,
             "generated_at": now_iso(),
         }
         for t in terms:
@@ -280,6 +282,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
             # never ship them in a hosted public build.
             p["prediction_callbacks"] = []
             p["prediction_due"] = []
+            p["prediction_horizon_due"] = []
             # The pre-rendered Markdown embeds the same personal answers and
             # receipts; the public site renders from structured fields instead.
             p["markdown"] = ""

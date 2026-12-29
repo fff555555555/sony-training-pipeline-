@@ -183,14 +183,16 @@ class PipelineTests(unittest.TestCase):
         self.conn.execute(
             "INSERT OR REPLACE INTO card_progress(card_type, card_id, status, updated_at) VALUES('jp','jp-ar','learned','now')"
         )
-        predictions.create_prediction(self.conn, {
+        secret_pred = predictions.create_prediction(self.conn, {
             "category": "other", "target": "SECRET_TARGET", "claim": "SECRET_PREDICTION",
             "confidence": 0.5, "basis": "SECRET_BASIS", "falsifiable_if": "SECRET_FALSIFIER",
             "check_after": "2026-12-29", "sources": ["manual"],
+            "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2026-12-29"}],
         }, now=datetime(2026, 12, 29, 21, 0))
         self.conn.commit()
         built = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
         self.assertTrue(any(x["claim"] == "SECRET_PREDICTION" for x in built["prediction_due"]))
+        self.assertTrue(any(x["prediction_id"] == secret_pred["prediction_id"] for x in built["prediction_horizon_due"]))
         old_public = settings.public_site
         settings.public_site = True
         try:
@@ -203,6 +205,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(data["prediction_ledger"]["due"], [])
             self.assertEqual(data["digest"]["prediction_due"], [])
             self.assertEqual(data["digest"]["prediction_callbacks"], [])
+            self.assertEqual(data["digest"]["prediction_horizon_due"], [])
             self.assertTrue(all(d["payload"].get("prediction_due") == [] for d in data["digests"]))
             self.assertEqual(data["progress"], {"jp": {}, "knowledge": {}})
             self.assertTrue(all(not t.get("learned") for t in data["library"]["jp_terms"]))
@@ -265,6 +268,20 @@ class PipelineTests(unittest.TestCase):
             "difference": "高估了实体粉丝的追加购买", "next_time": "下一次把实体购买设为必要条件",
             "evidence_text": "周榜初动与发行方公告",
         }, today="2026-12-29")
+        multi = predictions.create_prediction(self.conn, {
+            "category": "chart_rank", "target": "MultiHorizon《Song》", "claim": "周榜前 20，月度流媒体继续向上",
+            "confidence": 0.6, "basis": "电台追加", "basis_tags": ["电台"], "threshold": "rank <= 20",
+            "falsifiable_if": "周榜未进前 20", "check_after": "2026-12-29", "sources": ["manual"],
+            "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2027-01-05"}],
+        }, now=datetime(2026, 12, 29, 21, 0))
+        predictions.resolve_prediction_manual(self.conn, multi["prediction_id"], {
+            "status": "hit", "outcome_summary": "周榜进入前 20",
+            "difference": "TikTok 与电台同时出现", "next_time": "继续观察月度层",
+        }, today="2026-12-29")
+        predictions.resolve_horizon_manual(self.conn, multi["prediction_id"], "monthly", {
+            "status": "miss", "outcome_summary": "月度流媒体没有继续上升",
+            "difference": "周榜先对、月度后错", "next_time": "下一注把月度层单独写清",
+        }, today="2026-12-29")
         p = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
         self.assertTrue(any(x["prediction_id"] == due_pred["prediction_id"] for x in p["prediction_due"]))
         self.assertTrue(any(c["prediction_id"] == resolved_pred["prediction_id"] and c["kind"] == "resolution" for c in p["prediction_callbacks"]))
@@ -273,8 +290,11 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("下次可改", p["markdown"])
         self.assertIn("待到期待回执", p["markdown"])
         self.assertIn("#" + resolved_pred["prediction_id"], p["markdown"])
+        self.assertTrue(any(str(c["kind"]).startswith("horizon_resolution:") for c in p["prediction_callbacks"]))
+        self.assertIn("多尺度回执", p["markdown"])
         text = push.render_telegram_html(p)
         self.assertIn("预测回执", text)
+        self.assertIn("多尺度追加回执", text)
         self.assertIn("已到期、等待回执", text)
 
 
