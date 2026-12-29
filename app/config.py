@@ -159,12 +159,17 @@ class Settings:
         }
 
 
+# Load the local .env before the singleton is created so every module that
+# imports ``settings`` (CLI, scheduler, server, push, …) sees the same values.
+load_dotenv(ROOT / ".env")
 settings = Settings()
 
 
 def get_settings() -> Settings:
     """Return a possibly refreshed settings object (after .env edits)."""
     load_dotenv(ROOT / ".env")
-    global settings
-    settings = Settings(root=ROOT)
+    fresh = Settings(root=ROOT)
+    # Update the shared instance in place so modules holding a reference to
+    # ``settings`` keep seeing the refreshed values.
+    settings.__dict__.update(fresh.__dict__)
     return settings
