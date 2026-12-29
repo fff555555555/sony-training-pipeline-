@@ -29,11 +29,31 @@ def main() -> int:
                 continue
             try:
                 snapshot = json.loads(path.read_text(encoding="utf-8"))
+                entries = list(snapshot.get("entries") or [])
+                page_errors = list(snapshot.get("page_errors") or [])
+                tail_path = folder / f"{code}-tail.json"
+                if tail_path.exists():
+                    tail = json.loads(tail_path.read_text(encoding="utf-8"))
+                    if tail.get("week_date") == snapshot.get("week_date"):
+                        entries.extend(tail.get("entries") or [])
+                    else:
+                        page_errors.append(
+                            f"尾部页周日期不一致：{tail.get('week_date')!r} != {snapshot.get('week_date')!r}"
+                        )
+                    page_errors.extend(tail.get("page_errors") or [])
+                else:
+                    page_errors.append("尾部页 artifact 缺失（第 5 页）")
+                by_rank: dict[int, dict] = {}
+                for entry in entries:
+                    rank = entry.get("rank")
+                    if isinstance(rank, int) and rank not in by_rank:
+                        by_rank[rank] = entry
+                snapshot["entries"] = [by_rank[k] for k in sorted(by_rank)]
+                snapshot["page_errors"] = page_errors
                 count = upsert_snapshot(conn, snapshot)
                 if not count:
                     raise ValueError("快照没有有效条目")
                 message = f"week {snapshot.get('week_date')}"
-                page_errors = snapshot.get("page_errors") or []
                 if page_errors:
                     message += "; 部分分页失败: " + "; ".join(page_errors)[:260]
                 record_run(conn, f"oricon:{code}", started, "ok", len(snapshot.get("entries") or []), message)

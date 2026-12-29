@@ -196,6 +196,46 @@ def fetch_chart(code: str, max_pages: int | None = None) -> dict[str, Any]:
     }
 
 
+def fetch_tail(code: str, page: int = 5) -> dict[str, Any]:
+    """Fetch one late page on a fresh runner.
+
+    The first page is requested only to discover the week date and whether
+    the requested page exists.  The tail page itself is a separate request,
+    so a tail job makes at most two requests and stays below Oricon's
+    per-IP burst limit.
+    """
+    cfg = ORICON_CHARTS.get(code)
+    if not cfg:
+        raise FetchError(f"未知 Oricon 榜单代码：{code}")
+    first_html = _fetch_page(code, None, 1)
+    header = parse_header(first_html, code)
+    week_date = header.get("week_date")
+    if not week_date:
+        raise FetchError(f"Oricon {code} 页面未找到周日期")
+    pages_found = {int(x) for x in re.findall(rf"/rank/{re.escape(code)}/w/{re.escape(week_date)}/p/(\d+)/", first_html)}
+    last_page = max(pages_found) if pages_found else 1
+    entries: list[dict[str, Any]] = []
+    page_errors: list[str] = []
+    if page <= last_page:
+        try:
+            entries = parse_entries(_fetch_page(code, week_date, page), code)
+        except Exception as exc:  # noqa: BLE001
+            page_errors.append(f"p{page}: {exc}")
+    return {
+        "source": "oricon",
+        "code": code,
+        "name": cfg["name"],
+        "week_date": week_date,
+        "period_text": header.get("period_text", ""),
+        "published_at": week_date,
+        "url": chart_url(code, week_date),
+        "entries": entries,
+        "page_errors": page_errors,
+        "partial": True,
+        "page": page,
+    }
+
+
 def _is_sony(entry: dict[str, Any]) -> bool:
     return mentions_sony(
         f"{entry.get('label', '')} {entry.get('artist', '')} {entry.get('title', '')}",

@@ -17,9 +17,10 @@ concurrency:
 
 jobs:
   # Oricon rate-limits one IP after about four to five page requests (HTTP 429).
-  # Fetch each chart on its own fresh runner (at most five page requests), then
-  # merge the pre-fetched snapshots into the cached DB in the build job. This
-  # avoids the single-IP burst while still using Oricon's official pages.
+  # Fetch pages 1-4 of each chart on one fresh runner and page 5 on another
+  # fresh runner, then merge the pre-fetched snapshots into the cached DB in
+  # the build job. This keeps every runner's request count below the limit
+  # while still using Oricon's official pages.
   oricon:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -34,7 +35,7 @@ jobs:
           python-version: "3.11"
       - name: Fetch Oricon ${{ matrix.code }}
         env:
-          ORICON_PAGES: "5"
+          ORICON_PAGES: "4"
           ORICON_WORKERS: "1"
           ORICON_MIN_INTERVAL: "6"
           ORICON_RETRIES: "5"
@@ -48,8 +49,34 @@ jobs:
           path: oricon-snapshots/${{ matrix.code }}.json
           if-no-files-found: error
 
+  oricon-tail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [js, ja, dis, st, cos, coa]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch Oricon ${{ matrix.code }} tail (page 5)
+        env:
+          ORICON_WORKERS: "1"
+          ORICON_MIN_INTERVAL: "6"
+          ORICON_RETRIES: "5"
+          SAVE_RAW: "false"
+        run: python -X utf8 scripts/fetch_oricon_tail.py ${{ matrix.code }} oricon-snapshots/${{ matrix.code }}-tail.json
+      - name: Upload Oricon ${{ matrix.code }} tail artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oricon-tail-${{ matrix.code }}
+          path: oricon-snapshots/${{ matrix.code }}-tail.json
+          if-no-files-found: error
+
   build:
-    needs: oricon
+    needs: [oricon, oricon-tail]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20

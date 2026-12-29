@@ -18,7 +18,7 @@
 | **Oricon 周间流媒体榜** | `/rank/st/w/` | 1–50 名：再生数（回）、配信开始日 | 同上 |
 | **Oricon 周间合算单曲榜** | `/rank/cos/w/` | 1–50 名：换算销量ポイント（PT） | 同上 |
 | **Oricon 周间合算专辑榜** | `/rank/coa/w/` | 1–50 名：换算销量ポイント（PT） | 同上 |
-| **Oricon 分页** | `/rank/{code}/w/{week_date}/p/{page}/` | 每页 10 条，补充第 11 名之后 | 自动从首页发现分页；本机默认并发 2 线程、请求间隔 ≥1 秒、最多 5 页；GitHub Actions 每榜独立 job，最多 5 页、单线程、间隔 6 秒 |
+| **Oricon 分页** | `/rank/{code}/w/{week_date}/p/{page}/` | 每页 10 条，补充第 11 名之后 | 自动从首页发现分页；本机默认并发 2 线程、请求间隔 ≥1 秒、最多 5 页；GitHub Actions 每榜两个独立 runner：主体抓前 4 页、尾部补第 5 页，单线程、间隔 6 秒 |
 | **SME 官方新闻稿** | `https://www.sme.co.jp/pressrelease/news/` | 标题、日期、公司名、详情 URL、正文摘要 | 详情页解析 `<main>` 下段落；最近 8 篇抓正文 |
 | **SME 人事・组织公告** | `https://www.sme.co.jp/pressrelease/information/` | 日期、公司名、PDF 链接、标题 | 解析 `.noticeList__item`；PDF 存量档，不自动下载解析（标题+公司已入库） |
 | **PR TIMES** | `https://prtimes.jp/index.rdf` | 通用 RDF 中标题/公司/摘要含索尼关键词的发布 | 当前每日 feed 约 200 条；有些天没有索尼相关条目，因此条数可能为 0（正常） |
@@ -37,8 +37,8 @@
 - 每次响应保存到 `data/raw/{source}/{日期}_{内容hash}.html|xml`（可用 `SAVE_RAW=false` 关闭）。解析器更新后可以从 raw 重放。
 
 ### 2.2 Oricon 的限流与网络
-- Oricon 对短时间内来自同一 IP 的请求会返回 **HTTP 429**。本机默认：并发 2、全局请求间隔 1 秒、每页重试 4 次、榜单之间间隔 1.5 秒；可用 `ORICON_WORKERS` / `ORICON_MIN_INTERVAL` / `ORICON_RETRIES` / `ORICON_CHART_PAUSE` / `ORICON_CHARTS` 调整。**GitHub Actions 实测同一 runner 约 4–5 次请求后即开始 429，单纯放慢单 runner 无法解决**，因此云端采用六榜单独立 job：`js/ja/dis/st/cos/coa` 各用一个新的 `ubuntu-latest` runner（独立出口 IP），每榜最多 5 页（前 50）、`ORICON_WORKERS=1`、`ORICON_MIN_INTERVAL=6`。采集脚本 `scripts/fetch_oricon_artifact.py` 把每榜快照写成 JSON 并上传 artifact；`build` job 的 `scripts/merge_oricon_artifacts.py` 将它们合并进训练库，随后每日采集以 `ORICON_CHARTS=none` 运行，避免同一 job 再请求 Oricon。
-- 在中国大陆部分网络下，`www.oricon.co.jp` 可能被解析到异常地址或超时；开启 VPN / 使用代理可恢复。GitHub Actions 上即使采用独立 runner，某个榜第 5 页仍可能被限流：此时保留前 4 页（40 条）并记录 `page_errors`，榜单 job 仍上传 artifact；某个榜单 job 完全失败或 artifact 缺失时，合并脚本记录 `error` 并继续，其它榜单、其它数据源与站点部署不受影响。数据源页会如实记录，不会伪造数据。
+- Oricon 对短时间内来自同一 IP 的请求会返回 **HTTP 429**。本机默认：并发 2、全局请求间隔 1 秒、每页重试 4 次、榜单之间间隔 1.5 秒；可用 `ORICON_WORKERS` / `ORICON_MIN_INTERVAL` / `ORICON_RETRIES` / `ORICON_CHART_PAUSE` / `ORICON_CHARTS` 调整。**GitHub Actions 实测同一 runner 约 4–5 次请求后即开始 429，单纯放慢单 runner 无法解决**，因此云端采用六榜单 × 两段独立 job：`js/ja/dis/st/cos/coa` 每个榜的主体 job 用一个新的 `ubuntu-latest` runner 抓前 4 页（`ORICON_PAGES=4`、`ORICON_WORKERS=1`、`ORICON_MIN_INTERVAL=6`）；尾部 job 用另一个新 runner 只补第 5 页（先请求第 1 页取得周日期，再请求第 5 页，最多 2 次请求）。`scripts/fetch_oricon_artifact.py` 与 `scripts/fetch_oricon_tail.py` 分别写出主体和尾部 JSON artifact；`build` job 的 `scripts/merge_oricon_artifacts.py` 按排名去重合并，随后每日采集以 `ORICON_CHARTS=none` 运行，避免同一 job 再请求 Oricon。
+- 在中国大陆部分网络下，`www.oricon.co.jp` 可能被解析到异常地址或超时；开启 VPN / 使用代理可恢复。GitHub Actions 上主体 job 的前 4 页稳定保底 40 条；尾部 job 若第 5 页仍被限流或 artifact 缺失，合并脚本保留前 4 页并记录 `page_errors`，主体 job 仍上传 artifact。某个榜单主体 job 完全失败或 artifact 缺失时，合并脚本记录 `error` 并继续，其它榜单、其它数据源与站点部署不受影响。数据源页会如实记录，不会伪造数据。
 - Oricon 页面均为周榜（默认最新周；周次从 canonical URL `/rank/{code}/w/YYYY-MM-DD/` 提取）。每页 10 条，代码自动发现最大分页并按 `ORICON_PAGES` 截断（默认 5 → 前 50；实际在榜不足则更少，例如本周专辑榜 44 条）。
 
 ### 2.3 事件归并（`app/events.py`）
