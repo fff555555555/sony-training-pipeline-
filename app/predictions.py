@@ -39,7 +39,7 @@ CATEGORIES = {
 }
 STATUS_LABELS = {
     "open": "进行中", "hit": "命中", "partial": "部分命中", "miss": "未命中",
-    "unverifiable": "无法验证", "expired": "已过期",
+    "expected_not_happened": "预期未发生", "unverifiable": "无法验证", "expired": "已过期",
 }
 BASIS_TAGS = ["TikTok/短视频", "电台", "电视/媒体", "流媒体/歌单", "粉丝购买/实体", "tie-up/IP", "现场/巡演", "其他"]
 LAYERS = {"instant": "即时信号", "weekly": "周榜", "monthly": "月度", "quarterly": "季度"}
@@ -327,6 +327,9 @@ def create_prediction(conn: sqlite3.Connection, data: dict[str, Any], now: datet
     basis = str(data.get("basis") or "").strip()
     if not basis:
         raise ValueError("basis（当时的依据）不能为空")
+    counter_argument = str(data.get("counter_argument") or "").strip()
+    if not counter_argument:
+        raise ValueError("counter_argument（反方一句）不能为空：每条预测都要写下它可能错在哪里")
     raw_tags = data.get("basis_tags") or []
     if isinstance(raw_tags, str):
         raw_tags = [raw_tags]
@@ -347,15 +350,15 @@ def create_prediction(conn: sqlite3.Connection, data: dict[str, Any], now: datet
     conn.execute(
         """
         INSERT INTO predictions(prediction_id, created_at, created_date, category, target, artist, title, claim, direction,
-            threshold, time_window, check_after, check_until, confidence, basis, basis_tags_json, falsifiable_if,
+            threshold, time_window, check_after, check_until, confidence, basis, basis_tags_json, falsifiable_if, counter_argument,
             sources_json, status, baseline_week_date, stance, basis_grade, baseline_rule, baseline_prediction,
             shadow_json, updated_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """,
         (
             pid, created_at, date_str, category, target, artist, title, claim, str(data.get("direction") or ""),
             threshold, time_window, check_after, check_until, confidence, basis,
-            json.dumps(tags, ensure_ascii=False), falsifiable_if,
+            json.dumps(tags, ensure_ascii=False), falsifiable_if, counter_argument,
             json.dumps(sources, ensure_ascii=False), "open", baseline_week_date, stance, basis_grade,
             baseline_rule, baseline_prediction or "", "{}", now_iso(),
         ),
@@ -394,6 +397,8 @@ def _ja_reflection(pred: dict[str, Any], status: str) -> str:
         return f"今回の予測は一部当たりました。{basis}は有効でしたが、条件を厳しく見る必要があります。次回は確信度を調整してから判断します。"
     if status == "miss":
         return f"今回の予測は外れました。{basis}だけでは不十分で、追加の根拠を確認できていなかったことが原因だと考えています。次回は確信度を下げてから判断します。"
+    if status == "expected_not_happened":
+        return "今回の予測は実現しませんでした。期待していた出来事が起こらなかった理由を、予算・日程・戦略のどこかに分けて考え直したいと思います。"
     if status == "expired":
         return "今回の予測は期限内に検証できませんでした。次回は検証可能なデータと期限を先に決めてから判断したいと思います。"
     return f"今回の予測は検証できませんでした。次回は証拠の種類と確認先を先に決めてから判断したいと思います。根拠の等級は{grade}でした。"
@@ -408,22 +413,24 @@ def _add_callback(conn: sqlite3.Connection, pid: str, date_str: str, kind: str, 
 
 def _finalize(conn: sqlite3.Connection, pred: dict[str, Any], *, status: str, outcome_summary: str,
               difference: str, next_time: str, evidence: list[dict[str, Any]], resolved_by: str,
-              date_str: str, grade_reflection: str = "") -> dict[str, Any]:
+              date_str: str, grade_reflection: str = "", one_change: str = "") -> dict[str, Any]:
     resolved_at = now_iso()
+    one_change = str(one_change or "").strip() or next_time
     followups = _followups(pred, status)
     ja = _ja_reflection(pred, status)
     conn.execute(
         """
-        UPDATE predictions SET status=?, resolved_at=?, outcome_summary=?, difference=?, next_time=?,
+        UPDATE predictions SET status=?, resolved_at=?, outcome_summary=?, difference=?, next_time=?, one_change=?,
             evidence_json=?, followups_json=?, resolved_by=?, updated_at=? WHERE prediction_id=?
         """,
-        (status, resolved_at, outcome_summary, difference, next_time, json.dumps(evidence, ensure_ascii=False),
+        (status, resolved_at, outcome_summary, difference, next_time, one_change, json.dumps(evidence, ensure_ascii=False),
          json.dumps(followups, ensure_ascii=False), resolved_by, now_iso(), pred["prediction_id"]),
     )
     payload = {
         "status": status, "status_label": STATUS_LABELS.get(status, status), "outcome_summary": outcome_summary,
         "difference": difference, "next_time": next_time, "evidence": evidence, "followups": followups,
-        "ja_reflection": ja, "grade_reflection": grade_reflection, "resolved_by": resolved_by, "resolved_at": resolved_at,
+        "ja_reflection": ja, "grade_reflection": grade_reflection, "one_change": one_change,
+        "resolved_by": resolved_by, "resolved_at": resolved_at,
     }
     _add_callback(conn, pred["prediction_id"], date_str, "resolution", payload)
     return _get_prediction(conn, pred["prediction_id"]) or {}
@@ -432,8 +439,9 @@ def _finalize(conn: sqlite3.Connection, pred: dict[str, Any], *, status: str, ou
 def _finalize_horizon(conn: sqlite3.Connection, pred: dict[str, Any], h: dict[str, Any], *, status: str,
                       outcome_summary: str, difference: str, next_time: str,
                       evidence: list[dict[str, Any]], resolved_by: str, date_str: str,
-                      grade_reflection: str = "") -> dict[str, Any]:
+                      grade_reflection: str = "", one_change: str = "") -> dict[str, Any]:
     resolved_at = now_iso()
+    one_change = str(one_change or "").strip() or next_time
     ja = _ja_reflection(pred, status)
     conn.execute(
         "UPDATE prediction_horizons SET status=?, resolved_at=?, outcome_summary=?, difference=?, next_time=?, evidence_json=?, resolved_by=?, updated_at=? "
@@ -445,7 +453,8 @@ def _finalize_horizon(conn: sqlite3.Connection, pred: dict[str, Any], h: dict[st
         "layer": h["layer"], "layer_label": h.get("label") or LAYERS.get(h["layer"], h["layer"]),
         "status": status, "status_label": STATUS_LABELS.get(status, status), "outcome_summary": outcome_summary,
         "difference": difference, "next_time": next_time, "evidence": evidence, "ja_reflection": ja,
-        "grade_reflection": grade_reflection, "resolved_by": resolved_by, "resolved_at": resolved_at,
+        "grade_reflection": grade_reflection, "one_change": one_change,
+        "resolved_by": resolved_by, "resolved_at": resolved_at,
     }
     _add_callback(conn, pred["prediction_id"], date_str, f"horizon_resolution:{h['layer']}", payload)
     row = conn.execute("SELECT * FROM prediction_horizons WHERE prediction_id=? AND layer=?", (pred["prediction_id"], h["layer"])).fetchone()
@@ -629,8 +638,8 @@ def resolve_prediction_manual(
     if pred["status"] != "open":
         raise ValueError("这条预测已经回执，不能重复判定")
     status = str(data.get("status") or "")
-    if status not in ("hit", "partial", "miss", "unverifiable", "expired"):
-        raise ValueError("status 只能是 hit / partial / miss / unverifiable / expired")
+    if status not in ("hit", "partial", "miss", "expected_not_happened", "unverifiable", "expired"):
+        raise ValueError("status 只能是 hit / partial / miss / expected_not_happened / unverifiable / expired")
     if not str(data.get("outcome_summary") or "").strip():
         raise ValueError("outcome_summary（后来实际发生了什么）不能为空：回执要写事实，而不是只选一个状态")
     if not str(data.get("difference") or "").strip():
@@ -648,6 +657,7 @@ def resolve_prediction_manual(
         difference=str(data.get("difference") or "").strip(), next_time=str(data.get("next_time") or "").strip(),
         evidence=evidence, resolved_by="manual", date_str=today,
         grade_reflection=str(data.get("grade_reflection") or "").strip(),
+        one_change=str(data.get("one_change") or "").strip(),
     )
     conn.commit()
     return resolved
@@ -665,8 +675,8 @@ def resolve_horizon_manual(
     if h["status"] != "open":
         raise ValueError("这一层已经回执，不能重复判定")
     status = str(data.get("status") or "")
-    if status not in ("hit", "partial", "miss", "unverifiable", "expired"):
-        raise ValueError("status 只能是 hit / partial / miss / unverifiable / expired")
+    if status not in ("hit", "partial", "miss", "expected_not_happened", "unverifiable", "expired"):
+        raise ValueError("status 只能是 hit / partial / miss / expected_not_happened / unverifiable / expired")
     if not str(data.get("outcome_summary") or "").strip():
         raise ValueError("outcome_summary（这一层的实际事实）不能为空")
     if not str(data.get("difference") or "").strip():
@@ -683,6 +693,7 @@ def resolve_horizon_manual(
         difference=str(data.get("difference") or "").strip(), next_time=str(data.get("next_time") or "").strip(),
         evidence=evidence, resolved_by="manual", date_str=today or settings.today().isoformat(),
         grade_reflection=str(data.get("grade_reflection") or "").strip(),
+        one_change=str(data.get("one_change") or "").strip(),
     )
     conn.commit()
     return resolved
@@ -765,11 +776,11 @@ def enriched_callbacks(conn: sqlite3.Connection, date_str: str | None = None, li
 
 
 def _rate(items: list[dict[str, Any]]) -> dict[str, Any]:
-    eligible = [p for p in items if p["status"] in ("hit", "partial", "miss")]
+    eligible = [p for p in items if p["status"] in ("hit", "partial", "miss", "expected_not_happened")]
     n = len(eligible)
     hit = sum(1 for p in eligible if p["status"] == "hit")
     partial = sum(1 for p in eligible if p["status"] == "partial")
-    miss = sum(1 for p in eligible if p["status"] == "miss")
+    miss = sum(1 for p in eligible if p["status"] in ("miss", "expected_not_happened"))
     avg_conf = round(sum(float(p.get("confidence") or 0) for p in eligible) / n, 3) if n else None
     adjusted = round((hit + 0.5 * partial) / n, 3) if n else None
     return {"total": len(items), "eligible": n, "hit": hit, "partial": partial, "miss": miss,
@@ -789,11 +800,11 @@ def _shadow_status(status: str) -> str | None:
 
 
 def _horizon_stats(items: list[dict[str, Any]]) -> dict[str, Any]:
-    eligible = [x for x in items if x["status"] in ("hit", "partial", "miss")]
+    eligible = [x for x in items if x["status"] in ("hit", "partial", "miss", "expected_not_happened")]
     n = len(eligible)
     hit = sum(1 for x in eligible if x["status"] == "hit")
     partial = sum(1 for x in eligible if x["status"] == "partial")
-    miss = sum(1 for x in eligible if x["status"] == "miss")
+    miss = sum(1 for x in eligible if x["status"] in ("miss", "expected_not_happened"))
     return {"total": len(items), "eligible": n, "hit": hit, "partial": partial, "miss": miss,
             "strict_hit_rate": round(hit / n, 3) if n else None,
             "adjusted_hit_rate": round((hit + 0.5 * partial) / n, 3) if n else None,
@@ -807,7 +818,7 @@ def calibration_report(conn: sqlite3.Connection, month: str | None = None) -> di
     if month and month != "all":
         rows = [p for p in rows if (p.get("created_date") or "")[:7] == month]
     stats = {"total": len(rows)}
-    for st in ("open", "hit", "partial", "miss", "unverifiable", "expired"):
+    for st in ("open", "hit", "partial", "miss", "expected_not_happened", "unverifiable", "expired"):
         stats[st] = sum(1 for p in rows if p["status"] == st)
     base = _rate(rows)
     stats.update({k: v for k, v in base.items() if k not in stats})

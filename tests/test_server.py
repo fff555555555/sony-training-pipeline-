@@ -143,7 +143,8 @@ class ServerTests(unittest.TestCase):
             "category": "release_push", "target": "API《Test Song》", "claim": "首周进入流媒体前 50",
             "direction": "up", "threshold": "", "confidence": 0.6, "basis": "粉丝购买 / 实体 + 短视频",
             "basis_tags": ["粉丝购买/实体", "TikTok/短视频"],
-            "falsifiable_if": "未进入前 50", "check_after": "2027-01-05", "sources": ["manual"],
+            "falsifiable_if": "未进入前 50", "counter_argument": "反方：实体购买强不代表流媒体会上升。",
+            "check_after": "2027-01-05", "sources": ["manual"],
         }
         status, created = self._post("/api/predictions", payload)
         self.assertEqual(status, 200)
@@ -186,7 +187,8 @@ class ServerTests(unittest.TestCase):
         payload = {
             "category": "label_action", "target": "API Horizon Target", "claim": "半年内不会出现第二弹",
             "confidence": 0.7, "basis": "SNS 热度，无官方后续", "basis_tags": ["其他"],
-            "falsifiable_if": "半年内出现第二弹", "check_after": "2027-01-05", "sources": ["manual"],
+            "falsifiable_if": "半年内出现第二弹", "counter_argument": "反方：第一弹可能只是单次企划，不一定续作。",
+            "check_after": "2027-01-05", "sources": ["manual"],
             "stance": "reverse", "basis_grade": "D", "generate_shadow": False,
             "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2027-02-05", "check_until": "2027-02-12"}],
         }

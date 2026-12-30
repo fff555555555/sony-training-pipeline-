@@ -171,6 +171,22 @@ def render_telegram_html(p: dict[str, Any]) -> str:
         for h in pending_horizon[:3]:
             lines.append(f"{_esc(h.get('label'))} · #{_esc(h.get('prediction_id'))} {_esc(h.get('claim'))}")
         lines.append("")
+    training = p.get("training_public") or p.get("training") or {}
+    vf = training.get("verb_frequency") or {}
+    if vf.get("line"):
+        lines.append("")
+        lines.append("<b>今日训练卡 · 动词词频</b>")
+        lines.append(_esc(vf["line"]))
+    intro = ((training.get("weekly") or {}).get("intro25") or {})
+    if intro.get("questions"):
+        lines.append("")
+        lines.append("<b>本周 25 秒前奏小卡</b>")
+        for q in intro["questions"]:
+            lines.append("・" + _esc(q))
+    checklist = ((training.get("weekly") or {}).get("checklist") or [])
+    if checklist:
+        lines.append("<b>宣发物料清单（8 项）</b>")
+        lines.append(_esc(" / ".join(checklist)))
     lines.append("完整版（含跨榜数据、案例四问与练习输入框）：打开本地站点。")
     return "\n".join(lines)
 

@@ -57,6 +57,7 @@ KIND_WHY = {
     "big_climber": "单周大幅上升往往意味着某个外部变量刚刚发生（tie-up、电视露出、短视频挑战、发行节点）。找到它，比记住排名更重要。",
     "big_drop": "下滑同样有信息量：是宣发周期结束后的自然回落，还是听众被分流？区分两者决定要不要继续投入。",
     "longevity": "长尾是最难复制的部分：它说明作品进入了某种日常使用场景，而不只是发行周的粉丝动员。",
+    "counterintuitive": "排名上升、流媒体却没有同步上升，说明排名的驱动力可能来自发行、曝光或一次性动员，而不是持续收听；先别急着庆祝，先找出哪里不对劲。",
     "cross_chart_gap": "同一个作品在两个榜单差距越大，越说明它的成功高度依赖某一两个渠道——这是判断其可持续性的入口。",
     "sony_momentum": "索尼相关作品进入 TOP5：把作品、宣伝、営業三环这一周的动作放在一起看，是一次完整的案例切片。",
 }
@@ -254,6 +255,23 @@ def _select_event(
 def _event_payload(ev: dict[str, Any], kind: str, eyebrow: str) -> dict[str, Any]:
     sources = ev.get("sources", [])
     primary = sources[0] if sources else {}
+    ordered = sorted(sources, key=lambda s: (s.get("published_at") or ""))
+    earliest = ordered[0] if ordered else {}
+    followups: list[dict[str, Any]] = []
+    seen_sources: set[tuple[str, str]] = set()
+    for s in ordered[1:]:
+        src = str(s.get("source") or "")
+        url = str(s.get("url") or "")
+        if src == str(earliest.get("source") or "") or (src, url) in seen_sources:
+            continue
+        seen_sources.add((src, url))
+        followups.append({
+            "source": src, "source_name": source_display(src),
+            "published_at": s.get("published_at") or "", "url": url,
+            "title": s.get("title") or "", "source_kind": s.get("source_kind") or "media",
+        })
+    official = next((s for s in ordered if s.get("source_kind") == "official"), None)
+    media_source = next((s for s in ordered if s.get("source_kind") == "media"), None)
     bodies: list[str] = []
     for s in sources:
         body = (s.get("body") or "").strip()
@@ -298,6 +316,16 @@ def _event_payload(ev: dict[str, Any], kind: str, eyebrow: str) -> dict[str, Any
         "source_count": len({s.get("source") for s in sources if s.get("source")}),
         "official": bool(ev.get("official")),
         "url": primary.get("url", ""),
+        "first_seen_at": earliest.get("published_at") or ev.get("event_date") or "",
+        "first_source": source_display(earliest.get("source", "")) if earliest else "",
+        "first_url": earliest.get("url", "") if earliest else "",
+        "followups": followups,
+        "official_url": official.get("url", "") if official else "",
+        "official_source": source_display(official.get("source", "")) if official else "",
+        "official_summary": (official.get("summary", "") if official else "")[:700],
+        "media_url": media_source.get("url", "") if media_source else "",
+        "media_source": source_display(media_source.get("source", "")) if media_source else "",
+        "media_summary": (media_source.get("summary", "") if media_source else "")[:700],
         "links": _source_links(ev),
         "original_summary": original_summary[:1500],
         "body": body,
@@ -1001,6 +1029,14 @@ def build_digest(
         # keep human curation intact by default.
         pass
 
+    try:
+        from .training import build_training
+
+        # Public-safe training slots for push / outbox. Personal interview tags
+        # are intentionally excluded; the site builds its own richer copy.
+        payload["training_public"] = build_training(conn, payload, include_personal=False)
+    except Exception:
+        payload["training_public"] = {}
     payload["markdown"] = digest_markdown(payload)
     # persist
     conn.execute(

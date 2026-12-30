@@ -143,7 +143,7 @@
     if (!h || h === 'today') return { name: 'today' };
     const parts = h.split('/').filter(Boolean);
     if (parts[0] === 'issue' && parts[1]) return { name: 'issue', date: parts[1] };
-    const known = ['today', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'weekly', 'archive', 'sources', 'metrics'];
+    const known = ['today', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'weekly', 'archive', 'sources', 'metrics', 'drills'];
     return known.indexOf(parts[0]) >= 0 ? { name: parts[0] } : { name: 'today' };
   }
 
@@ -505,6 +505,7 @@
           (p.editorial && p.editorial.focus ? '<p class="hero-focus">' + esc(p.editorial.focus) + '</p>' : '') +
           '<div class="hero-actions">' +
             '<a class="btn btn-light" href="#/today" data-action="goto" data-target="sec-chart">开始今天的训练 ↓</a>' +
+            '<a class="btn btn-outline-light" href="#/drills">今日训练卡</a>' +
             '<a class="btn btn-outline-light" href="#/archive">往期日报</a>' +
             '<button class="btn btn-outline-light" data-action="print">打印 / 存为 PDF</button>' +
           '</div>' +
@@ -578,7 +579,8 @@
   function kindName(kind) {
     return {
       physical_driven: '实体/流媒体错位', streaming_driven: '流媒体驱动', new_entry_top10: '新进入 TOP10',
-      big_climber: '大幅上升', big_drop: '大幅下滑', longevity: '长尾', cross_chart_gap: '跨榜差距', sony_momentum: '索尼强势'
+      big_climber: '大幅上升', big_drop: '大幅下滑', longevity: '长尾', cross_chart_gap: '跨榜差距', sony_momentum: '索尼强势',
+      counterintuitive: '反常识'
     }[kind] || '榜单变化';
   }
 
@@ -1269,6 +1271,128 @@
     });
   }
 
+  function checklistBlock(date, kind, items) {
+    const log = getLog(date, kind);
+    let selected = [];
+    if (log) {
+      try { selected = JSON.parse(log.content || '{}').checked || []; } catch (e) { selected = []; }
+    }
+    const rows = (items || []).map(function (item) {
+      return '<label class="promo-check"><input type="checkbox" data-checklist-item value="' + attr(item) + '"' + (selected.indexOf(item) >= 0 ? ' checked' : '') + '><span>' + esc(item) + '</span></label>';
+    }).join('');
+    return '<div class="promo-checklist" data-checklist-date="' + attr(date) + '" data-checklist-kind="' + attr(kind) + '">' +
+      '<div class="promo-check-grid">' + rows + '</div>' +
+      '<div class="editor-foot"><span class="char-count">' + selected.length + ' / ' + (items || []).length + ' 项已勾选</span><button class="btn btn-accent btn-sm" type="button" data-action="save-checklist">保存勾选</button></div></div>';
+  }
+
+  function renderDrillsPage() {
+    const t = DATA.training || {};
+    const p = DATA.digest || {};
+    const date = t.date || p.date || DATA.meta.today || '';
+    const weekDate = (DATA.weekly && DATA.weekly.range_start) || date;
+    const se = p.sony_event || {};
+    const ci = t.counterintuitive || {};
+    const vf = t.verb_frequency || {};
+    const ns = t.number_sense || {};
+    const tg = t.tone_gradient || {};
+    const vc = t.verb_collocation || {};
+    const terms = t.term_watch || [];
+    const weekly = t.weekly || {};
+    const intro = weekly.intro25 || {};
+    const obs = weekly.observation || {};
+    const tags = t.interview_tags || {};
+
+    const ciHtml = ci.available && (ci.items || []).length
+      ? ci.items.map(function (x) {
+          return '<div class="drill-row"><strong>' + esc((x.artist || '') + '《' + (x.title || '') + '》') + '</strong>' +
+            '<span>' + esc(x.chart || '') + '：第 ' + esc(x.rank_prev) + ' → ' + esc(x.rank_now) + '（+' + esc(x.rank_delta) + '）｜' +
+            esc(x.stream_metric || '流媒体') + '：' + esc(x.stream_prev) + ' → ' + esc(x.stream_now) + '（' + esc(x.stream_delta) + '）</span>' +
+            '<p>' + esc(x.question || '') + '</p></div>';
+        }).join('') + editorBlock(date, 'counterintuitive', { label: '我的反常识判断', prompt: '排名升了，流媒体没升：这是哪一种热度？', rows: 3, saveLabel: '保存判断', placeholder: '我觉得这更像是……；依据是……；下一步我会查……' })
+      : '<p class="muted small">' + esc(ci.note || '本周暂无连续两周的可对照快照；不硬造信号。') + '</p>';
+    const vfChips = Object.keys(vf.counts || {}).map(function (k) { return '<span class="drill-chip">' + esc(k) + ' × ' + esc(vf.counts[k]) + '</span>'; }).join('');
+    const vfHtml = '<div class="drill-chips">' + vfChips + '</div>' +
+      '<p class="drill-line">' + esc(vf.line || '') + '</p>' +
+      ((vf.sample_titles || []).length ? '<details class="original-box"><summary>看我们统计的 ' + vf.sample_titles.length + ' 条索尼标题</summary><div class="orig-body">' + vf.sample_titles.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div></details>' : '') +
+      editorBlock(date, 'verb_observation', { label: '我的动词观察', prompt: vf.line || '', rows: 2, saveLabel: '保存观察', placeholder: '今天「解禁」多，说明宣发在……；我会用一个动作验证……' });
+
+    const diffHtml = (se.official_url && se.media_url)
+      ? '<div class="drill-compare"><div class="drill-compare-col"><h4>官方稿</h4><a href="' + safeUrl(se.official_url) + '" target="_blank" rel="noopener">' + esc(se.official_source || '官方来源') + ' ↗</a><p>' + esc(se.official_summary || '（打开原始页核对）') + '</p></div>' +
+        '<div class="drill-compare-col"><h4>媒体报道</h4><a href="' + safeUrl(se.media_url) + '" target="_blank" rel="noopener">' + esc(se.media_source || '媒体来源') + ' ↗</a><p>' + esc(se.media_summary || '（打开原始页核对）') + '</p></div></div>' +
+        '<ul class="drill-questions"><li>官方强调什么？</li><li>媒体补了什么？</li><li>媒体没提什么？</li></ul>' +
+        editorBlock(date, 'source_diff', { label: '我的三处差异', prompt: '官方强调什么？媒体补了什么？媒体没提什么？', rows: 4, saveLabel: '保存差异', placeholder: '官方强调……；媒体补充……；媒体没有提……' })
+      : '<p class="muted small">今天的事件没有同时抓到官方稿和媒体报道。等双源出现时再对照；现在可以先写一个假设：如果官方稿出现，它最可能强调什么？</p>' +
+        editorBlock(date, 'source_diff', { label: '先写一个双源假设', prompt: '如果官方稿出现，它会强调什么？媒体可能补什么？', rows: 3, saveLabel: '保存假设', placeholder: '官方稿可能强调……；媒体可能补充……' });
+
+    const followups = (se.followups || []).map(function (f) {
+      return '<li><strong>' + esc(f.source_name || f.source || '') + '</strong> · ' + esc(fmtShort(f.published_at) || f.published_at || '') + (f.url ? ' · <a href="' + safeUrl(f.url) + '" target="_blank" rel="noopener">' + esc(f.title || '后续来源') + ' ↗</a>' : '') + '</li>';
+    }).join('');
+    const timelineHtml = '<div class="drill-timeline"><div><span class="drill-time">首发</span><strong>' + esc(se.first_source || '—') + '</strong> · ' + esc(fmtShort(se.first_seen_at) || se.first_seen_at || '—') + (se.first_url ? ' · <a href="' + safeUrl(se.first_url) + '" target="_blank" rel="noopener">原文 ↗</a>' : '') + '</div>' +
+      (followups ? '<div><span class="drill-time">后续补充</span><ul>' + followups + '</ul></div>' : '<div><span class="drill-time">后续补充</span><p class="muted small">目前没有第二个独立来源。</p></div>') + '</div>' +
+      '<p class="muted small">先看时间与来源类型，再判断谁是最早的口供；转载不等于首发。</p>';
+
+    const nsHtml = (ns.items || []).length
+      ? ns.items.map(function (x) { return '<div class="drill-number"><strong>' + esc(x.label || '') + '</strong><span>' + esc(x.value || '') + ' = ' + esc(x.converted || '') + '</span><small>' + esc(x.reference || '') + '</small><p>' + esc(x.question || '') + '</p></div>'; }).join('') +
+        editorBlock(date, 'number_sense', { label: '数字体感', prompt: ns.question || '', rows: 2, saveLabel: '保存体感', placeholder: '这个数字在周榜里大概是……量级，因为……' })
+      : '<p class="muted small">' + esc(ns.question || '今天没有可换算的销量/播放数字。') + '</p>';
+
+    const toneHtml = '<div class="drill-sentence">' + (tg.sentence ? '<span class="pill pill-accent">' + esc(tg.level || '') + '</span><p lang="ja">' + esc(tg.sentence) + '</p><small>' + esc(tg.source || '') + '</small>' : '<p class="muted small">今天原文没有命中明显的语气标记；先用右侧四种句型做替换练习。</p>') + '</div>' +
+      '<div class="tone-grid">' + (tg.patterns || []).map(function (x) { return '<div class="tone-card"><span class="tone-level">' + esc(x.level || '') + '</span><strong lang="ja">' + esc(x.pattern || '') + '</strong><p lang="ja">' + esc(x.example || '') + '</p><small>' + esc(x.note || '') + '</small></div>'; }).join('') + '</div>' +
+      editorBlock(date, 'tone_gradient', { label: '我的语气改写', prompt: '同一个意思，用四种语气各写一句', rows: 3, saveLabel: '保存改写', placeholder: '断定：… / 可能：… / 传闻：… / 官方发表：…' });
+
+    const vcHtml = vc.verb ? '<div class="drill-verb"><span class="pill pill-indigo">' + esc(vc.verb) + '</span><p lang="ja">' + esc(vc.example_jp || '') + '</p><small>' + esc(vc.example_zh || '') + ' · ' + esc(vc.source_type || '') + '</small><p class="muted small">' + esc(vc.source_note || '') + '</p></div>' +
+      editorBlock(date, 'verb_collocation', { label: '换一个对象造句', prompt: vc.verb || '', rows: 2, saveLabel: '保存造句', placeholder: '例：___ が ___ を発表しました。' }) : '<p class="muted small">今天没有匹配到动词搭配卡。</p>';
+
+    const termHtml = terms.map(function (x) {
+      return '<div class="drill-term ' + (x.in_today ? 'is-hit' : '') + '"><div><strong>' + esc(x.label || '') + '</strong>' + (x.in_today ? '<span class="pill pill-ok">今日出现</span>' : '<span class="pill pill-ghost">今日未出现</span>') + '</div><p>' + esc(x.explanation || '') + '</p></div>';
+    }).join('') + editorBlock(date, 'term_check', { label: '用一句话区分', prompt: '今天最容易混的术语是哪一个？它和 X 的区别是……', rows: 2, saveLabel: '保存区分', placeholder: 'タイアップ 是……，CMソング 是……，区别在于……' });
+
+    const introHtml = (intro.questions || []).map(function (q, i) {
+      const kind = ['intro25_identity', 'intro25_hook', 'intro25_reask'][i] || ('intro25_' + i);
+      return '<div class="drill-question"><span class="drill-q-no">0' + (i + 1) + '</span><p>' + esc(q) + '</p></div>' +
+        editorBlock(weekDate, kind, { label: '我的回答', prompt: q, rows: 2, saveLabel: '保存回答', placeholder: '听一遍，按真实感受写……' });
+    }).join('');
+    const obsPrompts = obs.prompts || [];
+    const obsKinds = ['observe_seen', 'observe_stop', 'observe_change'];
+    const obsHtml = obsPrompts.map(function (q, i) {
+      return '<div class="drill-question"><span class="drill-q-no">0' + (i + 1) + '</span><p>' + esc(q) + '</p></div>' +
+        editorBlock(weekDate, obsKinds[i] || ('observe_' + i), { label: '现场观察', prompt: q, rows: 2, saveLabel: '保存观察', placeholder: '只写一个具体细节……' });
+    }).join('');
+    const orgRows = (weekly.org_tracking || []).map(function (x) { return '<li><strong>' + esc(x.title || '') + '</strong><span>' + esc(x.event_date || '') + ' · ' + esc(x.event_type || '') + '</span></li>'; }).join('');
+    const tagCounts = (tags.counts || []).map(function (x) { return '<span class="drill-chip">' + esc(x.tag) + ' × ' + esc(x.count) + '</span>'; }).join('');
+    const tagSamples = (tags.samples || []).slice(0, 6).map(function (x) { return '<li><span class="pill pill-ghost">' + esc(x.tag) + '</span> ' + esc(x.excerpt || '') + '</li>'; }).join('');
+    const tagHtml = tags.available ? ('<div class="drill-chips">' + tagCounts + '</div>' + (tagSamples ? '<ul class="drill-tag-samples">' + tagSamples + '</ul>' : '') + '<p class="muted small">' + esc(tags.note || '') + '</p>') : '<p class="muted small">' + (DATA.meta.public_mode ? '公开版不显示个人素材标签；在本地版可看到按关键词候选的月度计数。' : '本月还没有可打标签的练习或预测记录。') + '</p>';
+
+    const card = function (id, kicker, title, body) {
+      return '<article class="card drill-card" id="' + attr(id) + '"><div class="drill-kicker">' + esc(kicker) + '</div><h3 class="kc-title">' + esc(title) + '</h3>' + body + '</article>';
+    };
+
+    return '<div class="page">' +
+      pageHead('DRILLS', '训练卡', '把「看新闻」变成「看见不对」', '每日卡 / 每周卡 / 每月卡：反常识信号、25秒前奏、动词词频、双源差异、发布时间线、清单、语气梯度、搭配、术语、数字与组织变动。', '卡') +
+      '<div class="drill-section"><div class="sub-label">每日 · DAILY</div>' +
+        card('drill-counter', '01 反常识信号 · 先看哪里不对劲', '排名升了，流媒体却没升？', ciHtml) +
+        card('drill-verbs', '03 新闻稿动词词频', '今天索尼在用什么动词？', vfHtml) +
+        card('drill-diff', '04 官方稿 vs 媒体报道', '同一事件，谁补了什么、谁没提什么？', diffHtml) +
+        card('drill-timeline', '05 事件时间线', '首发源 → 后续补充', timelineHtml) +
+        card('drill-numbers', '16 数字单位敏感度', '别只说「很多」', nsHtml) +
+        card('drill-tone', '10 日语语气梯度', '不是语法错，是语气错', toneHtml) +
+        card('drill-verb-pair', '11 日语动词搭配', '背搭配，不背孤立单词', vcHtml) +
+        card('drill-terms', '12 术语误用检测', '面试官会从用词判断你是否真的懂', termHtml) +
+      '</div>' +
+      '<div class="drill-section"><div class="sub-label">每周 · WEEKLY</div>' +
+        card('drill-intro25', '02 25秒前奏承诺', '每周选一首新歌，只回答三个问题' + (intro.subject ? ' · 建议对象：' + intro.subject : ''), introHtml) +
+        card('drill-checklist', '06 宣发物料清单', '把「宣发」变成可清点的 8 项动作', checklistBlock(weekDate, 'promo_checklist', weekly.checklist || [])) +
+        card('drill-observe', '14 5分钟现场观察', '一个让你停下来的瞬间', obsHtml) +
+        card('drill-not-happened', '07 未发生事件观察', '预测了却没发生的事，也值得记', editorBlock(weekDate, 'not_happened', { label: '预期会发生但没发生', prompt: '我这周预期会发生、但没有发生的事是……', rows: 3, saveLabel: '保存未发生观察', placeholder: '我原本以为会……；实际没有……；可能是预算 / 档期 / 策略留白……' })) +
+      '</div>' +
+      '<div class="drill-section"><div class="sub-label">每月 · MONTHLY</div>' +
+        card('drill-org', '15 组织变动轻追踪', '谁动了、哪个部门、可能影响什么判断？', '<ul class="drill-org">' + (orgRows || '<li class="muted small">本月暂无符合「人事 / 設立 / 合弁 / 組織」关键词的索尼事件。</li>') + '</ul>') +
+        card('drill-tags', '13 面试素材自动标签', '把真实经历变成可检索的故事', tagHtml) +
+      '</div>' +
+      '<div class="cl-nav"><a class="btn btn-ghost" href="#/today">回到今日日报</a><a class="btn btn-ghost" href="#/predictions">去预测台账写「反方一句」/「预期未发生」→</a><a class="btn btn-ghost" href="#/weekly">去周复盘 →</a></div>' +
+    '</div>';
+  }
+
   // ---------- Weekly page ----------
   function renderWeeklyPage() {
     const w = DATA.weekly;
@@ -1300,6 +1424,7 @@
       pageHead('WEEKLY REVIEW', '周复盘', w.title || '本周企划观察', '把本周的榜单信号、索尼动作、术语与练习收拢成一页——『判断—反馈』的循环在这里闭合。', '周', '<div class="pill pill-ghost">' + esc(w.range_start || '') + ' – ' + esc(w.range_end || '') + '</div><div class="pill ' + (w.status === 'final' ? 'pill-ok' : 'pill-gold') + '">' + (w.status === 'final' ? '已定稿' : '进行中 · 周日自动定稿') + '</div>') +
       statGrid +
       weeklyReverse +
+      '<div class="chart-cta"><div><strong>本周训练卡</strong><span>25秒前奏承诺 · 8项宣发物料清单 · 5分钟现场观察</span></div><a class="btn btn-accent" href="#/drills">打开训练卡 →</a></div>' +
       '<div class="card"><div class="sub-label" style="margin-top:0">本周综述</div><p class="signal-summary" style="margin-top:8px">' + esc(w.summary_zh || '') + '</p>' + (focus ? '<div class="rubric-row">' + focus + '</div>' : '') + '</div>' +
       '<div class="week-section"><h3>本周榜单信号 <span class="ws-en">SIGNALS</span></h3><div class="week-list">' + (sigs || '<div class="empty-box">暂无信号</div>') + '</div></div>' +
       '<div class="week-cols" style="margin-top:26px">' +
@@ -1613,7 +1738,7 @@
   function predStatusClass(status) {
     if (status === 'hit') return 'is-hit';
     if (status === 'partial') return 'is-partial';
-    if (status === 'miss') return 'is-miss';
+    if (status === 'miss' || status === 'expected_not_happened') return 'is-miss';
     if (status === 'open') return 'is-open';
     return 'is-muted';
   }
@@ -1694,7 +1819,7 @@
   function predHorizonResolveBox(pred, h, ledger) {
     if (!h || h.status !== 'open') return '';
     const due = h.is_due || ((h.check_after || '') <= (DATA.meta.today || ''));
-    const statusOpts = ['hit', 'partial', 'miss', 'unverifiable', 'expired'].map(function (s) {
+    const statusOpts = ['hit', 'partial', 'miss', 'expected_not_happened', 'unverifiable', 'expired'].map(function (s) {
       return '<option value="' + s + '">' + esc((ledger.status_labels || {})[s] || s) + '</option>';
     }).join('');
     const gradeOpts = ['A', 'B', 'C', 'D'].map(function (g) {
@@ -1707,6 +1832,7 @@
       '<label class="pf-field pf-span-2"><span>这一层的实际（outcome_summary）<i>*</i></span><textarea name="outcome_summary" rows="2" placeholder="只写这一层的实际数据 / 事实。"></textarea></label>' +
       '<label class="pf-field pf-span-2"><span>与主判断的差异 / 归因<i>*</i></span><textarea name="difference" rows="2" placeholder="例如：周榜 miss，但月度累计 hit——哪一层先对、哪一层后错？"></textarea></label>' +
       '<label class="pf-field pf-span-2"><span>这一层下次可改<i>*</i></span><textarea name="next_time" rows="2" placeholder="下一注在这一层要怎么改？"></textarea></label>' +
+      '<label class="pf-field pf-span-2"><span>如果重来只改一处（one_change）<i>*</i></span><textarea name="one_change" rows="2" placeholder="例如：我会把周榜权重从 0.6 调到 0.3。"></textarea></label>' +
       '<label class="pf-field pf-span-2"><span>证据文本 / 链接说明（可留空）</span><textarea name="evidence_text" rows="2" placeholder="例：流媒体累计 +18%；https://…"></textarea></label></div>' +
       '<button type="button" class="btn btn-accent btn-sm" data-action="resolve-horizon" data-pred-id="' + attr(pred.prediction_id || '') + '" data-layer="' + attr(h.layer || '') + '">写入这一层回执</button></details>';
   }
@@ -1785,10 +1911,12 @@
       '<div class="pr-head"><div><span class="pr-eyebrow">预测回执 · RECEIPT</span><span class="pr-id">#' + esc(pred.prediction_id || '') + '</span></div><span class="pill pred-status ' + cls + '">' + esc(cb.status_label || pred.status_label || '') + '</span></div>' +
       '<div class="pr-meta"><span class="pill pill-ghost">' + esc(pred.created_date || '') + '</span><span class="pill pill-ghost">' + esc(pred.category_label || '') + '</span>' + stancePill + '<span class="pill pill-ghost">置信度 ' + esc(pct(pred.confidence)) + '</span>' + predGradeTag(pred.basis_grade) + '<span class="pill pill-ghost">' + esc((pred.source_labels || []).join(' / ')) + '</span></div>' +
       '<div class="pr-claim"><span class="map-k">你当时判断</span><p>' + esc(pred.claim || '') + '</p>' + (pred.target ? '<div class="pr-target">对象：' + esc(pred.target) + (pred.threshold ? ' · 阈值：' + esc(pred.threshold) : '') + '</div>' : '') + '</div>' +
+      (pred.counter_argument ? '<div class="pr-counter"><span class="pr-k">反方一句（事前写下）</span><p>' + esc(pred.counter_argument) + '</p></div>' : '') +
       '<div class="pr-two"><div class="pr-field"><span class="pr-k">当时的依据</span><p>' + esc(pred.basis || '') + '</p>' + (tags ? '<div class="pr-tags">' + tags + '</div>' : '') + '</div><div class="pr-field"><span class="pr-k">什么算错（事前写下）</span><p>' + esc(pred.falsifiable_if || '') + '</p></div></div>' +
       '<div class="pr-actual"><span class="map-k">事实回执 · 实际发生了什么</span><p>' + esc(cb.outcome_summary || '') + '</p>' + evidence + '</div>' +
       gradeCheck +
       '<div class="pr-two pr-two-core"><div class="pr-field"><span class="pr-k">差异 / 归因</span><p>' + esc(cb.difference || '') + '</p></div><div class="pr-field"><span class="pr-k">下次可改</span><p>' + esc(cb.next_time || '') + '</p></div></div>' +
+      '<div class="pr-one-change"><span class="pr-k">如果重来，我只改这一处</span><p>' + esc(cb.one_change || pred.one_change || '—') + '</p></div>' +
       predTimeline(pred, DATA.prediction_ledger || {}) +
       shadow +
       (followups ? '<div class="pr-followups"><span class="map-k">下一轮追问 · 让台账滚动起来</span><ol>' + followups + '</ol></div>' : '') +
@@ -1839,6 +1967,7 @@
         '<label class="pf-field pf-span-2"><span>当时的依据（basis）<i>*</i></span><textarea name="basis" rows="2" maxlength="1000" placeholder="例：TikTok 使用量上升 + 电台追加 + 新曲初动。"></textarea></label>' +
         '<div class="pf-field pf-span-2"><span>依据标签（用于校准：带哪种信号的预测更准）</span><div class="pf-tags">' + tags + '</div></div>' +
         '<label class="pf-field pf-span-2"><span>什么算错（falsifiable_if）<i>*</i></span><textarea name="falsifiable_if" rows="2" maxlength="500" placeholder="例：未进前 20；或流媒体未同步上升。"></textarea></label>' +
+        '<label class="pf-field pf-span-2"><span>反方一句（counter_argument）<i>*</i></span><textarea name="counter_argument" rows="2" maxlength="500" placeholder="反方：TikTok 热度可能只是短期挑战，不会传导到周榜。"></textarea><small>每条预测都必须写下它可能错在哪里；回执时会看反方有没有说对。</small></label>' +
         '<label class="pf-check pf-span-2"><input type="checkbox" name="generate_shadow" checked><span><strong>同时生成影子反方</strong><small>让 LLM / 规则反方给出一条相反判断；你不需要同意它，月底看谁更准。</small></span></label>' +
         '<fieldset class="pf-horizons pf-span-2"><legend>多时间尺度回执（可选） · 主回执之外的追加层</legend><p class="pf-horizon-note">即时信号看 TikTok / 电台 / 新报道；月度看流媒体累计、实体销量；季度看年度榜 / 专辑带动。主回执通常承担周榜。每一层独立回执，可以「周榜 miss、月度 hit」。</p>' + horizonRows + '</fieldset>' +
         '<div class="pf-submit"><button type="button" class="btn btn-accent" data-action="create-prediction">登记并进入台账</button><span class="muted small">登记后每天自动扫描；榜单到期自动回执，新闻 / 人工待到期待确认。只有证据，不做无根据判定。</span></div>' +
@@ -1912,7 +2041,7 @@
         return '<a href="' + safeUrl(a.url) + '" target="_blank" rel="noopener">' + esc(a.title || '') + '</a>';
       }).join(' / ') + '</li>';
     }).join('');
-    const statusOpts = ['hit', 'partial', 'miss', 'unverifiable', 'expired'].map(function (s) {
+    const statusOpts = ['hit', 'partial', 'miss', 'expected_not_happened', 'unverifiable', 'expired'].map(function (s) {
       return '<option value="' + s + '">' + esc((ledger.status_labels || {})[s] || s) + '</option>';
     }).join('');
     const gradeOpts = ['A', 'B', 'C', 'D'].map(function (g) {
@@ -1926,6 +2055,7 @@
       '<p class="poc-claim">' + esc(p.claim || '') + '</p>' +
       '<div class="poc-meta"><span>对象：' + esc(p.target || '') + '</span>' + (p.threshold ? '<span>阈值：' + esc(p.threshold) + '</span>' : '') + '<span>置信度：' + esc(pct(p.confidence)) + '</span>' + stancePill + predGradeTag(p.basis_grade) + '<span>验证源：' + esc((p.source_labels || []).join(' / ')) + '</span><span>验证日：' + esc(p.check_after || '') + (p.check_until ? '（最晚 ' + esc(p.check_until) + '）' : '') + '</span></div>' +
       '<div class="poc-basis"><span class="pr-k">依据</span><p>' + esc(p.basis || '') + '</p>' + (tags ? '<div class="pr-tags">' + tags + '</div>' : '') + '<span class="pr-k">什么算错</span><p>' + esc(p.falsifiable_if || '') + '</p></div>' +
+      (p.counter_argument ? '<div class="poc-counter"><span class="pr-k">反方一句</span><p>' + esc(p.counter_argument) + '</p></div>' : '') +
       predTimeline(p, ledger) +
       shadow +
       (sig ? '<div class="poc-signals"><span class="map-k">相关信号（轻提醒，未判定）</span><ul>' + sig + '</ul></div>' : '') +
@@ -1937,6 +2067,7 @@
         '<label class="pf-field pf-span-2"><span>实际发生了什么（outcome_summary）<i>*</i></span><textarea name="outcome_summary" rows="2" placeholder="只写事实与数据，不写猜测。"></textarea></label>' +
         '<label class="pf-field pf-span-2"><span>差异 / 归因（difference）<i>*</i></span><textarea name="difference" rows="2" placeholder="你当时高估 / 低估了什么？判断与事实的差距在哪里？"></textarea></label>' +
         '<label class="pf-field pf-span-2"><span>下次可改（next_time）<i>*</i></span><textarea name="next_time" rows="2" placeholder="下一次同类判断，你会改哪个条件或置信度？"></textarea></label>' +
+        '<label class="pf-field pf-span-2"><span>如果重来只改一处（one_change）<i>*</i></span><textarea name="one_change" rows="2" placeholder="例如：我会把电台追加从 0.2 调到 0.4。"></textarea></label>' +
         '<label class="pf-field pf-span-2"><span>证据文本 / 链接说明（可留空）</span><textarea name="evidence_text" rows="2" placeholder="例：Billboard Japan 2027-01-05 周榜第 23 位；https://…"></textarea></label></div>' +
         '<button type="button" class="btn btn-accent btn-sm" data-action="resolve-prediction" data-pred-id="' + attr(p.prediction_id || '') + '">写入回执并校准</button>' +
       '</details>' +
@@ -2220,6 +2351,7 @@
       time_window: formField(form, 'time_window'), check_after: formField(form, 'check_after'),
       check_until: formField(form, 'check_until'), confidence: confidence,
       basis: formField(form, 'basis'), basis_tags: tags, falsifiable_if: formField(form, 'falsifiable_if'),
+      counter_argument: formField(form, 'counter_argument'),
       sources: [formField(form, 'source')], stance: formField(form, 'stance') || 'forward',
       basis_grade: formField(form, 'basis_grade') || 'C', horizons: horizons,
       generate_shadow: !!form.querySelector('[name="generate_shadow"]:checked'), shadow_use_ai: true
@@ -2229,6 +2361,7 @@
     if (!payload.check_after) { toast('请填写验证日期（check_after）'); return; }
     if (!payload.basis) { toast('请填写当时的依据（basis）'); return; }
     if (!payload.falsifiable_if) { toast('请填写什么算错（falsifiable_if）'); return; }
+    if (!payload.counter_argument) { toast('请填写反方一句（counter_argument）'); return; }
     if (btn) { btn.disabled = true; btn.textContent = payload.generate_shadow ? '登记并生成影子反方…' : '登记中…'; }
     try {
       const r = await api('/api/predictions', payload);
@@ -2247,12 +2380,13 @@
       prediction_id: pid, status: formField(box, 'status'), evidence_grade: formField(box, 'evidence_grade') || 'C',
       grade_reflection: formField(box, 'grade_reflection'),
       outcome_summary: formField(box, 'outcome_summary'), difference: formField(box, 'difference'),
-      next_time: formField(box, 'next_time'), evidence_text: formField(box, 'evidence_text')
+      next_time: formField(box, 'next_time'), one_change: formField(box, 'one_change'), evidence_text: formField(box, 'evidence_text')
     };
     if (!payload.status) { toast('请选择判定结果'); return; }
     if (!payload.outcome_summary) { toast('请写清实际发生了什么'); return; }
     if (!payload.difference) { toast('请写清判断与事实的差异 / 归因'); return; }
     if (!payload.next_time) { toast('请写下一次可改什么'); return; }
+    if (!payload.one_change) { toast('请写下如果重来只改哪一处（one_change）'); return; }
     btn.disabled = true; btn.textContent = '写入中…';
     try {
       await api('/api/predictions/resolve', payload);
@@ -2272,12 +2406,13 @@
       evidence_grade: formField(box, 'evidence_grade') || 'C',
       grade_reflection: formField(box, 'grade_reflection'),
       outcome_summary: formField(box, 'outcome_summary'), difference: formField(box, 'difference'),
-      next_time: formField(box, 'next_time'), evidence_text: formField(box, 'evidence_text')
+      next_time: formField(box, 'next_time'), one_change: formField(box, 'one_change'), evidence_text: formField(box, 'evidence_text')
     };
     if (!payload.status) { toast('请选择这一层的判定'); return; }
     if (!payload.outcome_summary) { toast('请写清这一层的实际事实'); return; }
     if (!payload.difference) { toast('请写清这一层与主判断的差异 / 归因'); return; }
     if (!payload.next_time) { toast('请写下这一层下次可改什么'); return; }
+    if (!payload.one_change) { toast('请写下这一层如果重来只改哪一处'); return; }
     btn.disabled = true; btn.textContent = '写入中…';
     try {
       await api('/api/predictions/resolve-horizon', payload);
@@ -2367,6 +2502,7 @@
       case 'learn': html = renderLearnPage(); title = '学习库'; break;
       case 'dossier': html = renderDossierPage(); title = '企划档案'; break;
       case 'metrics': html = renderMetricsPage(); title = '指标查询'; break;
+      case 'drills': html = renderDrillsPage(); title = '训练卡'; break;
       case 'predictions': html = renderPredictionsPage(); title = '预测回执'; break;
       case 'miss': html = renderMissArchivePage(); title = 'Miss 档案'; break;
       case 'checkins': html = renderCheckinsPage(); title = '每日打卡'; break;
@@ -2515,6 +2651,19 @@
       savePractice(ta.getAttribute('data-date'), ta.getAttribute('data-kind'), ta.getAttribute('data-prompt'), ta.value, meta).then(function () {
         wrap.classList.add('saved'); el.disabled = false; el.textContent = '✓ 已保存';
         setTimeout(function () { el.textContent = '更新保存'; }, 1600);
+      });
+      return;
+    }
+    if (act === 'save-checklist') {
+      const wrap = el.closest('.promo-checklist'); if (!wrap) return;
+      const date = wrap.getAttribute('data-checklist-date') || '';
+      const kind = wrap.getAttribute('data-checklist-kind') || 'promo_checklist';
+      const checked = Array.from(wrap.querySelectorAll('input[data-checklist-item]:checked')).map(function (x) { return x.value; });
+      el.disabled = true; el.textContent = '保存中…';
+      savePractice(date, kind, '宣发物料 checklist', JSON.stringify({ checked: checked }), { source: 'promo_checklist' }).then(function () {
+        el.disabled = false; el.textContent = '已保存';
+        const count = wrap.querySelector('.char-count'); if (count) count.textContent = checked.length + ' / ' + wrap.querySelectorAll('input[data-checklist-item]').length + ' 项已勾选';
+        setTimeout(function () { el.textContent = '更新勾选'; }, 1500);
       });
       return;
     }

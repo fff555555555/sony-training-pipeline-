@@ -26,6 +26,7 @@ def _payload(**overrides):
         "basis": "TikTok 使用量上升 + 电台追加",
         "basis_tags": ["TikTok/短视频", "电台"],
         "falsifiable_if": "未进前 10，或流媒体未同步上升",
+        "counter_argument": "反方：TikTok 热度可能只是短期挑战，不一定传导到周榜。",
         "sources": ["billboard_japan:hot100"],
     }
     data.update(overrides)
@@ -199,6 +200,7 @@ class PredictionTests(unittest.TestCase):
         # Missing falsifiability / basis must fail loudly: otherwise the record cannot be receipted.
         for patch in (
             {"falsifiable_if": ""},
+            {"counter_argument": ""},
             {"basis": ""},
             {"threshold": "很好听"},
             {"confidence": 1.5},
@@ -226,6 +228,27 @@ class PredictionTests(unittest.TestCase):
         row = self.conn.execute("SELECT status FROM predictions WHERE prediction_id=?", (miss["prediction_id"],)).fetchone()
         self.assertEqual(row["status"], "open")
         self.assertEqual(miss["prediction_id"], "2026-12-29-002")
+
+    def test_expected_not_happened_and_one_change(self):
+        pred = predictions.create_prediction(self.conn, _payload(), now=NOW)
+        self.assertIn("反方", pred["counter_argument"])
+        resolved = predictions.resolve_prediction_manual(
+            self.conn,
+            pred["prediction_id"],
+            {
+                "status": "expected_not_happened",
+                "outcome_summary": "到了验证日，追加公演仍然没有公布。",
+                "difference": "把粉丝需求当成了预算和档期已经确定的证据。",
+                "next_time": "下次先核对场馆档期与主办方预算。",
+                "one_change": "我会把场馆档期权重从 0.2 调到 0.5。",
+                "evidence_text": "官方无追加公演公告",
+            },
+        )
+        self.assertEqual(resolved["status"], "expected_not_happened")
+        self.assertEqual(resolved["status_label"], "预期未发生")
+        self.assertEqual(resolved["one_change"], "我会把场馆档期权重从 0.2 调到 0.5。")
+        callbacks = [c for c in predictions.enriched_callbacks(self.conn) if c["kind"] == "resolution"]
+        self.assertEqual(callbacks[0]["payload"]["one_change"], resolved["one_change"])
 
     def test_multi_horizon_layers_continue_after_primary_resolution(self):
         pred = predictions.create_prediction(self.conn, _payload(

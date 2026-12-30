@@ -280,6 +280,36 @@ def rebuild_signals(conn: sqlite3.Connection) -> int:
                 ),
             )
             total += 1
+    # Cross-chart counterintuitive rule: rank up while streaming does not rise.
+    # Kept lazy to avoid a circular import at module load time.
+    try:
+        from .training import counterintuitive
+
+        for item in (counterintuitive(conn).get("items") or [])[:2]:
+            week = item.get("week_date") or ""
+            if not week:
+                continue
+            detail = (
+                f"{item['chart']} 第 {item['rank_prev']} → {item['rank_now']}（上升 {item['rank_delta']}）；"
+                f"{item['stream_metric']} {item['stream_prev']} → {item['stream_now']}（变化 {item['stream_delta']}）。"
+            )
+            headline = f"反常识：{item['artist']}《{item['title']}》排名上升，{item['stream_metric']}却没升"
+            sig = _signal(
+                week, "counterintuitive", "oricon", "js", item["title"], item["artist"],
+                headline, detail, item["question"],
+                {"chart": item["chart"], "rank_prev": item["rank_prev"], "rank_now": item["rank_now"],
+                 "stream_metric": item["stream_metric"], "stream_prev": item["stream_prev"], "stream_now": item["stream_now"]},
+                58,
+            )
+            conn.execute(
+                "INSERT OR IGNORE INTO signals(week_date, kind, source, code, title, artist, headline, detail, question, "
+                "evidence_json, score, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                (sig["week_date"], sig["kind"], sig["source"], sig["code"], sig["title"], sig["artist"],
+                 sig["headline"], sig["detail"], sig["question"], sig["evidence_json"], sig["score"], now_iso()),
+            )
+            total += 1
+    except Exception:
+        pass
     return total
 
 

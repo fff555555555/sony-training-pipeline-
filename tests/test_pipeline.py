@@ -162,6 +162,17 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(items["ticketing"]["status"], "partial")
         self.assertIn("完播", items["completion_rate"]["avoid"])
         self.assertIn("完売", items["ticketing"]["answer_template"])
+        training = data["training"]
+        for key in ("counterintuitive", "verb_frequency", "number_sense", "tone_gradient",
+                    "verb_collocation", "term_watch", "weekly", "interview_tags"):
+            self.assertIn(key, training)
+        self.assertEqual(len(training["weekly"]["checklist"]), 8)
+        self.assertEqual(len(training["weekly"]["intro25"]["questions"]), 3)
+        self.assertEqual(len(training["weekly"]["observation"]["prompts"]), 3)
+        self.assertTrue(training["number_sense"]["items"])
+        self.assertTrue(training["tone_gradient"]["patterns"])
+        self.assertTrue(training["verb_collocation"]["verb"])
+        self.assertEqual(len(training["term_watch"]), 3)
         self.assertEqual(len(data["library"]["jp_terms"]), 70)
         self.assertEqual(len(data["library"]["knowledge_cards"]), 24)
         self.assertEqual(len(data["library"]["exercises"]), 15)
@@ -210,6 +221,7 @@ class PipelineTests(unittest.TestCase):
         secret_pred = predictions.create_prediction(self.conn, {
             "category": "other", "target": "SECRET_TARGET", "claim": "SECRET_PREDICTION",
             "confidence": 0.5, "basis": "SECRET_BASIS", "falsifiable_if": "SECRET_FALSIFIER",
+            "counter_argument": "SECRET_COUNTER",
             "check_after": "2026-12-29", "sources": ["manual"],
             "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2026-12-29"}],
         }, now=datetime(2026, 12, 29, 21, 0))
@@ -234,6 +246,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(data["practice_log"], [])
             self.assertEqual(data["answer_reviews"], [])
             self.assertTrue(data["metric_guide"]["items"])
+            self.assertFalse(data["training"]["interview_tags"]["available"])
             self.assertFalse(data["prediction_ledger"]["available"])
             self.assertEqual(data["prediction_ledger"]["items"], [])
             self.assertEqual(data["prediction_ledger"]["callbacks"], [])
@@ -294,13 +307,15 @@ class PipelineTests(unittest.TestCase):
         due_pred = predictions.create_prediction(self.conn, {
             "category": "tie_up_effect", "target": "NoSignalDueTarget", "claim": "会有一条新的 tie-up 报道",
             "confidence": 0.55, "basis": "电台追加", "basis_tags": ["电台"],
-            "falsifiable_if": "时间窗内没有任何 tie-up 报道", "check_after": "2026-12-29",
+            "falsifiable_if": "时间窗内没有任何 tie-up 报道", "counter_argument": "可能没有 tie-up，只是常规发售。",
+            "check_after": "2026-12-29",
             "check_until": "2027-01-05", "sources": ["news"],
         }, now=datetime(2026, 12, 29, 21, 0))
         resolved_pred = predictions.create_prediction(self.conn, {
             "category": "release_push", "target": "ReceiptApiTarget", "claim": "新曲初动会高于上一作",
             "confidence": 0.6, "basis": "粉丝购买 / 实体", "basis_tags": ["粉丝购买/实体"],
-            "falsifiable_if": "初动低于上一作", "check_after": "2027-01-05", "sources": ["manual"],
+            "falsifiable_if": "初动低于上一作", "counter_argument": "反方：首周粉丝购买可能提前透支后续热度。",
+            "check_after": "2027-01-05", "sources": ["manual"],
         }, now=datetime(2026, 12, 29, 21, 0))
         predictions.resolve_prediction_manual(self.conn, resolved_pred["prediction_id"], {
             "status": "partial", "outcome_summary": "初动持平，但流媒体高于上一作",
@@ -310,7 +325,8 @@ class PipelineTests(unittest.TestCase):
         multi = predictions.create_prediction(self.conn, {
             "category": "chart_rank", "target": "MultiHorizon《Song》", "claim": "周榜前 20，月度流媒体继续向上",
             "confidence": 0.6, "basis": "电台追加", "basis_tags": ["电台"], "threshold": "rank <= 20",
-            "falsifiable_if": "周榜未进前 20", "check_after": "2026-12-29", "sources": ["manual"],
+            "falsifiable_if": "周榜未进前 20", "counter_argument": "反方：周榜可能被实体购买托住，但流媒体不持续。",
+            "check_after": "2026-12-29", "sources": ["manual"],
             "horizons": [{"layer": "monthly", "source": "manual", "check_after": "2027-01-05"}],
         }, now=datetime(2026, 12, 29, 21, 0))
         predictions.resolve_prediction_manual(self.conn, multi["prediction_id"], {

@@ -18,6 +18,7 @@ from .events import events_with_sources
 from .normalize import EVENT_TYPES, normalize_title, notification_music_category, source_display
 from .notifications import build_notifications
 from .signals import signal_candidates
+from .training import build_training
 from .weekly import latest_weekly
 from .outputs import SUPPLY_CHAIN, industry_map, load_output_templates
 
@@ -268,6 +269,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
             for key in ("learned_jp", "learned_knowledge"):
                 # these are curriculum selections, not personal data; keep
                 pass
+    training = build_training(conn, payload, weekly, include_personal=not public_mode)
     readiness = settings.readiness()
     meta = {
         "app_name": "企划训练场",
@@ -301,6 +303,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         "chart_training": build_chart_training(charts),
         "metric_guide": metric_guide,
         "output_templates": output_templates,
+        "training": training,
         "events": _events(conn),
         "signals": signals,
         "notifications": _notifications(conn),
