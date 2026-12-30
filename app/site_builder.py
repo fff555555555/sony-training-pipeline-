@@ -305,6 +305,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         "chart_training": build_chart_training(charts),
         "metric_guide": metric_guide,
         "output_templates": output_templates,
+        "grading_contracts": coaching.grading_contracts(),
         "training": training,
         "achievements": achievements_data,
         "events": _events(conn),
@@ -343,7 +344,7 @@ def build_site(conn: sqlite3.Connection) -> Path:
         shutil.copyfile(template, site / "index.html")
     else:
         (site / "index.html").write_text("<!doctype html><meta charset='utf-8'><title>企划训练场</title><div id='app'>缺少模板</div><script src='assets/data.js'></script>", encoding="utf-8")
-    for name in ("styles.css", "app.js"):
+    for name in ("styles.css", "app.js", "planning.css", "planning-sources.js", "planning-engine.js", "planning.js"):
         src = settings.web_dir / name
         if src.exists():
             shutil.copyfile(src, assets / name)

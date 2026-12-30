@@ -11,12 +11,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import achievements, checkins, coaching, predictions
+from . import achievements, checkins, coaching, planning, predictions
 from .config import settings
 from .db import connect, init_db, now_iso
 from .site_builder import build_site, collect_site_data
 
-MAX_BODY = 200_000
+MAX_BODY = 2_500_000
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -76,6 +76,17 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 conn.close()
             return
+        if path == "/api/planning":
+            conn = connect()
+            try:
+                self._send_json({
+                    "ok": True,
+                    "state": planning.load_state(conn),
+                    "ai_enabled": planning.ai_available(),
+                })
+            finally:
+                conn.close()
+            return
         site = settings.site_dir
         if path in ("/", "/index.html"):
             rel = Path("index.html")
@@ -106,6 +117,17 @@ class Handler(BaseHTTPRequestHandler):
             return
         conn = connect()
         try:
+            if path == "/api/planning":
+                saved = planning.save_state(conn, data.get("state"))
+                self._send_json({"ok": True, **saved, "ai_enabled": planning.ai_available()})
+                return
+            if path == "/api/planning/chat":
+                if data.get("mode") == "event":
+                    result = planning.naturalize_event(str(data.get("draft") or ""), data.get("context"))
+                else:
+                    result = planning.mentor_reply(str(data.get("message") or ""), data.get("context"))
+                self._send_json({"ok": True, **result})
+                return
             if path == "/api/practice":
                 date_str = str(data.get("date") or settings.today().isoformat())
                 kind = str(data.get("kind") or "").strip()[:80]
@@ -157,6 +179,18 @@ class Handler(BaseHTTPRequestHandler):
                     conn,
                     review_id=data.get("id"),
                     fix_note=str(data.get("fix_note") or ""),
+                )
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "review": review})
+                return
+            if path == "/api/review_fix_check":
+                review = coaching.check_fix(
+                    conn,
+                    review_id=data.get("id"),
+                    use_ai=bool(data.get("use_ai", True)),
                 )
                 try:
                     build_site(conn)

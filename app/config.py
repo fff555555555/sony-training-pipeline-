@@ -110,6 +110,11 @@ class Settings:
     )
     ai_timeout: int = field(default_factory=lambda: env_int("LLM_TIMEOUT", 90))
     ai_enabled: bool = field(default_factory=lambda: env_bool("AI_ENABLED", True))
+    # On-demand public web lookup for the mentor. Only the model-authored public
+    # query leaves the server; search results are treated as untrusted reference.
+    web_search_enabled: bool = field(default_factory=lambda: env_bool("WEB_SEARCH_ENABLED", True))
+    web_search_timeout: int = field(default_factory=lambda: max(3, min(20, env_int("WEB_SEARCH_TIMEOUT", 8))))
+    web_search_max_pages: int = field(default_factory=lambda: max(0, min(4, env_int("WEB_SEARCH_MAX_PAGES", 2))))
 
     # Telegram
     telegram_bot_token: str = field(default_factory=lambda: os.getenv("TELEGRAM_BOT_TOKEN", ""))

@@ -88,6 +88,15 @@ class ServerTests(unittest.TestCase):
         self.assertIn("achievements", data["data"])
         self.assertEqual(len(data["data"]["achievements"]["categories"]), 4)
 
+    def test_planning_static_assets_are_built(self):
+        with urllib.request.urlopen(self._url("/"), timeout=10) as r:
+            html = r.read().decode("utf-8")
+        self.assertIn("assets/planning.css", html)
+        for name in ("planning.css", "planning.js", "planning-engine.js", "planning-sources.js"):
+            with urllib.request.urlopen(self._url("/assets/" + name), timeout=10) as r:
+                self.assertEqual(r.status, 200)
+                self.assertGreater(len(r.read()), 1000)
+
     def test_practice_persistence(self):
         status, data = self._post("/api/practice", {"date": "2000-02-02", "kind": "test_note", "prompt": "p", "content": "我的判断", "meta": {"event_url": "https://example.com/x", "source": "test"}})
         self.assertEqual(status, 200)
@@ -147,14 +156,22 @@ class ServerTests(unittest.TestCase):
         self.assertTrue(fixed["ok"])
         self.assertIn("不能直接相加", fixed["review"]["fix_note"])
         self.assertTrue(fixed["review"]["fixed_at"])
+        status, checked = self._post(
+            "/api/review_fix_check",
+            {"id": review["id"], "use_ai": False},
+        )
+        self.assertEqual(status, 200)
+        self.assertFalse(checked["review"]["fix_check"]["available"])
+        self.assertIn("暂不可用", checked["review"]["fix_check"]["message"])
         conn = connect()
         row = conn.execute(
-            "SELECT fix_note, answer FROM answer_reviews WHERE id=?",
+            "SELECT fix_note, answer, fix_check_json FROM answer_reviews WHERE id=?",
             (review["id"],),
         ).fetchone()
         conn.close()
         self.assertIn("不能直接相加", row["fix_note"])
         self.assertIn("776,006", row["answer"])
+        self.assertFalse(json.loads(row["fix_check_json"])["available"])
 
     def test_progress_persistence(self):
         status, data = self._post("/api/progress", {"card_type": "jp", "card_id": "jp-ar", "status": "learned"})
@@ -291,6 +308,51 @@ class ServerTests(unittest.TestCase):
         self.assertTrue(undone["ok"])
         self.assertFalse(undone["ledger"]["checked_today"])
         self.assertEqual(undone["ledger"]["total"], 0)
+
+    def test_planning_state_and_chat_fallback(self):
+        with urllib.request.urlopen(self._url("/api/planning"), timeout=10) as r:
+            initial = json.loads(r.read().decode("utf-8"))
+        self.assertTrue(initial["ok"])
+        self.assertIn("ai_enabled", initial)
+        state = {
+            "meta": {"updatedAt": "2026-12-30T00:00:00.000Z", "revision": 1},
+            "profile": {"directionId": "release", "roleId": "ar", "levelId": "starter", "weeklyHours": 5},
+            "tasks": [{"id": "task-api-1", "title": "API 保存测试"}],
+        }
+        status, saved = self._post("/api/planning", {"state": state})
+        self.assertEqual(status, 200)
+        self.assertTrue(saved["ok"])
+        with urllib.request.urlopen(self._url("/api/planning"), timeout=10) as r:
+            loaded = json.loads(r.read().decode("utf-8"))
+        self.assertEqual(loaded["state"]["tasks"][0]["title"], "API 保存测试")
+        state["meta"]["revision"] = 2
+        state["tasks"][0]["title"] = "第二次保存"
+        self._post("/api/planning", {"state": state})
+        with urllib.request.urlopen(self._url("/api/planning"), timeout=10) as r:
+            loaded = json.loads(r.read().decode("utf-8"))
+        self.assertEqual(loaded["state"]["meta"]["revision"], 2)
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self._post("/api/planning", {"state": []})
+        self.assertEqual(ctx.exception.code, 400)
+        ctx.exception.close()
+        old_enabled, old_key = settings.ai_enabled, settings.ai_api_key
+        try:
+            settings.ai_enabled = False
+            status, chat = self._post("/api/planning/chat", {"message": "下一步做什么？", "context": {"profile": {}}})
+            status_event, event = self._post(
+                "/api/planning/chat",
+                {"mode": "event", "draft": "【客户 · 佐藤】首版提前到 2027-01-06 21:00。", "context": {"profile": {}}},
+            )
+        finally:
+            settings.ai_enabled, settings.ai_api_key = old_enabled, old_key
+        self.assertEqual(status, 200)
+        self.assertTrue(chat["ok"])
+        self.assertFalse(chat["used_ai"])
+        self.assertIsNone(chat["reply"])
+        self.assertEqual(status_event, 200)
+        self.assertTrue(event["ok"])
+        self.assertFalse(event["used_ai"])
+        self.assertIsNone(event["reply"])
 
 
 if __name__ == "__main__":

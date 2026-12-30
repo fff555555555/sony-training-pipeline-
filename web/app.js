@@ -21,6 +21,10 @@
   const LS_THEME = 'aur_theme_v1';
   const LS_NOTIF = 'aur_notif_seen_v1';
   const LS_NOTIF_READ = 'aur_notif_read_v2';
+  const LS_MENTOR_INBOX = 'aur_mentor_inbox_v1';
+  const LS_MENTOR_READ = 'aur_mentor_read_v1';
+  const LS_MENTOR_OPEN = 'aur_mentor_open_v1';
+  const MENTOR_TAGS = { handover: '工作交接', checkin: '进度确认', pressure: '临时变更', demo: '示范' };
   const LS_REVIEWS = 'aur_reviews_v1';
   const LS_TODOS = 'aur_review_todos_v1';
   function readLS(key, fallback) {
@@ -133,10 +137,73 @@
     });
     return n;
   }
+  function sanitizeMentorEntry(it) {
+    if (!it || typeof it.id !== 'string' || !it.id || !MENTOR_TAGS[it.tag]) return null;
+    return {
+      id: it.id.slice(0, 80), tag: it.tag, at: String(it.at || ''),
+      text: String(it.text || '').slice(0, 1600), ai: !!it.ai,
+    };
+  }
+  function initMentorInbox() {
+    const raw = readLS(LS_MENTOR_INBOX, []);
+    if (!Array.isArray(raw)) return [];
+    return raw.map(sanitizeMentorEntry).filter(Boolean)
+      .sort(function (a, b) { return (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0); })
+      .slice(0, 20);
+  }
+  function initMentorRead() {
+    const raw = readLS(LS_MENTOR_READ, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  }
+  function isMentorRead(entry) { return !!(state.mentorRead && state.mentorRead[entry.id]); }
+  function mentorUnreadCount() {
+    return (state.mentorInbox || []).filter(function (entry) { return !isMentorRead(entry); }).length;
+  }
+  function markMentorRead(ids) {
+    const list = Array.isArray(ids) ? ids : (ids ? [ids] : []);
+    const targets = list.length ? list : (state.mentorInbox || []).map(function (entry) { return entry.id; });
+    let changed = false;
+    targets.forEach(function (id) {
+      if (id && !state.mentorRead[id]) { state.mentorRead[id] = new Date().toISOString(); changed = true; }
+    });
+    if (changed) { writeLS(LS_MENTOR_READ, state.mentorRead); renderHeader(); }
+  }
+  function toggleMentorRead(id) {
+    if (!id) return;
+    if (state.mentorRead[id]) delete state.mentorRead[id];
+    else state.mentorRead[id] = new Date().toISOString();
+    writeLS(LS_MENTOR_READ, state.mentorRead);
+    renderHeader();
+  }
+  // The planning module derives these entries from its real conversation and
+  // publishes them here, so the bell never invents handovers or dates.
+  function publishMentorInbox(entries) {
+    const list = (Array.isArray(entries) ? entries : []).map(sanitizeMentorEntry).filter(Boolean)
+      .sort(function (a, b) { return (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0); })
+      .slice(0, 20);
+    const before = JSON.stringify(state.mentorInbox || []);
+    const after = JSON.stringify(list);
+    state.mentorInbox = list;
+    writeLS(LS_MENTOR_INBOX, list);
+    const keep = {};
+    list.forEach(function (entry) { keep[entry.id] = 1; });
+    let pruned = false;
+    Object.keys(state.mentorRead || {}).forEach(function (id) {
+      if (!keep[id]) { delete state.mentorRead[id]; pruned = true; }
+    });
+    if (pruned) writeLS(LS_MENTOR_READ, state.mentorRead);
+    if (before !== after || pruned) renderHeader();
+  }
+  window.AurMentorInbox = {
+    publish: publishMentorInbox,
+    markRead: function (ids) { markMentorRead(ids); },
+    markAllRead: function () { markMentorRead(); },
+  };
 
   // ---------- state ----------
   const NAV = [
     ['today', '今日日报', '#/today'],
+    ['planning', '前辈带教', '#/planning'],
     ['charts', '榜单中心', '#/charts'],
     ['chartlab', '榜单分析', '#/chartlab'],
     ['sony', '索尼解剖台', '#/sony'],
@@ -155,6 +222,7 @@
   // page is still one click away in the dropdowns and remains in the footer.
   const NAV_GROUPS = [
     { id: 'today', label: '今日训练', href: '#/today', routes: ['today'] },
+    { id: 'planning', label: '前辈带教', href: '#/planning', routes: ['planning'] },
     { id: 'practice', label: '学与练', routes: ['chartlab', 'drills', 'learn', 'predictions'], items: [
       ['chartlab', '榜单分析'], ['drills', '训练卡'], ['learn', '学习库'], ['predictions', '预测回执']
     ] },
@@ -171,7 +239,7 @@
     if (!h || h === 'today') return { name: 'today' };
     const parts = h.split('/').filter(Boolean);
     if (parts[0] === 'issue' && parts[1]) return { name: 'issue', date: parts[1] };
-    const known = ['today', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'achievements', 'weekly', 'archive', 'sources', 'metrics', 'drills'];
+    const known = ['today', 'planning', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'achievements', 'weekly', 'archive', 'sources', 'metrics', 'drills'];
     return known.indexOf(parts[0]) >= 0 ? { name: parts[0] } : { name: 'today' };
   }
 
@@ -188,6 +256,8 @@
     eventType: 'all',
     notifOpen: false,
     notifRead: initNotifRead(),
+    mentorInbox: initMentorInbox(),
+    mentorRead: initMentorRead(),
     predMonth: 'all',
     checkinMonth: 'all',
     logs: {},
@@ -296,6 +366,23 @@
     ['calibration', '我写了边界、反例，或什么会让我改判']
   ];
   const SELF_FOCUS_LABELS = { evidence: '证据', logic: '因果 / 假设', decision: '取舍 / 动作', calibration: '校准 / 反证' };
+  const LANGUAGE_REVIEW_KINDS = ['verb_collocation', 'tone_gradient', 'jp_scenario'];
+  const LANGUAGE_REVIEW_DIM_LABELS = [['evidence', '正确性'], ['logic', '搭配与自然度'], ['decision', '语域与正式度'], ['calibration', '语义保真']];
+
+  function isLanguageKind(kind) {
+    const c = (DATA.grading_contracts || {})[kind] || {};
+    return c.review_mode === 'language' || LANGUAGE_REVIEW_KINDS.indexOf(kind) >= 0;
+  }
+
+  function reviewMode(review) {
+    const r = (review || {}).result || {};
+    if (r.review_mode === 'language') return 'language';
+    return isLanguageKind((review || {}).kind) ? 'language' : 'analysis';
+  }
+
+  function reviewDimLabels(review) {
+    return reviewMode(review) === 'language' ? LANGUAGE_REVIEW_DIM_LABELS : REVIEW_DIM_LABELS;
+  }
 
   function normalizeSelfAssessment(value) {
     if (!value || typeof value !== 'object' || !Object.keys(value).length) return {};
@@ -316,11 +403,20 @@
       (s.note ? '。自评说明：' + s.note : '');
   }
 
-  function selfCheckHtml() {
-    const checks = SELF_CHECKS.map(function (x) {
+  function selfCheckDims(kind) {
+    const all = SELF_CHECKS.map(function (x) { return x[0]; });
+    const c = ((DATA.grading_contracts || {})[kind] || {}).active_dimensions;
+    if (!Array.isArray(c)) return all;
+    const valid = c.filter(function (k) { return all.indexOf(k) >= 0; });
+    return valid.length ? valid : all;
+  }
+
+  function selfCheckHtml(kind) {
+    const dims = selfCheckDims(kind);
+    const checks = SELF_CHECKS.filter(function (x) { return dims.indexOf(x[0]) >= 0; }).map(function (x) {
       return '<label class="sc-check"><input type="checkbox" data-self-check-item value="' + attr(x[0]) + '"><span>' + esc(x[1]) + '</span></label>';
     }).join('');
-    const opts = '<option value="">还不确定</option>' + Object.keys(SELF_FOCUS_LABELS).map(function (k) {
+    const opts = '<option value="">还不确定</option>' + dims.map(function (k) {
       return '<option value="' + attr(k) + '">' + esc(SELF_FOCUS_LABELS[k]) + '</option>';
     }).join('');
     return '<section class="self-check" data-self-check aria-label="批改前自评">' +
@@ -349,6 +445,198 @@
     return isFinite(v) ? v : 3;
   }
 
+  function reviewActiveDims(review) {
+    const all = REVIEW_DIM_LABELS.map(function (x) { return x[0]; });
+    let c = (((review || {}).result || {}).task_contract || {}).active_dimensions;
+    if (!Array.isArray(c)) c = (((DATA.grading_contracts || {})[(review || {}).kind] || {}).active_dimensions);
+    if (!Array.isArray(c)) return all;
+    const valid = c.filter(function (k) { return all.indexOf(k) >= 0; });
+    return valid.length ? valid : all;
+  }
+
+  function reviewFocusDim(review) {
+    const active = reviewActiveDims(review);
+    const dims = ((review || {}).result || {}).dimensions || {};
+    const labels = reviewDimLabels(review);
+    const ranked = labels.filter(function (x) { return active.indexOf(x[0]) >= 0; })
+      .sort(function (a, b) { return reviewDimScore(dims, a[0]) - reviewDimScore(dims, b[0]); });
+    return ranked[0] || labels[0];
+  }
+
+  const LADDER_DIMS = ['evidence', 'logic', 'decision', 'calibration'];
+  const LADDER_STEPS = {
+    evidence: [
+      null,
+      { title: '写一条可核对的依据', prompt: '从今天的素材里挑一条事实，写成一句带数字、日期或来源的话。只写这一句。', pass: '句子里有一个具体、可核对的事实，并写明来源或口径。', minutes: 3 },
+      { title: '把事实和推断分开', prompt: '写两句话：第一句是素材里可核对的事实（带来源、对象周或单位），第二句是这条事实还不能证明的推断。', pass: '事实与推断分开，且事实带口径。', minutes: 4 },
+      { title: '用一条证据区分两种解释', prompt: '写三句话：A 解释、B 解释，以及一条能区分 A/B 的证据；说明为什么它能区分。', pass: '两种解释都成立，且有一条可核对的证据能把它们拉开。', minutes: 5 }
+    ],
+    logic: [
+      null,
+      { title: '把因果链写完整', prompt: '用今天的素材写一句“因为……所以……”，不要只用“可能是”代替机制。', pass: '有一个清楚的机制链，而不只是结论。', minutes: 3 },
+      { title: '写出竞争解释', prompt: '对今天这条动作写出两个互相竞争的解释，再写一个能区分它们的数据。', pass: '两个解释都合理，并有一条可观察数据能区分。', minutes: 4 },
+      { title: '让解释可以被推翻', prompt: '写一句你的判断、一句最强的反方解释，再写什么证据会让你改判。', pass: '判断、反方与改判条件同时存在。', minutes: 5 }
+    ],
+    decision: [
+      null,
+      { title: '先做一个动作', prompt: '假设预算只够做一件事：写你先做的一个动作，以及为什么是它。', pass: '动作具体，理由与目标直接相连。', minutes: 3 },
+      { title: '把代价写出来', prompt: '在“先做什么”之后补一句：你暂时放弃什么，代价是什么。', pass: '有明确的放弃项，并说出代价。', minutes: 4 },
+      { title: '给动作一个验证指标', prompt: '写清先做什么、放弃什么，再写一个验证指标与改选条件。', pass: '动作、代价、验证指标、改选条件都在。', minutes: 5 }
+    ],
+    calibration: [
+      null,
+      { title: '写一句改判条件', prompt: '对今天最想做的一个判断，写一句“如果看到……，我就改判为……”。', pass: '改判条件具体，且能被下一条素材检查。', minutes: 3 },
+      { title: '把条件写成阈值', prompt: '把「如果看到……」改写成一句能被核对的改判条件：看哪个公开指标、到哪一天 / 哪一期、达到什么数值（阈值）就改判。', pass: '指标、时间窗、阈值三者齐全。', minutes: 4 },
+      { title: '先写反方再下注', prompt: '写下一个判断，再写最强的反方理由；说明什么证据会让你降低置信度。', pass: '反方理由具体，且不是重复你的判断。', minutes: 5 }
+    ]
+  };
+
+  const LADDER_BACKGROUNDS = {
+    evidence: {
+      1: {
+        what: '「证据」不是把“我觉得”写得更有底气，而是让读者能打开来源核对：哪份榜单或报道、哪一天、什么口径、哪个数字。',
+        example: '示例骨架：『据〔来源〕在〔日期〕的报道 / 榜单，〔对象〕的〔指标〕是〔数字 + 单位〕（〔对象周 / 口径〕）。』'
+      },
+      2: {
+        what: '这一台阶练的是把「事实」和「推断」分成两句。事实能被来源核对；推断是你对事实的解释，可能对，也可能需要修正。',
+        example: '示例骨架：『事实：据〔来源〕〔日期〕，〔可核对数字 / 动作〕。推断：这还不能证明〔结论〕，只能说明〔更谨慎的判断〕。』'
+      },
+      3: {
+        what: '当 A、B 两种解释都说得通时，你需要一条能区分它们的数据；不是再补一个支持自己的例子。',
+        example: '示例骨架：『A 可能是〔解释一〕，B 可能是〔解释二〕。若是 A，应看到〔数据一〕；若是 B，应看到〔数据二〕。先查〔那个数据〕。』'
+      }
+    },
+    logic: {
+      1: {
+        what: '「因果 / 假设」不是多写几个“因为所以”，而是说清一条机制：谁通过什么环节，导致什么变化。',
+        example: '示例骨架：『〔起点动作〕先带来〔中间变化〕，再导致〔结果〕；中间的每一步需要〔证据〕。』'
+      },
+      2: {
+        what: '同一件事通常不止一个解释。这一台阶要你写出两个都说得通的解释，再找一条能区分它们的数据。',
+        example: '示例骨架：『解释 A 是〔…〕，解释 B 是〔…〕；若查〔数据〕看到〔结果一〕，更支持 A；看到〔结果二〕，更支持 B。』'
+      },
+      3: {
+        what: '先站到自己的对面：写出最强的反方解释，以及什么证据会让你改判或降低置信度。',
+        example: '示例骨架：『我倾向〔判断〕；最强反方是〔…〕；若出现〔证据〕，我会改判为〔…〕，或把置信度降到〔…〕。』'
+      }
+    },
+    decision: {
+      1: {
+        what: '「取舍 / 动作」不是列一张长清单，而是像预算真的只够做一件事那样，只选一个先做，并说明为什么是它。',
+        example: '示例骨架：『如果只能先做一件事，我会先〔动作〕，因为〔理由〕；暂不处理〔其他动作〕。』'
+      },
+      2: {
+        what: '这一台阶要在“先做什么”后面补上你放弃什么、代价是什么。没有放弃项的取舍，通常只是愿望。',
+        example: '示例骨架：『我先做〔动作〕，暂时放弃〔动作 / 资源〕；代价是〔具体后果〕，我会用〔观察信号〕确认它是否值得。』'
+      },
+      3: {
+        what: '给动作装一个验证指标与改选条件：不是“做完就算”，而是提前说清什么结果说明要继续、什么结果说明要换。',
+        example: '示例骨架：『先做〔动作〕，放弃〔…〕；到〔时间〕看〔指标〕，若达到〔阈值〕就继续，否则改为〔备选动作〕。』'
+      }
+    },
+    calibration: {
+      1: {
+        what: '「校准 / 反证」不是补一句“我可能不对”，而是提前写下：看到什么可观察的结果，我就改判。',
+        example: '示例骨架：『如果下一期〔来源 / 榜单〕显示〔可观察结果〕，我就维持〔原判断〕；如果出现〔相反结果〕，我就改判为〔…〕。』'
+      },
+      2: {
+        what: '你在练：把“如果看到……”写得真的能被检验。“如果看到”不是感觉，而是可观察的指标；“接下来”要说清截止时间窗；“依旧 / 正确”要说清阈值。',
+        example: '示例骨架：『到〔哪一期 / 哪一天〕，如果〔公开指标〕〔仍高于 / 低于 / 仍在〕〔具体阈值〕，我就维持原判断；若〔相反结果〕，就改判为〔…〕。』'
+      },
+      3: {
+        what: '先写下判断，再写最强的反方理由；最后说清什么证据会让你降低置信度。',
+        example: '示例骨架：『我判断〔…〕；最强反方是〔…〕；若出现〔证据〕，我会把置信度从〔X%〕降到〔Y%〕。』'
+      }
+    }
+  };
+
+  function ladderProfile() {
+    const all = LADDER_DIMS.slice();
+    const reviews = (DATA.answer_reviews || []).filter(function (rv) {
+      return rv && rv.generator === 'ai' && reviewMode(rv) !== 'language';
+    });
+    reviews.sort(function (a, b) { return String(a.created_at || '').localeCompare(String(b.created_at || '')); });
+    const stats = {};
+    all.forEach(function (dim) {
+      const eligible = reviews.filter(function (rv) {
+        return reviewActiveDims(rv).indexOf(dim) >= 0 && ((rv.result || {}).dimensions || {})[dim];
+      });
+      const recent = eligible.slice(-4);
+      const last3 = recent.slice(-3);
+      const scored = recent.map(function (rv) {
+        const score = reviewDimScore((rv.result || {}).dimensions || {}, dim);
+        const fixedFocus = !!(rv.fix_check && rv.fix_check.status === 'fixed' && reviewFocusDim(rv)[0] === dim);
+        return { score: score, pass3: score >= 3 || fixedFocus };
+      });
+      const hits3 = scored.slice(-3).filter(function (x) { return x.pass3; }).length;
+      const hits4 = scored.filter(function (x) { return x.score >= 4; }).length;
+      const recentScores = scored.slice(-3).map(function (x) { return x.score; });
+      let level = 1;
+      if (last3.length >= 3 && hits3 >= 2) level = 2;
+      if (recent.length >= 4 && hits4 >= 3) level = 3;
+      stats[dim] = {
+        level: level, attempts: eligible.length, recentCount: last3.length, recentScores: recentScores,
+        hits3: hits3, hits4: hits4
+      };
+    });
+    const ranked = all.slice().sort(function (a, b) {
+      if (stats[a].level !== stats[b].level) return stats[a].level - stats[b].level;
+      return all.indexOf(a) - all.indexOf(b);
+    });
+    const dim = ranked[0];
+    const s = stats[dim];
+    const targetLevel = Math.min(3, s.level + 1);
+    const step = LADDER_STEPS[dim][targetLevel];
+    const labelRow = REVIEW_DIM_LABELS.filter(function (x) { return x[0] === dim; })[0] || [dim, dim];
+    return {
+      dim: dim, label: labelRow[1], kind: 'ladder_' + dim, level: s.level, targetLevel: targetLevel,
+      step: step, stats: stats, hasReviews: reviews.length > 0, attempts: s.attempts,
+      recentCount: s.recentCount, recentScores: s.recentScores, hits3: s.hits3
+    };
+  }
+
+  function ladderUpgradeText(level) {
+    if (level >= 3) return '已在 L3：继续在完整企划案里使用这一项，并在周复盘时回看它有没有退步。';
+    if (level === 2) return '升级到 L3：最近 4 次要求这一项时，至少 3 次达到 4/5。';
+    return '升级到 L2：最近 3 次要求这一项时，至少 2 次达到 3/5；该项的「改写一句」复核为已补上，也计一次。';
+  }
+
+  function ladderLastAttempt(plan) {
+    const dim = plan.dim;
+    const reviews = (DATA.answer_reviews || []).filter(function (rv) {
+      return rv && rv.generator === 'ai' && reviewMode(rv) !== 'language';
+    });
+    reviews.sort(function (a, b) { return String(a.created_at || '').localeCompare(String(b.created_at || '')); });
+    const eligible = reviews.filter(function (rv) {
+      return reviewActiveDims(rv).indexOf(dim) >= 0 && ((rv.result || {}).dimensions || {})[dim];
+    });
+    for (let i = eligible.length - 1; i >= 0; i--) {
+      const rv = eligible[i];
+      const score = reviewDimScore((rv.result || {}).dimensions || {}, dim);
+      const fixedFocus = !!(rv.fix_check && rv.fix_check.status === 'fixed' && reviewFocusDim(rv)[0] === dim);
+      if (score < 3 && !fixedFocus) return rv;
+    }
+    return eligible[eligible.length - 1] || null;
+  }
+
+  function ladderQuote(review, dim) {
+    const answer = String((review || {}).answer || '').replace(/\s+/g, ' ').trim();
+    if (!answer) return '';
+    const sentences = (answer.match(/[^。！？!?]+[。！？!?]?/g) || [answer]).map(function (s) { return s.trim(); }).filter(Boolean);
+    const patterns = {
+      evidence: /\d|据|来源|榜|枚|回|DL|PT|万|億/,
+      logic: /因为|所以|导致|可能|说明|假设|如果|原因/,
+      decision: /我会|先|优先|放弃|预算|选择|下一步|暂不/,
+      calibration: /如果|若|假如|一旦|改判|则|维持|正确/
+    };
+    const matches = sentences.filter(function (s) { return patterns[dim] && patterns[dim].test(s); });
+    let chosen = dim === 'calibration'
+      ? (matches.length ? matches[matches.length - 1] : sentences[sentences.length - 1] || answer)
+      : (matches[0] || sentences[sentences.length - 1] || answer);
+    chosen = chosen.trim();
+    return chosen.length > 140 ? chosen.slice(0, 140) + '…' : chosen;
+  }
+
   function reviewTodoKey(review) {
     return (review.date || '') + '|' + (review.kind || '') + '|' + (review.id || review.created_at || 'local');
   }
@@ -356,41 +644,46 @@
   function reviewTodos(review) {
     const r = (review && review.result) || {};
     const dims = r.dimensions || {};
-    const todos = [];
-    if (reviewDimScore(dims, 'evidence') <= 2) {
-      todos.push({
-        text: '去查指标：打开「指标查询」，找与本题最相关的公开入口（播放量 / 销量 / 票务 / 完播率）；查不到就写代理指标并标注「待核对」。',
-        link: '#/metrics',
-        linkLabel: '去指标查询 →'
-      });
-    } else {
-      todos.push({
-        text: '核对一个数字的口径：挑答案里的一个数字，补上来源、对象周与单位；可到「指标查询」确认它是否公开。',
-        link: '#/metrics',
-        linkLabel: '看指标口径 →'
-      });
+    if (review.generator !== 'ai') {
+      const text = String(r.next_step || '').trim() || String((r.gaps || [])[0] || '').trim() || '按上面的结构项补一句。';
+      return [{ text: text }];
     }
-    const rank = ['logic', 'decision', 'calibration'].slice().sort(function (a, b) {
-      return reviewDimScore(dims, a) - reviewDimScore(dims, b);
-    });
+    if (reviewMode(review) === 'language') {
+      const fix = String(r.single_fix || '').trim();
+      if (fix) return [{ text: fix }];
+      return [{
+        text: (r.gaps || []).length
+          ? '对照上面的缺口，只改一处助词、时态、搭配或语域；不要补充未要求的信息。'
+          : '这一句已达到要求，不需要修改；可以结束本轮，或换一个对象再练一句。'
+      }];
+    }
+    const focusKey = reviewFocusDim(review)[0];
     const actions = {
+      evidence: '核对一个数字的口径：挑答案里的一个数字，补上来源、对象周与单位；可到「指标查询」确认它是否公开。',
       logic: '补一句竞争解释：除了你已经写的原因，还可能因为什么？写出「另一种可能是……」，再补一个能区分两者的数据。',
       decision: '做一次取舍：写清「如果预算只够做一件事，我先做……，暂时放弃……，代价是……」。',
       calibration: '先写反证再下注：补一句「如果看到……，我就改判为……」，把什么会推翻你说清楚。'
     };
-    rank.slice(0, 2).forEach(function (k) { todos.push({ text: actions[k] }); });
-    return todos;
+    const todo = { text: String(r.single_fix || '').trim() || actions[focusKey] || actions.evidence };
+    if (focusKey === 'evidence') {
+      todo.link = '#/metrics';
+      todo.linkLabel = reviewDimScore(dims, 'evidence') <= 2 ? '去指标查询 →' : '看指标口径 →';
+    }
+    return [todo];
   }
 
   function renderSelfComparison(review) {
+    if (reviewMode(review) === 'language') return '';
     const self = normalizeSelfAssessment(review.self_assessment);
     if (!self.checks || self.skipped) return '';
     const dims = (review.result || {}).dimensions || {};
-    const marks = SELF_CHECKS.map(function (x) {
+    const active = reviewActiveDims(review);
+    const checks = SELF_CHECKS.filter(function (x) { return active.indexOf(x[0]) >= 0; });
+    const marks = checks.map(function (x) {
       return '<span class="self-mark ' + (self.checks[x[0]] ? 'is-done' : 'is-todo') + '">' + esc(SELF_FOCUS_LABELS[x[0]]) + ' ' + (self.checks[x[0]] ? '✓' : '✗') + '</span>';
     }).join('');
     const differences = [];
-    SELF_CHECKS.forEach(function (x) {
+    checks.forEach(function (x) {
       if (!dims[x[0]]) return;
       const score = reviewDimScore(dims, x[0]);
       if (self.checks[x[0]] && score <= 2) differences.push('你勾了「' + SELF_FOCUS_LABELS[x[0]] + '」，批改认为还不足');
@@ -398,9 +691,7 @@
     });
     let focusNote = '';
     if (self.focus) {
-      const aiLow = REVIEW_DIM_LABELS.slice().sort(function (a, b) {
-        return reviewDimScore(dims, a[0]) - reviewDimScore(dims, b[0]);
-      })[0];
+      const aiLow = reviewFocusDim(review);
       if (aiLow && aiLow[0] === self.focus) {
         focusNote = '你和批改都把「' + (SELF_FOCUS_LABELS[self.focus] || self.focus) + '」列为下一步重点。';
       } else if (aiLow) {
@@ -418,27 +709,47 @@
     '</div>';
   }
 
+  function renderFixCheckHtml(check) {
+    if (!check || typeof check !== 'object' || !Object.keys(check).length) return '';
+    if (!check.available) return '<p class="fix-check-note">' + esc(check.message || 'AI 复核暂不可用；改写已保存。') + '</p>';
+    const cls = check.status === 'fixed' ? 'is-fixed' : (check.status === 'partial' ? 'is-partial' : 'is-missing');
+    return '<div class="fix-check ' + cls + '"><span class="fix-check-tag">' + esc(check.label || '复核结果') + '</span>' +
+      (check.comment ? '<p>' + esc(check.comment) + '</p>' : '') +
+      (check.next ? '<p class="fix-check-next"><strong>下一步：</strong>' + esc(check.next) + '</p>' : '') +
+    '</div>';
+  }
+
   function renderReviewHtml(review, currentAnswer) {
     if (!review || !review.result) return '';
     const r = review.result || {};
+    const isAi = review.generator === 'ai';
+    const isLadder = String(review.kind || '').indexOf('ladder_') === 0;
+    const languageMode = reviewMode(review) === 'language';
+    if (languageMode && isAi && r.review_mode !== 'language') {
+      return '<div class="answer-review is-legacy" data-review-date="' + attr(review.date || '') + '" data-review-kind="' + attr(review.kind || '') + '">' +
+        '<div class="ar-top"><div class="ar-id"><span class="ar-source">日语表达批改</span></div><span class="ar-top-hint">旧标准批改，已不适用</span></div>' +
+        '<p class="ar-flow-note ar-language-note">这道题现在只评日语是否自然、正式、正确。这条反馈按旧标准生成，请点「重新批改」按新标准重判。</p>' +
+        '<button class="btn btn-accent btn-sm" type="button" data-action="grade">按新标准重新批改</button>' +
+      '</div>';
+    }
     const dims = r.dimensions || {};
-    const dimHtml = REVIEW_DIM_LABELS.map(function (x) { return reviewDimRow(x[0], dims[x[0]], x[1]); }).join('');
+    const activeDims = reviewActiveDims(review);
+    const dimHtml = isAi ? reviewDimLabels(review).filter(function (x) { return activeDims.indexOf(x[0]) >= 0; })
+      .map(function (x) { return reviewDimRow(x[0], dims[x[0]], x[1]); }).join('') : '';
     const cal = r.calibration || {};
     const calLabels = [['claim', '你的判断'], ['evidence_used', '已经用到的证据'], ['missing_evidence', '还缺的证据'], ['assumption', '值得检查的假设'], ['counterevidence', '反证 / 什么会推翻'], ['confidence_note', '信心校准']];
-    const calRows = calLabels.filter(function (x) { return cal[x[0]]; }).map(function (x) {
+    const calRows = languageMode ? '' : calLabels.filter(function (x) { return cal[x[0]]; }).map(function (x) {
       return '<div><dt>' + esc(x[1]) + '</dt><dd>' + esc(cal[x[0]]) + '</dd></div>';
     }).join('');
     const strengths = (r.strengths || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     const gaps = (r.gaps || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     const stale = currentAnswer !== undefined && String(review.answer || '') !== String(currentAnswer || '');
-    const source = review.generator === 'ai' ? 'AI 批改' : '规则自查';
-    const rankedDims = REVIEW_DIM_LABELS.slice().sort(function (a, b) {
-      return reviewDimScore(dims, a[0]) - reviewDimScore(dims, b[0]);
-    });
-    const focus = rankedDims[0] || ['evidence', '证据'];
+    const source = isAi ? (languageMode ? 'AI 批改 · 日语表达' : 'AI 批改') : (languageMode ? '日语表达批改 · 暂不可用' : '结构自查 · 不计分');
+    const focus = reviewFocusDim(review);
     const focusDim = dims[focus[0]] || {};
     const focusScore = Math.max(0, Math.min(5, Number(focusDim.score) || 0));
-    const focusGap = (r.gaps || [])[0] || '';
+    const focusFix = String(r.single_fix || '').trim();
+    const ruleFocus = String((r.gaps || [])[0] || r.next_step || '').trim();
     const firstStrength = (r.strengths || [])[0] || '';
     const savedTodos = readLS(LS_TODOS, {});
     const checked = Array.isArray(savedTodos[reviewTodoKey(review)]) ? savedTodos[reviewTodoKey(review)] : [];
@@ -450,40 +761,60 @@
     const dots = REVIEW_STEPS.map(function (title, i) {
       return '<i class="ar-step-dot' + (i === 0 ? ' is-cur' : '') + '" data-step-dot="' + i + '"></i>';
     }).join('');
-    const selfHtml = renderSelfComparison(review);
+    const selfHtml = isAi ? renderSelfComparison(review) : '';
     const fullHtml = dimHtml || strengths || gaps || calRows || r.next_step || r.follow_up || r.rewrite || r.note;
-    const moreHtml = fullHtml ? '<details class="ar-more"><summary>想深入时，再展开完整反馈（参考分 / 四维反馈 / 全部依据）</summary><div class="ar-more-body">' +
-      (r.score != null ? '<p class="ar-scoreline"><span>本次参考分</span><b>' + esc(r.score) + '</b><small>/100 · 只用于观察同一类答案的变化，不是能力等级</small></p>' : '') +
+    const moreSummary = languageMode
+      ? '想深入时，再展开完整反馈（语言评分 / 全部依据）'
+      : (isAi ? (isLadder ? '想深入时，再展开完整反馈（本项评分 / 全部依据）' : '想深入时，再展开完整反馈（参考分 / 四维反馈 / 全部依据）') : '想深入时，再展开完整自查（结构检查 / 全部依据）');
+    const goodTitle = languageMode ? '表达得好' : (isAi ? '做得好' : '结构上已做到');
+    const gapTitle = languageMode ? '可以更自然 / 更正式' : (isAi ? '需要补的' : '结构上还缺');
+    const moreHtml = fullHtml ? '<details class="ar-more"><summary>' + moreSummary + '</summary><div class="ar-more-body">' +
+      ((isAi && r.score != null && !isLadder) ? '<p class="ar-scoreline"><span>本次参考分</span><b>' + esc(r.score) + '</b><small>/100 · 只用于观察同一类答案的变化，不是能力等级</small></p>' : '') +
       (dimHtml ? '<div class="ar-dims">' + dimHtml + '</div>' : '') +
-      ((strengths || gaps) ? '<div class="ar-two"><div><h4>做得好</h4><ul>' + strengths + '</ul></div><div><h4>需要补的</h4><ul>' + gaps + '</ul></div></div>' : '') +
+      ((strengths || gaps) ? '<div class="ar-two"><div><h4>' + goodTitle + '</h4><ul>' + strengths + '</ul></div><div><h4>' + gapTitle + '</h4><ul>' + gaps + '</ul></div></div>' : '') +
       (calRows ? '<div class="ar-cal"><h4>思路校准</h4><dl>' + calRows + '</dl></div>' : '') +
       (r.next_step ? '<p class="ar-next"><strong>下一步：</strong>' + esc(r.next_step) + '</p>' : '') +
       (r.follow_up ? '<p class="ar-follow"><strong>再追问：</strong>' + esc(r.follow_up) + '</p>' : '') +
-      (r.rewrite ? '<details class="ar-rewrite"><summary>参考改写（对照结构，不要背）</summary><p>' + esc(r.rewrite) + '</p></details>' : '') +
+      (r.rewrite ? '<details class="ar-rewrite"><summary>' + (languageMode ? '参考说法（更自然 / 更正式的说法）' : '参考改写（对照结构，不要背）') + '</summary><p>' + esc(r.rewrite) + '</p></details>' : '') +
       (r.note ? '<p class="ar-note">' + esc(r.note) + '</p>' : '') +
     '</div></details>' : '';
+    const panel0Note = isAi
+      ? (languageMode ? '先看这句是否自然、正式、正确；下面一步一步来。' : '先看这一句就够。下面一步一步来，每次只看一小块。')
+      : (languageMode ? '本轮 AI 批改暂不可用，日语表达暂时无法判定；原句已保存，稍后可以重新批改。' : '本轮 AI 批改暂不可用：下面是结构自查，不计分、不与 AI 的参考分比较；稍后可以重新批改。');
+    const panel1Html = isAi
+      ? '<h4 class="ar-panel-title">只挑一个最值得改的地方</h4>' +
+        '<p class="ar-focus-label">' + (languageMode ? '语言上最值得改的一项' : (isLadder ? '本题只评这一项' : '最低的一项')) + '：<b>' + esc(focus[1]) + ' ' + focusScore + '/5</b></p>' +
+        '<p class="ar-focus-comment">' + esc(focusDim.comment || '') + '</p>' +
+        (focusFix ? '<p class="ar-focus-gap"><strong>只改这一处：</strong>' + esc(focusFix) + '</p>' : '') +
+        (firstStrength ? '<p class="ar-good-note"><strong>你已经做到：</strong>' + esc(firstStrength) + '</p>' : '') +
+        '<p class="ar-flow-note">' + (languageMode ? '其他维度先不看；最后可以展开完整语言反馈。' : (isLadder ? '这道题只看这一项；最后可以展开完整反馈。' : '其他项先不看；最后可以展开完整批改。')) + '</p>'
+      : (languageMode
+        ? '<h4 class="ar-panel-title">暂时无法判断日语表达</h4>' +
+          '<p class="ar-focus-gap"><strong>说明：</strong>' + esc(ruleFocus || r.summary || '') + '</p>' +
+          '<p class="ar-flow-note">日语表达需要 AI 判断；这条没有用分析规则来打分。稍后重新批改即可。</p>'
+        : '<h4 class="ar-panel-title">先补这一处（不计分）</h4>' +
+          '<p class="ar-focus-gap"><strong>结构上先补：</strong>' + esc(ruleFocus || '对照下面的结构项补一句。') + '</p>' +
+          (firstStrength ? '<p class="ar-good-note"><strong>结构上已看到：</strong>' + esc(firstStrength) + '</p>' : '') +
+          '<p class="ar-flow-note">这不是对整篇答案的质量评分；AI 恢复后重新批改，会只挑一个真正值得改的地方。</p>');
+    const panel2Note = isAi ? '只做下面这一条；然后在下方改写那一句，这一轮就闭合了。' : (languageMode ? '先按下面提示处理；这一步不计分。' : '先按下面这一条补一句；这一步不计分。');
+    const fixCheckable = !!review.id;
+    const fixHint = fixCheckable ? '只改最关键的一处；保存后自动复核这一句；原回答会保留' : '只改最关键的一处；原回答会保留，改写稿进入企划档案';
+    const fixButtonText = fixCheckable ? (review.fix_note ? '更新改写并复核' : '保存并复核') : (review.fix_note ? '更新改写' : '保存改写');
     return '<div class="answer-review ' + (stale ? 'is-stale' : '') + '" data-review-date="' + attr(review.date || '') + '" data-review-kind="' + attr(review.kind || '') + '">' +
-      '<div class="ar-top"><div class="ar-id"><span class="ar-source">' + source + '</span><span class="ar-level">' + esc(r.level || '') + '</span></div><span class="ar-top-hint">先看标准与证据，再看参考分</span></div>' +
+      '<div class="ar-top"><div class="ar-id"><span class="ar-source">' + source + '</span>' + ((isAi && r.level && !isLadder) ? '<span class="ar-level">' + esc(r.level) + '</span>' : '') + '</div><span class="ar-top-hint">' + (isAi ? (languageMode ? '先看是否自然、正式、正确，再只改一处' : (isLadder ? '先看是否达到合格线，再只改一处；只评这一项' : '先看结论，再只改一处；参考分收在最后')) : (languageMode ? 'AI 暂时不可用：日语表达暂未判定' : 'AI 暂时不可用：只做结构检查，不计分')) + '</span></div>' +
       selfHtml +
       '<div class="ar-flow">' +
         '<div class="ar-flow-progress">' + dots + '<span class="ar-flow-label" data-step-label aria-live="polite">第 1 / ' + REVIEW_STEPS.length + ' 步 · ' + esc(REVIEW_STEPS[0]) + '</span></div>' +
         '<section class="ar-panel" data-step-panel="0">' +
           '<p class="ar-summary">' + esc(r.summary || '') + '</p>' +
-          '<p class="ar-flow-note">先看这一句就够。下面一步一步来，每次只看一小块。</p>' +
+          '<p class="ar-flow-note">' + panel0Note + '</p>' +
         '</section>' +
-        '<section class="ar-panel" data-step-panel="1" hidden>' +
-          '<h4 class="ar-panel-title">只挑一个最值得改的地方</h4>' +
-          '<p class="ar-focus-label">最低的一项：<b>' + esc(focus[1]) + ' ' + focusScore + '/5</b></p>' +
-          '<p class="ar-focus-comment">' + esc(focusDim.comment || '') + '</p>' +
-          (focusGap ? '<p class="ar-focus-gap"><strong>具体只改这一句：</strong>' + esc(focusGap) + '</p>' : '') +
-          (firstStrength ? '<p class="ar-good-note"><strong>你已经做到：</strong>' + esc(firstStrength) + '</p>' : '') +
-          '<p class="ar-flow-note">其他三项先不看；最后可以展开完整批改。</p>' +
-        '</section>' +
+        '<section class="ar-panel" data-step-panel="1" hidden>' + panel1Html + '</section>' +
         '<section class="ar-panel" data-step-panel="2" hidden>' +
           '<h4 class="ar-panel-title">现在就做</h4>' +
-          '<p class="ar-flow-note">最多 3 条，先做 1 条就算完成；勾选只保存在当前浏览器。</p>' +
+          '<p class="ar-flow-note">' + panel2Note + '</p>' +
           '<ul class="ar-todos">' + todoHtml + '</ul>' +
-          '<p class="ar-flow-note">做完任意一条后，在下方改写最关键的一句，这一轮就闭合了。</p>' +
+          (isAi ? '<p class="ar-flow-note">不必重写整篇；改写稿会保留原答案。</p>' : '<p class="ar-flow-note">AI 暂不可用时也可以先保存改写；稍后重新批改会重新评估。</p>') +
         '</section>' +
         '<div class="ar-steps-nav">' +
           '<button class="btn btn-ghost btn-sm" type="button" data-action="review-prev" hidden>← 上一步</button>' +
@@ -492,9 +823,10 @@
       '</div>' +
       moreHtml +
       '<div class="ar-fix" data-fix-date="' + attr(review.date || '') + '" data-fix-kind="' + attr(review.kind || '') + '">' +
-        '<div class="ar-fix-head"><span class="ar-fix-title">改写一句 · 留下修正痕迹</span><span class="ar-fix-hint">只改最关键的一处；原回答会保留，改写稿进入企划档案</span></div>' +
-        '<textarea class="ar-fix-input" rows="2" maxlength="500" aria-label="改写最关键的一句" placeholder="例：我原来把『…』当成了事实；更准确的一句是『…』，因为……">' + esc(review.fix_note || '') + '</textarea>' +
-        '<div class="ar-fix-foot"><span class="ar-fix-status" data-fix-status>' + (review.fixed_at ? '已保存于 ' + esc(fmtShort(review.fixed_at)) : '一句话即可；Ctrl / ⌘ + Enter 保存') + '</span><button class="btn btn-accent btn-sm" type="button" data-action="save-fix">' + (review.fix_note ? '更新改写' : '保存改写') + '</button></div>' +
+        '<div class="ar-fix-head"><span class="ar-fix-title">改写一句 · 留下修正痕迹</span><span class="ar-fix-hint">' + fixHint + '</span></div>' +
+        '<textarea class="ar-fix-input" rows="2" maxlength="500" aria-label="改写最关键的一句" placeholder="' + (languageMode ? '例：把「…」改成「…」；更自然、更正式的说法是……' : '例：我原来把『…』当成了事实；更准确的一句是『…』，因为……') + '">' + esc(review.fix_note || '') + '</textarea>' +
+        '<div class="ar-fix-foot"><span class="ar-fix-status" data-fix-status>' + (review.fixed_at ? '已保存于 ' + esc(fmtShort(review.fixed_at)) : (fixCheckable ? '一句话即可；保存后只复核这一句' : '一句话即可；Ctrl / ⌘ + Enter 保存')) + '</span><button class="btn btn-accent btn-sm" type="button" data-action="save-fix">' + fixButtonText + '</button></div>' +
+        '<div class="ar-fix-check" data-fix-check>' + renderFixCheckHtml(review.fix_check) + '</div>' +
       '</div>' +
       (stale ? '<p class="ar-stale">答案已经修改；重新点「批改」后这里会更新。</p>' : '') +
       (review.created_at ? '<div class="ar-time">批改于 ' + esc(fmtShort(review.created_at)) + '</div>' : '') +
@@ -503,6 +835,18 @@
 
   function localGrade(date, kind, prompt, answer, context) {
     const text = String(answer || '').replace(/\s+/g, ' ').trim();
+    if (isLanguageKind(kind)) {
+      const result = {
+        score: 0, level: '',
+        summary: '这是一道日语表达练习；离线或静态站点没有 AI，无法判断是否自然、正式、正确。原句已保存，之后在本地站点重新批改即可。',
+        dimensions: {}, strengths: [], gaps: [], calibration: {},
+        next_step: '在本地站点连接 AI 后，重新点「批改」。',
+        follow_up: '', rewrite: '', single_fix: '', review_mode: 'language',
+        generator: 'rule',
+        note: '日语表达批改需要 AI；系统不会用分析规则假装判断日语对错。'
+      };
+      return { id: null, date: date, kind: kind, prompt: prompt, answer: text, result: result, generator: 'rule', model: '', created_at: localIsoNow() };
+    }
     const nums = text.match(/\d[\d,.]*\s*(?:万|亿|枚|回|pt|Pt|PT|dl|DL|%|％|名|位|週|周|倍)?/g) || [];
     const low = text.toLowerCase();
     const has = function (words) { return words.some(function (w) { return low.indexOf(String(w).toLowerCase()) >= 0; }); };
@@ -565,7 +909,7 @@
       follow_up: '如果下周这条数据反转，你会改哪个判断？',
       rewrite: '',
       generator: 'rule',
-      note: '离线规则自查：检查证据、因果、取舍与校准的结构；不替代 AI 对事实和口径的判断。'
+      note: '离线结构自查（不计分）：只检查有没有数字、因果、行动与边界；不替代 AI 对事实和口径的判断。'
     };
     return { id: null, date: date, kind: kind, prompt: prompt, answer: text, result: result, generator: 'rule', model: '', created_at: localIsoNow() };
   }
@@ -579,6 +923,9 @@
     const metaAttr = meta ? ' data-meta="' + attr(JSON.stringify(meta)) + '"' : '';
     const review = latestReview(date, kind);
     const allowGrade = opts.grade !== false;
+    const optionalSelf = allowGrade && !review && !isLanguageKind(kind)
+      ? '<details class="self-opt"><summary>先自评再看批改（可选，约 30 秒）</summary>' + selfCheckHtml(kind) + '</details>'
+      : '';
     return '<div class="editor ' + (val ? 'saved' : '') + '">' +
       '<div class="editor-head"><span class="editor-label">' + esc(opts.label || '我的笔记') + '</span><span class="editor-hint">' + esc(opts.hint || 'Ctrl / ⌘ + Enter 保存 · 自动进入 7 天复盘') + '</span></div>' +
       '<textarea data-editor data-date="' + attr(date) + '" data-kind="' + attr(kind) + '" data-prompt="' + attr(prompt) + '"' + metaAttr + ' rows="' + (opts.rows || 4) + '" placeholder="' + attr(opts.placeholder || '写下你的判断与依据…') + '" aria-label="' + attr(opts.label || '我的笔记') + '">' + esc(val) + '</textarea>' +
@@ -586,7 +933,7 @@
         (allowGrade ? '<button class="btn btn-ghost btn-sm" type="button" data-action="grade">批改 · 校准</button>' : '') +
         '<button class="btn btn-accent btn-sm" type="button" data-action="save">' + (val ? '更新保存' : (opts.saveLabel || '保存到训练档案')) + '</button>' +
       '</span></div>' +
-      (allowGrade ? '<div class="review-mount" data-review-mount>' + renderReviewHtml(review, val) + '</div>' : '') +
+      (allowGrade ? optionalSelf + '<div class="review-mount" data-review-mount>' + renderReviewHtml(review, val) + '</div>' : '') +
       '</div>';
   }
 
@@ -595,11 +942,37 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
   }
 
+  function mentorGroupHtml() {
+    const entries = state.mentorInbox || [];
+    const unread = entries.filter(function (entry) { return !isMentorRead(entry); }).length;
+    const rows = entries.length ? entries.map(function (entry) {
+      const read = isMentorRead(entry);
+      const label = MENTOR_TAGS[entry.tag] || '前辈消息';
+      const summary = String(entry.text || '').replace(/\s+/g, ' ').trim();
+      return '<div class="notif-row mentor-row ' + (read ? 'is-read' : 'is-unread') + '">' +
+        '<a class="notif-item mentor-item' + (read ? ' is-read' : '') + '" href="#/planning" data-mentor-id="' + attr(entry.id) + '">' +
+        '<span class="mentor-symbol" aria-hidden="true">澪</span>' +
+        '<span class="notif-body">' +
+          '<span class="mentor-tag-row"><span class="notif-deep-tag mentor-tag">' + esc(label) + '</span>' + (entry.ai ? '<span class="mentor-ai-tag">AI 措辞</span>' : '') + '</span>' +
+          '<span class="notif-summary">' + esc(summary) + '</span>' +
+          '<span class="notif-meta">' + esc(relTime(entry.at)) + ' · 点开回到带教台</span>' +
+        '</span></a>' +
+        '<button type="button" class="notif-mark" data-action="toggle-mentor" data-mentor-id="' + attr(entry.id) + '" aria-label="' + (read ? '标为未读' : '标为已读') + '" title="' + (read ? '标为未读' : '标为已读') + '">' + (read ? '标为未读' : '标为已读') + '</button>' +
+      '</div>';
+    }).join('') : '<div class="notif-empty mentor-empty">暂时没有前辈的新交接。她来时，这里会留下记录。</div>';
+    return '<section class="notif-group mentor-group" aria-label="澪前辈的工作交接">' +
+      '<div class="notif-grouphead"><div><strong>澪前辈</strong><small>' + entries.length + ' 条交接记录 · ' + unread + ' 条未读</small></div>' +
+      (unread ? '<button type="button" class="notif-allread" data-action="read-all-mentor">全部已读</button>' : (entries.length ? '<span class="notif-done">已读完</span>' : '')) + '</div>' +
+      '<div class="notif-list">' + rows + '</div>' +
+    '</section>';
+  }
+
   function notifPanelHtml() {
     if (!state.notifOpen) return '';
     const items = notifItems();
     const unread = items.filter(function (it) { return !isNotifRead(it); }).length;
     const deepCount = items.filter(function (it) { return it.is_deep; }).length;
+    const mentorUnread = mentorUnreadCount();
     const rows = items.length ? items.map(function (it) {
       const read = isNotifRead(it);
       const key = notifKey(it);
@@ -618,10 +991,16 @@
         '<button type="button" class="notif-mark" data-action="toggle-notif" data-notif-id="' + attr(key) + '" aria-label="' + (read ? '标为未读' : '标为已读') + '" title="' + (read ? '标为未读' : '标为已读') + '">' + (read ? '标为未读' : '标为已读') + '</button>' +
       '</div>';
     }).join('') : '<div class="notif-empty">暂时没有音乐快讯，稍后再来看看。</div>';
-    return '<aside class="notif-panel is-open" role="dialog" aria-label="最新音乐快讯">' +
-      '<div class="notif-head"><div><strong>最新音乐快讯</strong><small>只显示音乐相关消息 · ' + unread + ' 条未读 / 共 ' + items.length + ' 条 · ◆ 深读 ' + deepCount + ' 条</small></div><button class="notif-close" data-action="toggle-notifications" aria-label="关闭音乐快讯">×</button></div>' +
-      '<div class="notif-list">' + rows + '</div>' +
-      '<div class="notif-foot"><span>点击某条消息才标为已读 · ● 快讯 / ◆ 深读</span>' + (unread ? '<button type="button" class="notif-allread" data-action="read-all-notifications">全部已读</button>' : '<span>已全部读完</span>') + '</div></aside>';
+    return '<aside class="notif-panel is-open" role="dialog" aria-label="消息中心">' +
+      '<div class="notif-head"><div><strong>消息</strong><small>澪前辈交接 + 音乐快讯 · ' + (unread + mentorUnread) + ' 条未读</small></div><button class="notif-close" data-action="toggle-notifications" aria-label="关闭消息">×</button></div>' +
+      '<div class="notif-scroll">' + mentorGroupHtml() +
+        '<section class="notif-group music-group" aria-label="最新音乐快讯">' +
+          '<div class="notif-grouphead"><div><strong>最新音乐快讯</strong><small>只显示音乐相关消息 · ' + unread + ' 条未读 / 共 ' + items.length + ' 条 · ◆ 深读 ' + deepCount + ' 条</small></div>' +
+          (unread ? '<button type="button" class="notif-allread" data-action="read-all-notifications">全部已读</button>' : (items.length ? '<span class="notif-done">已读完</span>' : '')) + '</div>' +
+          '<div class="notif-list">' + rows + '</div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="notif-foot"><span>点前辈消息会回到带教台对话 · ● 快讯 / ◆ 深读</span></div></aside>';
   }
 
   function newsflashStrip() {
@@ -673,8 +1052,9 @@
         '<nav class="main-nav" aria-label="主导航">' + mainNavHtml(active) + '</nav>' +
         '<div class="mast-actions">' +
           (function () {
-            const unread = notifUnreadCount();
-            return '<button class="icon-btn notif-btn" data-action="toggle-notifications" aria-label="最新音乐快讯" aria-expanded="' + (state.notifOpen ? 'true' : 'false') + '" title="最新音乐快讯">' + bellSvg() + (unread > 0 ? '<span class="notif-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') + '</button>';
+            const unread = notifUnreadCount() + mentorUnreadCount();
+            const label = unread ? '消息中心：' + unread + ' 条未读' : '消息中心：没有未读';
+            return '<button class="icon-btn notif-btn" data-action="toggle-notifications" aria-label="' + attr(label) + '" aria-expanded="' + (state.notifOpen ? 'true' : 'false') + '" title="消息（前辈交接与音乐快讯）">' + bellSvg() + (unread > 0 ? '<span class="notif-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') + '</button>';
           })() +
           '<button class="icon-btn" data-action="toggle-theme" aria-label="切换深浅色主题" title="切换深浅色">' + icon + '</button>' +
         '</div>' +
@@ -727,6 +1107,16 @@
       if (key === 'weekly') return !isArchive && !!(DATA.weekly && !DATA.weekly.unavailable);
       return false;
     }
+    if (!isArchive) {
+      const ladder = ladderProfile();
+      if (ladder.hasReviews) {
+        return {
+          key: 'ladder', title: '只练一处：' + ladder.label,
+          why: '只练「' + ladder.label + '」这一项：' + ladder.step.title + '。批改只看这一项。',
+          minutes: ladder.step.minutes, target: 'sec-ladder'
+        };
+      }
+    }
     let key = plan[dow] || 'chart';
     if (!available(key)) {
       key = ['chart', 'sony', 'industry', 'jp', 'practice'].find(available) || 'practice';
@@ -745,7 +1135,9 @@
     const industryDone = !!getLog(p.date, 'industry_note') || !!getLog(p.date, 'industry_question');
     const jpDone = !!getLog(p.date, 'jp_probe');
     const knowledgeDone = !!getLog(p.date, 'knowledge_apply');
-    const menu = [
+    const ladder = !isArchive ? ladderProfile() : null;
+    const ladderItem = (ladder && ladder.hasReviews) ? [{ no: '階', title: '当前台阶 · ' + ladder.label, time: ladder.step.minutes + ' 分钟', minutes: ladder.step.minutes, target: 'sec-ladder', done: !!getLog(p.date, ladder.kind) }] : [];
+    const menu = ladderItem.concat([
       { no: '01', title: '榜单信号', time: '4 分钟', minutes: 4, target: 'sec-chart', done: !!logGuess },
       { no: '02', title: '索尼案例', time: '5 分钟', minutes: 5, target: 'sec-sony', done: sonyDone },
       { no: '10', title: '10 秒判断', time: '10 秒', minutes: 0.17, target: 'sec-bet', done: !!getLog(p.date, 'bet') },
@@ -753,7 +1145,7 @@
       { no: '+1', title: '判断复盘', time: '2 分钟', minutes: 2, target: 'sec-review', done: !!getLog(p.date, 'review') },
       { no: '語', title: '今日日语', time: '3 分钟', minutes: 3, target: 'sec-jp', done: jpDone },
       { no: '知', title: '知识卡 + 练习', time: '10 分钟', minutes: 10, target: 'sec-practice', done: !!logPractice || knowledgeDone }
-    ];
+    ]);
     const focus = todayFocus(p, isArchive);
     const allMinutes = Math.round(menu.reduce(function (sum, item) { return sum + item.minutes; }, 0));
     const focusAction = focus.href
@@ -825,6 +1217,17 @@
         return '<tr class="' + (hl ? 'is-highlight' : '') + '"><td class="mt-rank">' + esc(r.rank) + '</td><td><span class="mt-title">' + esc(r.title) + '</span><span class="mt-artist">' + esc(r.artist) + '</span></td><td class="mt-num">' + esc(fmtPoints(r) || '—') + '</td><td>' + (r.status ? '<span class="pill pill-ghost">' + esc(r.status) + '</span>' : '') + (r.is_sony ? ' <span class="pill pill-accent">索尼系</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     }
+    const signalMeta = {
+      source: 'chart_signal', chart_name: cs.chart_name || '', week_date: cs.week_date || '',
+      period_text: cs.period_text || '', kind: cs.kind || '', headline: cs.headline || '',
+      artist: cs.artist || '', title: cs.title || '', summary: cs.summary_zh || '',
+      ranks: (cs.presence || []).map(function (x) {
+        return { chart: x.chart_short || x.chart_name || '', rank: x.rank, points: fmtPoints(x) || '' };
+      }),
+      top: (cs.evidence_table || []).map(function (r) {
+        return { rank: r.rank, title: r.title, artist: r.artist, points: fmtPoints(r) || '', status: r.status || '' };
+      })
+    };
     return '<article class="card signal-card" id="sec-chart">' +
       '<div class="signal-meta">' +
         '<span class="pill pill-dark">' + esc(cs.chart_name || '') + '</span>' +
@@ -841,7 +1244,7 @@
       '<div class="question-box"><span class="q-label">值得追问 · The Question</span><p>' + esc(cs.question || '') + '</p></div>' +
       (cs.why_it_matters ? '<div class="why-box"><span class="why-tag">WHY</span><span>' + esc(cs.why_it_matters) + '</span></div>' : '') +
       '<div class="source-row"><span>来源</span><a href="' + safeUrl(cs.source_url) + '" target="_blank" rel="noopener">' + esc(cs.source_name || '榜单原始页') + ' ↗</a></div>' +
-      '<div id="sec-guess">' + editorBlock(p.date, 'guess', { label: '我的判断 · 7 天后回来看', prompt: cs.question || '', rows: 4, saveLabel: '记下我的判断', placeholder: '我觉得这更像是……；依据是……；如果下一阶段只做一件事，我会……' }) + '</div>' +
+      '<div id="sec-guess">' + editorBlock(p.date, 'guess', { label: '我的判断 · 7 天后回来看', prompt: cs.question || '', rows: 4, saveLabel: '记下我的判断', placeholder: '我觉得这更像是……；依据是……；如果下一阶段只做一件事，我会……', meta: signalMeta }) + '</div>' +
       '<div class="chart-practice-link"><a class="btn btn-dark btn-sm" href="#/chartlab">把这类落差练成方法：榜单分析专项 →</a></div>' +
     '</article>';
   }
@@ -879,6 +1282,12 @@
       ['03', '如果去掉索尼的资源，还成立吗？', an.transferable_zh || ''],
       ['04', '它的最小可复制单元是什么？', an.mvu_zh || '']
     ];
+    const evMeta = {
+      source: 'sony_event', event_title: ev.title_zh || ev.title_jp || '', event_title_jp: ev.title_jp || '',
+      event_summary: ev.summary_zh || '', significance: ev.significance_zh || '',
+      event_type: ev.type_label || ev.event_type || '', event_source: ev.source_name || '',
+      event_date: ev.published_at || '', source_kind: ev.source_kind || '', anatomy: an
+    };
     return '<article class="card event-card is-sony" id="sec-sony">' +
       eventMeta(ev) +
       '<h3 class="event-title-jp" lang="ja">' + esc(ev.title_jp || ev.title_zh || '') + '</h3>' +
@@ -893,10 +1302,10 @@
       otherDepartmentBlock(p) +
       committeeBlock(ev.tieup_structure, p.date, 'tieup_sony') +
       (qs.length ? '<div class="sub-label">把问题带走</div><ul class="questions-list">' + qs.slice(0, 4).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') +
-      (qs.length ? editorBlock(p.date, 'sony_questions', { label: '我的回答 · 从问题清单里选 1–2 个', prompt: qs.join('\n'), rows: 5, saveLabel: '保存回答', placeholder: '选 Q…：我认为……；依据是……；如果……就说明我错了。' }) : '') +
+      (qs.length ? editorBlock(p.date, 'sony_questions', { label: '我的回答 · 从问题清单里选 1–2 个', prompt: qs.join('\n'), rows: 5, saveLabel: '保存回答', placeholder: '选 Q…：我认为……；依据是……；如果……就说明我错了。', meta: evMeta }) : '') +
       sourceLinks(ev.links) +
       (orig.length ? '<details class="original-box"><summary>查看原文摘要与全文（自主抓取，用于核对事实）</summary><div class="orig-body">' + orig.join('') + '</div></details>' : '') +
-      editorBlock(p.date, 'sony_note', { label: '我的案例笔记', prompt: ev.title_zh || ev.title_jp || '', rows: 4, saveLabel: '保存案例笔记', placeholder: '如果是我负责这个企划，我会…… / 我不同意的一点是……' }) +
+      editorBlock(p.date, 'sony_note', { label: '我的案例笔记', prompt: ev.title_zh || ev.title_jp || '', rows: 4, saveLabel: '保存案例笔记', placeholder: '如果是我负责这个企划，我会…… / 我不同意的一点是……', meta: evMeta }) +
     '</article>';
   }
 
@@ -905,6 +1314,12 @@
     const orig = [];
     if (ev.original_summary) orig.push('<div class="orig-label">原始摘要</div><p>' + esc(ev.original_summary) + '</p>');
     if (ev.body) orig.push('<div class="orig-label">原文全文</div>' + String(ev.body).split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''));
+    const indMeta = {
+      source: 'industry_signal', event_title: ev.title_zh || ev.title_jp || '', event_title_jp: ev.title_jp || '',
+      event_summary: ev.summary_zh || '', lesson: ev.lesson_zh || '',
+      event_type: ev.type_label || ev.event_type || '', event_source: ev.source_name || '',
+      event_date: ev.published_at || '', source_kind: ev.source_kind || ''
+    };
     return '<article class="card event-card" id="sec-industry">' +
       eventMeta(ev) +
       '<h3 class="event-title-jp" lang="ja">' + esc(ev.title_jp || '') + '</h3>' +
@@ -914,10 +1329,10 @@
       committeeBlock(ev.tieup_structure, p.date, 'tieup_industry') +
       (ev.question ? '<div class="question-box"><span class="q-label">带到自己的处境里</span><p>' + esc(ev.question) + '</p></div>' : '') +
       ((ev.questions && ev.questions.length) ? '<div class="sub-label">更多追问</div><ul class="questions-list">' + ev.questions.slice(0, 6).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') +
-      ((ev.question || (ev.questions && ev.questions.length)) ? editorBlock(p.date, 'industry_question', { label: '我的回答 · 行业信号追问', prompt: [ev.question || ''].concat(ev.questions || []).filter(function (x) { return x; }).join('\n'), rows: 4, saveLabel: '保存回答', placeholder: '这条动作发生在……；它想解决的约束是……；我能搬走的是……' }) : '') +
+      ((ev.question || (ev.questions && ev.questions.length)) ? editorBlock(p.date, 'industry_question', { label: '我的回答 · 行业信号追问', prompt: [ev.question || ''].concat(ev.questions || []).filter(function (x) { return x; }).join('\n'), rows: 4, saveLabel: '保存回答', placeholder: '这条动作发生在……；它想解决的约束是……；我能搬走的是……', meta: indMeta }) : '') +
       sourceLinks(ev.links) +
       (orig.length ? '<details class="original-box"><summary>查看原文摘要与全文（自主抓取，用于核对事实）</summary><div class="orig-body">' + orig.join('') + '</div></details>' : '') +
-      editorBlock(p.date, 'industry_note', { label: '我的启发', prompt: ev.title_zh || ev.title_jp || '', rows: 3, saveLabel: '保存启发', placeholder: '这条动作里，我能搬到自己处境里的第一步是……' }) +
+      editorBlock(p.date, 'industry_note', { label: '我的启发', prompt: ev.title_zh || ev.title_jp || '', rows: 3, saveLabel: '保存启发', placeholder: '这条动作里，我能搬到自己处境里的第一步是……', meta: indMeta }) +
     '</article>';
   }
 
@@ -932,7 +1347,7 @@
       (rv.headline_prev ? '<p class="prose"><strong>' + esc(rv.headline_prev) + '</strong></p>' : '') +
       '<div class="review-quote"><span class="rq-label">当时的问题</span>' + esc(rv.question_prev || '') + '</div>' +
       '<div class="review-quote"><span class="rq-label">你当时的判断</span>' + (rv.user_guess ? esc(rv.user_guess) : '（那时还没有写下判断——没关系，现在补上也不迟。）') + '</div>' +
-      editorBlock(p.date, 'review', { label: '一周后回看', prompt: rv.question_prev || '', rows: 4, saveLabel: '保存复盘', placeholder: '当时我认为……；现在的新证据是……；所以被验证 / 被推翻的是……；下次我会多问……' }) +
+      editorBlock(p.date, 'review', { label: '一周后回看', prompt: (rv.question_prev || '') + (rv.user_guess ? '\n\n当时的判断：' + rv.user_guess : '') + '\n\n7 天后的现在：请用新证据说明当时判断被验证还是推翻，以及下次会多问什么。', rows: 4, saveLabel: '保存复盘', placeholder: '当时我认为……；现在的新证据是……；所以被验证 / 被推翻的是……；下次我会多问……', meta: { source: 'review', question_prev: rv.question_prev || '', previous_guess: rv.user_guess || '', prev_date: rv.prev_date || '' } }) +
     '</article>';
   }
 
@@ -946,7 +1361,7 @@
       '<p class="jp-meaning">' + esc(j.meaning_zh || '') + '</p>' +
       '<div class="jp-example"><p class="je-jp" lang="ja">' + esc(j.example_jp || '') + '</p><p class="je-zh">' + esc(j.example_zh || '') + '</p></div>' +
       '<div class="jp-probe"><span class="probe-tag">追问</span><span>' + esc(j.probe || '') + '</span></div>' +
-      editorBlock(p.date, 'jp_probe', { label: '我的回答 · 日语追问', prompt: j.probe || '', rows: 3, saveLabel: '保存回答', placeholder: '先用中文写下你的判断，再试着用日语写一句…' }) +
+      editorBlock(p.date, 'jp_probe', { label: '我的回答 · 日语追问', prompt: j.probe || '', rows: 3, saveLabel: '保存回答', placeholder: '先用中文写下你的判断，再试着用日语写一句…', meta: { source: 'jp_probe', term: j.term || '', reading: j.reading || '', meaning_zh: j.meaning_zh || '', example_jp: j.example_jp || '', example_zh: j.example_zh || '', source_note: j.source_note || j.source || '' } }) +
       '<div class="jp-foot"><div><button class="jp-speaking" data-action="speak" data-text="' + attr(j.term || '') + '">▶ 听发音</button> ' + learnedBtn('jp', j.id || '', '✓ 已掌握', '标记已掌握') + '</div><span class="muted small">' + esc(j.source_note || j.source || '') + '</span></div>' +
     '</article>';
   }
@@ -960,7 +1375,7 @@
       '<p class="kc-one">' + esc(k.one_liner || '') + '</p>' +
       '<p class="kc-detail">' + esc(k.detail_zh || '') + '</p>' +
       (k.apply_prompt ? '<div class="kc-apply"><span class="ka-label">今天试着填一格</span><p>' + esc(k.apply_prompt) + '</p>' + (k.apply_hint ? '<p style="margin-top:6px"><strong>结合今天：</strong>' + esc(k.apply_hint) + '</p>' : '') +
-        editorBlock(p.date, 'knowledge_apply', { label: '我的回答 · 把知识卡用起来', prompt: (k.apply_prompt || '') + (k.apply_hint ? '\n结合今天：' + k.apply_hint : ''), rows: 4, saveLabel: '保存回答', placeholder: '我认为它主要发生在……环，因为……；另外……' }) + '</div>' : '') +
+        editorBlock(p.date, 'knowledge_apply', { label: '我的回答 · 把知识卡用起来', prompt: (k.apply_prompt || '') + (k.apply_hint ? '\n结合今天：' + k.apply_hint : ''), rows: 4, saveLabel: '保存回答', placeholder: '我认为它主要发生在……环，因为……；另外……', meta: { source: 'knowledge_apply', title: k.title || '', one_liner: k.one_liner || '', detail_zh: k.detail_zh || '', layer_name: k.layer_name || '', apply_prompt: k.apply_prompt || '', apply_hint: k.apply_hint || '' } }) + '</div>' : '') +
       '<div class="kc-foot">' + learnedBtn('knowledge', k.id || '', '✓ 已掌握', '标记已掌握') + (k.source_url ? '<a class="source-link-btn" href="' + safeUrl(k.source_url) + '" target="_blank" rel="noopener">' + esc(k.source_title || '延伸阅读') + ' ↗</a>' : '') + '</div>' +
     '</article>';
   }
@@ -968,8 +1383,14 @@
   function practiceCard(p) {
     const pr = p.practice || {};
     if (!pr.title) return '';
-    const steps = (pr.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
-    const rubric = (pr.rubric || []).map(function (r) { return '<span class="rubric">' + esc(r) + '</span>'; }).join('');
+    const stepList = Array.isArray(pr.steps) ? pr.steps : [];
+    const rubricList = Array.isArray(pr.rubric) ? pr.rubric : [];
+    const steps = stepList.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    const rubric = rubricList.map(function (r) { return '<span class="rubric">' + esc(r) + '</span>'; }).join('');
+    const gradingPrompt = [pr.title || '', pr.brief || '',
+      stepList.length ? '作答步骤：' + stepList.map(function (s, i) { return (i + 1) + '. ' + s; }).join(' ') : '',
+      rubricList.length ? '自检标准：' + rubricList.join('；') : ''
+    ].filter(Boolean).join('\n\n');
     return '<article class="card card-indigo-top" id="sec-practice">' +
       '<div class="kc-top"><span class="pill pill-indigo">今日练习 · ' + esc(pr.type_label || '') + '</span><span class="pill pill-ghost">' + esc(pr.time_min || 10) + ' 分钟</span><span class="pill pill-ghost">' + esc(pr.weekday_label || p.weekday_label || '') + '</span></div>' +
       '<h3 class="kc-title">' + esc(pr.title) + '</h3>' +
@@ -977,7 +1398,7 @@
       (steps ? '<ol class="practice-steps">' + steps + '</ol>' : '') +
       (rubric ? '<div class="rubric-row">' + rubric + '</div>' : '') +
       (pr.type_align ? '<p class="muted small" style="margin-top:10px">' + esc(pr.type_align) + '</p>' : '') +
-      editorBlock(p.date, 'practice', { label: '今日产出', prompt: pr.title || '', rows: 8, saveLabel: '保存今日练习', placeholder: '按上面的步骤写下你的答案（3–10 行即可，不必完美）。' }) +
+      editorBlock(p.date, 'practice', { label: '今日产出', prompt: gradingPrompt, rows: 8, saveLabel: '保存今日练习', placeholder: '按上面的步骤写下你的答案（3–10 行即可，不必完美）。', meta: { source: 'practice', title: pr.title || '', type_label: pr.type_label || '' } }) +
     '</article>';
   }
 
@@ -1016,7 +1437,8 @@
     const edges = (mp.edges || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     const downstream = (mp.downstream || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     const internal = (mp.internal || []).map(function (x) { return '<span class="pill pill-accent">' + esc(x) + '</span>'; }).join('');
-    const answer = (mp.question && date) ? editorBlock(date, kind || 'map_question', { label: '我的读图回答', prompt: mp.question, rows: 3, saveLabel: '保存回答', placeholder: '这条动作在……节点；它调动了……；如果换成……' }) : '';
+    const mapMeta = { source: 'industry_map', node_label: mp.node_label || '', active_nodes: active, edges: mp.edges || [], downstream: mp.downstream || [], internal: mp.internal || [], question: mp.question || '' };
+    const answer = (mp.question && date) ? editorBlock(date, kind || 'map_question', { label: '我的读图回答', prompt: mp.question, rows: 3, saveLabel: '保存回答', placeholder: '这条动作在……节点；它调动了……；如果换成……', meta: mapMeta }) : '';
     return '<div class="map-box">' +
       '<div class="map-head"><span class="map-label">产业结构活地图 · 这条动作的坐标</span><span class="map-node">' + esc(mp.node_label || '') + '</span></div>' +
       '<div class="im-flow" aria-label="产业链节点">' + nodes + '</div>' +
@@ -1029,7 +1451,7 @@
     const b = p.daily_bet || {};
     if (!b.question) return '';
     const se = p.sony_event || {};
-    const meta = { event_url: se.url || b.event_url || '', event_title: se.title_zh || se.title_jp || b.event_title || '', event_type: se.event_type || b.event_type || '', event_date: p.date, source: 'daily_bet' };
+    const meta = { event_url: se.url || b.event_url || '', event_title: se.title_zh || se.title_jp || b.event_title || '', event_type: se.event_type || b.event_type || '', event_date: p.date, source: 'daily_bet', event_summary: se.summary_zh || '', event_significance: se.significance_zh || '' };
     const yc = p.yesterday_check || {};
     let ycHtml = '';
     if (yc.available) {
@@ -1105,7 +1527,7 @@
       '<p>' + esc(ts.explanation || '') + '</p>' +
       (parties ? '<div class="committee-parties">' + parties + '</div>' : '') +
       '<div class="question-box" style="margin-top:12px"><span class="q-label">A&R 的谈判位置</span><p>' + esc(ts.question || '') + '</p></div>' +
-      ((ts.question && date) ? editorBlock(date, kind || 'tieup_question', { label: '我的回答 · A&R 的谈判位置', prompt: ts.question, rows: 3, saveLabel: '保存回答', placeholder: '对方最在意……；我会先争取……；因为……' }) : '') +
+      ((ts.question && date) ? editorBlock(date, kind || 'tieup_question', { label: '我的回答 · A&R 的谈判位置', prompt: ts.question, rows: 3, saveLabel: '保存回答', placeholder: '对方最在意……；我会先争取……；因为……', meta: { source: 'tieup_structure', title: ts.title || '', explanation: ts.explanation || '', parties: ts.parties || [], question: ts.question || '' } }) : '') +
     '</div>';
   }
 
@@ -1113,7 +1535,7 @@
     const od = p.other_department || {};
     if (!od.question) return '';
     const se = p.sony_event || {};
-    const meta = { event_url: se.url || od.event_url || '', event_title: se.title_zh || se.title_jp || od.event_title || '', event_type: se.event_type || od.event_type || '', event_date: p.date, source: 'other_dept' };
+    const meta = { event_url: se.url || od.event_url || '', event_title: se.title_zh || se.title_jp || od.event_title || '', event_type: se.event_type || od.event_type || '', event_date: p.date, source: 'other_dept', role: od.role || '', event_summary: se.summary_zh || '', event_significance: se.significance_zh || '' };
     return '<div class="dept-box">' +
       '<div class="dept-head"><span class="pill pill-indigo">如果我是另一个部门 · 今日视角</span><span class="pill pill-ghost">' + esc(od.role || '') + ' · ' + esc(od.focus || '') + '</span></div>' +
       '<p class="dept-q">' + esc(od.question || '') + '</p>' +
@@ -1156,7 +1578,7 @@
       return '<div class="ssp-col ssp-' + esc(col.key) + '">' +
         '<div class="ssp-col-head"><span class="ssp-letter">' + esc(col.label || '') + '</span><span class="ssp-col-title">' + esc(col.title || '') + '</span></div>' +
         '<ul class="ssp-hints">' + hints.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
-        editorBlock(p.date, kind, { label: (col.label || '') + ' 栏', prompt: (subj.artist || '') + '《' + (subj.title || '') + '》· ' + (col.label || ''), rows: 3, saveLabel: '保存 ' + (col.label || ''), placeholder: (col.label || '') + '：' + (hints[0] || ''), meta: metaBase }) +
+        editorBlock(p.date, kind, { label: (col.label || '') + ' 栏', prompt: (subj.artist || '') + '《' + (subj.title || '') + '》· ' + (col.label || ''), rows: 3, saveLabel: '保存 ' + (col.label || ''), placeholder: (col.label || '') + '：' + (hints[0] || ''), meta: Object.assign({}, metaBase, { ssp_column: col.key || '', ssp_title: col.title || '', ssp_hints: hints, ssp_instruction: tpl.instruction || s.instruction || '' }) }) +
       '</div>';
     }).join('');
     return '<article class="card ssp-card" id="sec-ssp">' +
@@ -1189,17 +1611,83 @@
     '</article>';
   }
 
+  function ladderCard(p, opts) {
+    opts = opts || {};
+    if (opts.isArchive) return '';
+    const plan = ladderProfile();
+    if (!plan.hasReviews) return '';
+    const step = plan.step;
+    const se = p.sony_event || {};
+    const cs = p.chart_signal || {};
+    const materialTitle = se.title_zh || se.title_jp || cs.headline || cs.title || '今日素材';
+    const materialSummary = se.summary_zh || cs.summary_zh || cs.headline || '';
+    const bg = ((LADDER_BACKGROUNDS[plan.dim] || {})[plan.targetLevel]) || { what: '', example: '' };
+    const bgExample = String(bg.example || '').replace(/^示例骨架：/, '');
+    const lastAttempt = ladderLastAttempt(plan);
+    const lastQuote = lastAttempt ? ladderQuote(lastAttempt, plan.dim) : '';
+    const lastRaw = lastAttempt ? ((((lastAttempt.result || {}).dimensions || {})[plan.dim]) || {}) : {};
+    const lastComment = String(lastRaw.comment || '').trim().slice(0, 280);
+    const lastDate = lastAttempt ? fmtShort(lastAttempt.created_at) : '';
+    const prompt = '当前台阶 · ' + plan.label + '（L' + plan.level + ' → L' + plan.targetLevel + '）\n' + step.title + '\n' + step.prompt + '\n合格线：' + step.pass + '\n只写这一处，不写完整企划案。';
+    const meta = {
+      source: 'ladder', dimension: plan.dim, dimension_label: plan.label,
+      level: plan.level, target_level: plan.targetLevel, pass: step.pass,
+      material_title: materialTitle, material_summary: materialSummary,
+      chart_summary: cs.summary_zh || '', chart_headline: cs.headline || '',
+      sony_summary: se.summary_zh || '', sony_significance: se.significance_zh || '',
+      ladder_background: bg.what || '', ladder_last_answer: lastQuote || '',
+      ladder_last_comment: lastComment || '', ladder_example: bgExample
+    };
+    const levels = LADDER_DIMS.map(function (dim) {
+      const row = REVIEW_DIM_LABELS.filter(function (x) { return x[0] === dim; })[0] || [dim, dim];
+      const level = plan.stats[dim].level;
+      return '<span class="ladder-level' + (dim === plan.dim ? ' is-target' : '') + '"><span>' + esc(row[1]) + '</span><b>L' + level + '</b>' + (dim === plan.dim ? '<small>本轮</small>' : '') + '</span>';
+    }).join('');
+    const basis = plan.attempts
+      ? '依据：最近 ' + plan.recentCount + ' 次要求「' + plan.label + '」的 AI 批改里，' + (plan.hits3 ? plan.hits3 + ' 次达到 3/5' : '还没有达到 3/5') + '；在要求这一项的 ' + plan.attempts + ' 次批改中反复出现。'
+      : '依据：还没有要求「' + plan.label + '」的 AI 批改记录；从这一项开始建立台阶。';
+    const contextHtml = '<div class="ladder-background">' +
+      '<span class="lm-title">背景 · 为什么是这道题</span>' +
+      (bg.what ? '<p>' + esc(bg.what) + '</p>' : '') +
+      (lastAttempt && (lastQuote || lastComment)
+        ? '<div class="ladder-last"><span class="lm-title">你上次的真实卡点' + (lastDate ? ' · ' + esc(lastDate) : '') + '</span>' +
+          (lastQuote ? '<blockquote class="ladder-quote">「' + esc(lastQuote) + '」</blockquote>' : '') +
+          (lastComment ? '<p class="ladder-last-comment"><span class="map-k">当时批改</span>' + esc(lastComment) + '</p>' : '') +
+          '</div>'
+        : '') +
+      (bgExample ? '<p class="ladder-example"><span class="map-k">示例骨架 · 不是本题答案</span>' + esc(bgExample) + '</p>' : '') +
+      (plan.dim === 'calibration' && plan.targetLevel === 2
+        ? '<p class="ladder-hint"><span class="map-k">对回你的原句</span>把「接下来」换成具体时间窗，把「依旧 / 上升 / 下降」换成公开指标，把「正确 / 不好」换成阈值。</p>'
+        : '') +
+      '</div>';
+    const materialHtml = materialSummary ? '<div class="ladder-material"><span class="lm-title">今日素材 · ' + esc(materialTitle) + '</span><p>' + esc(materialSummary) + '</p>' + (se.significance_zh ? '<p class="muted small">' + esc(se.significance_zh) + '</p>' : '') + '</div>' : '';
+    const placeholder = (plan.dim === 'calibration' && plan.targetLevel === 2)
+      ? '从你上次那句开始改：指标 + 时间窗 + 阈值。'
+      : '按背景与合格线只写这一处，不要写成完整企划案。';
+    return '<section class="section" id="sec-ladder">' +
+      sectionHead('階', 'LADDER · 一次只升一级', '当前台阶 · 只练一处', '用你的批改记录选下一项；不加题量，只换练习目标') +
+      '<article class="card ladder-card">' +
+        '<div class="kc-top"><span class="pill pill-gold">当前台阶</span><span class="pill pill-ghost">' + esc(plan.label) + ' · L' + plan.level + ' → L' + plan.targetLevel + '</span><span class="pill pill-ghost">约 ' + esc(step.minutes) + ' 分钟</span></div>' +
+        '<div class="ladder-level-row">' + levels + '</div>' +
+        contextHtml +
+        '<h3 class="kc-title">' + esc(step.title) + '</h3>' +
+        '<p class="kc-detail">' + esc(step.prompt) + '</p>' +
+        '<div class="ladder-pass"><span class="map-k">合格线</span><span>' + esc(step.pass) + '</span></div>' +
+        '<p class="muted small ladder-basis">' + esc(basis) + '</p>' +
+        '<p class="muted small">' + esc(ladderUpgradeText(plan.level)) + '</p>' +
+        materialHtml +
+        '<div class="ladder-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="goto" data-target="sec-sony">看今日索尼事件 ↓</button><button class="btn btn-ghost btn-sm" type="button" data-action="goto" data-target="sec-chart">看今日榜单信号 ↓</button></div>' +
+        editorBlock(p.date, plan.kind, { label: '只练「' + plan.label + '」· 写这一句', prompt: prompt, rows: 3, saveLabel: '保存这一句', placeholder: placeholder, meta: meta }) +
+      '</article>' +
+    '</section>';
+  }
+
   function renderTodayPage(p, opts) {
     opts = opts || {};
     if (!p || !p.date) {
       return '<div class="page"><div class="empty-box">还没有日报。请运行 <code>python run.py daily</code> 生成第一期，然后刷新本页。</div></div>';
     }
-    return '<div class="page">' +
-      todayHero(p, !!opts.isArchive) +
-      (!opts.isArchive ? newsflashStrip() : '') +
-      (!opts.isArchive ? checkinCard() : '') +
-      (!opts.isArchive ? achievementStrip() : '') +
-      '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
+    const optional = '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
       '<section class="section">' + sectionHead('02', 'SONY CASEBOOK · 把一个动作拆成方法', '索尼宣发事件', '只选一条与索尼直接相关的事件，把它当作案例') + eventSectionSony(p) + '</section>' +
       '<section class="section">' + sectionHead('10', 'TEN-SECOND BET · 今天先押一个判断', '10 秒判断 · 明日核对', '10 秒、一句话；明天回来看你的判断和后续报道是否对得上') + dailyBetCard(p) + '</section>' +
       todayPredictionSection(p, opts) +
@@ -1213,7 +1701,18 @@
       ((p.weekly_reject && p.weekly_reject.available) ? '<section class="section">' + sectionHead('拒', 'WEEKLY REJECT · 说「不」更接近 A&R 的日常', '本周 A&R 的拒绝', '三句话，必须落在 Song / Story / Proof 上') + rejectCard(p.weekly_reject, { id: 'sec-reject' }) + '</section>' : '') +
       (p.weekly_note ? '<div class="weekend-note"><span>' + esc(p.weekly_note) + '</span><a class="btn btn-dark btn-sm" href="#/weekly">去周复盘 →</a></div>' : '') +
       radarSection(p) +
-      issueNav(p, !!opts.isArchive) +
+      issueNav(p, !!opts.isArchive);
+    const ladderOn = !opts.isArchive && ladderProfile().hasReviews;
+    const optionalWrap = ladderOn
+      ? '<details class="today-more" id="today-more"><summary><span class="tm-title">今日其他模块（可选）</span><span class="tm-note">阅读、日语、知识卡、练习都在这里；想加练时再展开</span></summary>' + optional + '</details>'
+      : optional;
+    return '<div class="page">' +
+      todayHero(p, !!opts.isArchive) +
+      (!opts.isArchive ? newsflashStrip() : '') +
+      (!opts.isArchive ? checkinCard() : '') +
+      (!opts.isArchive ? achievementStrip() : '') +
+      ladderCard(p, opts) +
+      optionalWrap +
     '</div>';
   }
 
@@ -1720,14 +2219,15 @@
   }
 
   // ---------- Archive ----------
-  const OUTPUT_KINDS = { bet: '10 秒判断', reverse_brief: '反向企划案', jp_scenario: '日语场景写作', sony_note: '案例笔记', ssp_song: 'Song · 作品', ssp_story: 'Story · 为什么是现在', ssp_proof: 'Proof · 决策信号', other_dept: '换位部门追问', weekly_reject: 'A&R 的拒绝', receipt_rewrite: '回执重来草稿' };
+  const OUTPUT_KINDS = { bet: '10 秒判断', reverse_brief: '反向企划案', jp_scenario: '日语场景写作', sony_note: '案例笔记', ssp_song: 'Song · 作品', ssp_story: 'Story · 为什么是现在', ssp_proof: 'Proof · 决策信号', other_dept: '换位部门追问', weekly_reject: 'A&R 的拒绝', receipt_rewrite: '回执重来草稿', ladder_evidence: '台阶 · 证据', ladder_logic: '台阶 · 因果', ladder_decision: '台阶 · 取舍', ladder_calibration: '台阶 · 校准' };
   const REVIEW_KIND_LABELS = {
     guess: '榜单判断', sony_note: '案例笔记', sony_questions: '案例四问', industry_question: '行业追问',
     industry_note: '行业启发', review: '一周回看', jp_probe: '日语追问', knowledge_apply: '知识卡应用',
     practice: '今日练习', bet: '10 秒判断', bet_outcome: '判断结果', reverse_brief: '反向企划案',
     jp_scenario: '日语场景写作', weekly_reject: 'A&R 的拒绝', weekly: '周整合', other_dept: '换位部门追问',
-    source_diff: '双源对照', tone_gradient: '语气改写', term_check: '术语辨析',
-    counterintuitive: '反常识判断', verb_observation: '动词观察', number_sense: '数字体感'
+    source_diff: '双源对照', tone_gradient: '语气改写', term_check: '术语辨析', verb_collocation: '日语动词搭配',
+    counterintuitive: '反常识判断', verb_observation: '动词观察', number_sense: '数字体感',
+    ladder_evidence: '台阶 · 证据', ladder_logic: '台阶 · 因果', ladder_decision: '台阶 · 取舍', ladder_calibration: '台阶 · 校准'
   };
 
   function isRewriteKind(kind) { return String(kind || '').indexOf('receipt_rewrite:') === 0; }
@@ -2930,6 +3430,7 @@
     let title = '';
     switch (route.name) {
       case 'today': html = renderTodayPage(DATA.digest, { isArchive: false }); title = '今日日报'; break;
+      case 'planning': html = renderPlanningPage(); title = '前辈带教'; break;
       case 'issue': html = renderIssue(route.date); title = '往期 · ' + route.date; break;
       case 'charts': html = renderChartsPage(); title = '榜单中心'; break;
       case 'chartlab': html = renderChartLabPage(); title = '榜单分析'; break;
@@ -2965,6 +3466,47 @@
       if (state.learnTab === 'knowledge' && state.kQuery) filterGrid('#k-grid', state.kQuery);
     }
     if (state.route.name === 'achievements') refreshAchievements();
+    if (state.route.name === 'planning') mountPlanningStudio();
+  }
+
+  // ---------- Mentor studio (built into this site; loaded on demand) ----------
+  let planningStudioPromise = null;
+  function renderPlanningPage() {
+    return '<div id="planning-root" class="planning-root" aria-live="polite"><div class="ps-loading"><span class="ps-loading-seal">澪</span><strong>正在请澪前辈过来…</strong><span>读取训练档案</span></div></div>';
+  }
+  function loadPlanningStudio() {
+    if (window.PlanningStudio) return Promise.resolve(window.PlanningStudio);
+    if (!planningStudioPromise) {
+      planningStudioPromise = import('./planning.js').then(function (mod) {
+        window.PlanningStudio = mod;
+        return mod;
+      }).catch(function (err) {
+        planningStudioPromise = null;
+        throw err;
+      });
+    }
+    return planningStudioPromise;
+  }
+  // Site-wide: loading the studio data lets the mentor hand over work even while
+  // the reader is on another page. Errors here never disturb the normal site.
+  function preloadPlanningStudio() {
+    if (!window.fetch) return;
+    loadPlanningStudio().then(function (mod) {
+      if (mod && typeof mod.bootstrap === 'function') mod.bootstrap({ data: DATA, toast: toast });
+    }).catch(function () { /* the mentor page loads it on demand with an inline error */ });
+  }
+  function mountPlanningStudio() {
+    const root = document.getElementById('planning-root');
+    if (!root) return;
+    loadPlanningStudio().then(function (mod) {
+      const current = document.getElementById('planning-root');
+      if (current && state.route.name === 'planning' && mod && typeof mod.mount === 'function') {
+        mod.mount(current, { data: DATA, toast: toast });
+      }
+    }).catch(function () {
+      const current = document.getElementById('planning-root');
+      if (current) current.innerHTML = '<div class="empty-box">前辈带教页面没有加载成功。请确认 site/assets/planning.js、planning-engine.js 与 planning-sources.js 已随站点一起部署，然后刷新重试。</div>';
+    });
   }
 
   function softRerender() {
@@ -2997,6 +3539,7 @@
     let meta = null;
     try { const raw = ta.getAttribute('data-meta'); if (raw) meta = JSON.parse(raw); } catch (err) { meta = null; }
     btn.disabled = true; btn.textContent = '批改中…';
+    const optEl = wrap.querySelector('.self-opt'); if (optEl) optEl.remove();
     try {
       await savePractice(date, kind, prompt, ta.value, meta);
       const res = await api('/api/grade', { date: date, kind: kind, prompt: prompt, answer: ta.value, context: meta || {}, self_assessment: selfAssessment });
@@ -3021,7 +3564,7 @@
       if (mount) mount.innerHTML = renderReviewHtml(rv, ta.value);
       wrap.classList.add('graded');
       btn.disabled = false; btn.textContent = '重新批改';
-      toast('离线规则自查完成（AI 批改需连接本地服务）');
+      toast('结构自查完成（不计分；AI 批改需连接本地服务）');
       if (mount) setTimeout(function () { mount.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
     }
   }
@@ -3101,14 +3644,41 @@
       });
       setTimeout(renderHeader, 0);
     }
+    const mentorLink = e.target.closest('a[data-mentor-id]');
+    if (mentorLink) {
+      const messageId = mentorLink.getAttribute('data-mentor-id') || '';
+      if (messageId) {
+        // Remember the message before the hash change so the mentor module can
+        // open the matching conversation even if it has not loaded yet.
+        try { sessionStorage.setItem(LS_MENTOR_OPEN, JSON.stringify({ messageId: messageId, at: new Date().toISOString() })); } catch (err) { /* ignore */ }
+        state.notifOpen = false;
+        markMentorRead([messageId]);
+        renderHeader();
+        try { window.dispatchEvent(new CustomEvent('aur:mentor-focus', { detail: { messageId: messageId } })); } catch (err) { /* ignore */ }
+      }
+    }
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const act = el.getAttribute('data-action');
     if (act === 'toggle-notifications') { state.notifOpen = !state.notifOpen; renderHeader(); return; }
     if (act === 'toggle-notif') { e.preventDefault(); const id = el.getAttribute('data-notif-id') || ''; markNotificationRead(id, isNotifRead({ id: id }) ? false : true); renderHeader(); return; }
     if (act === 'read-all-notifications') { markAllNotificationsRead(); renderHeader(); return; }
+    if (act === 'toggle-mentor') { e.preventDefault(); toggleMentorRead(el.getAttribute('data-mentor-id') || ''); return; }
+    if (act === 'read-all-mentor') { markMentorRead(); return; }
     if (act === 'toggle-theme') { toggleTheme(); return; }
-    if (act === 'goto') { e.preventDefault(); const t = document.getElementById(el.getAttribute('data-target')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (act === 'goto') {
+      e.preventDefault();
+      const t = document.getElementById(el.getAttribute('data-target'));
+      if (!t) return;
+      const more = t.closest ? t.closest('details.today-more') : null;
+      if (more && !more.open) {
+        more.open = true;
+        requestAnimationFrame(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      } else {
+        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
     if (act === 'print') { e.preventDefault(); window.print(); return; }
     if (act === 'speak') { speak(el.getAttribute('data-text')); return; }
     if (act === 'copy') { const text = el.getAttribute('data-text') || ''; if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { toast('已复制到剪贴板'); }, function () { toast('复制失败，请手动选择'); }); } else { toast('复制不可用，请手动选择'); } return; }
@@ -3184,13 +3754,38 @@
       if (!rv) { toast('还没有批改记录，请先点「批改 · 校准」'); return; }
       const fixedAt = localIsoNow();
       rv.fix_note = text; rv.fixed_at = fixedAt;
+      rv.fix_check = {}; rv.fix_checked_at = '';
       persistReview(date, kind, rv);
       el.disabled = true; el.textContent = '保存中…';
       const status = wrap.querySelector('[data-fix-status]');
+      const checkBox = wrap.querySelector('[data-fix-check]');
+      if (checkBox) checkBox.innerHTML = '';
+      const labelFor = function () {
+        return rv.id ? (rv.fix_note ? '更新改写并复核' : '保存并复核') : (rv.fix_note ? '更新改写' : '保存改写');
+      };
       const finish = function (serverSaved) {
-        el.disabled = false; el.textContent = '更新这一句';
         if (status) status.textContent = '已保存于 ' + fmtShort(fixedAt);
         toast(serverSaved ? '这一句已写入批改记录' : '这一句已保存在本机浏览器');
+        if (!rv.id || !serverSaved) {
+          if (checkBox && rv.id) checkBox.innerHTML = '<p class="fix-check-note">保存未到达本地服务，这次没有复核；改写已留在本机。</p>';
+          el.disabled = false; el.textContent = labelFor();
+          return;
+        }
+        el.disabled = true; el.textContent = '复核中…';
+        if (checkBox) checkBox.innerHTML = '<p class="fix-check-note">正在只复核这一句…</p>';
+        api('/api/review_fix_check', { id: rv.id }).then(function (res2) {
+          if (res2 && res2.review) {
+            rv.fix_check = res2.review.fix_check || {};
+            rv.fix_checked_at = res2.review.fix_checked_at || '';
+            persistReview(date, kind, rv);
+          }
+          if (checkBox) checkBox.innerHTML = renderFixCheckHtml(rv.fix_check);
+          el.disabled = false; el.textContent = labelFor();
+          toast('这一句已保存并复核');
+        }).catch(function () {
+          if (checkBox) checkBox.innerHTML = '<p class="fix-check-note">复核暂不可用，但改写已保存。</p>';
+          el.disabled = false; el.textContent = labelFor();
+        });
       };
       if (rv.id) {
         api('/api/review_fix', { id: rv.id, fix_note: text }).then(function (res) {
@@ -3207,6 +3802,7 @@
     }
     if (act === 'self-cancel') {
       const checkEl = el.closest('[data-self-check]'); if (checkEl) checkEl.remove();
+      const opt = el.closest('.self-opt'); if (opt) opt.remove();
       return;
     }
     if (act === 'self-submit' || act === 'self-skip') {
@@ -3225,18 +3821,8 @@
       const ta = wrap.querySelector('textarea[data-editor]'); if (!ta) return;
       const answer = ta.value.trim();
       if (!answer) { toast('先写下你的答案，再提交批改'); ta.focus(); return; }
-      let checkEl = wrap.querySelector('[data-self-check]');
-      if (!checkEl) {
-        const mount = wrap.querySelector('[data-review-mount]');
-        const holder = document.createElement('div');
-        holder.innerHTML = selfCheckHtml();
-        wrap.insertBefore(holder.firstElementChild, mount || null);
-        checkEl = wrap.querySelector('[data-self-check]');
-      }
-      if (checkEl) {
-        checkEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        const first = checkEl.querySelector('input[data-self-check-item]'); if (first) first.focus({ preventScroll: true });
-      }
+      const optional = wrap.querySelector('.self-opt'); if (optional) optional.remove();
+      runEditorGrade(wrap, el, ta, { skipped: true, checks: {}, focus: '', note: '' });
       return;
     }
     if (act === 'toggle-learned') { toggleLearned(el.getAttribute('data-type'), el.getAttribute('data-id')); return; }
@@ -3361,6 +3947,7 @@
     applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
     initStudyTimer();
     render(false);
+    if (state.route.name !== 'planning') setTimeout(preloadPlanningStudio, 1100);
     let flash = '';
     try { flash = sessionStorage.getItem('aur_flash_v1') || ''; if (flash) sessionStorage.removeItem('aur_flash_v1'); } catch (e) { /* ignore */ }
     const unread = notifUnreadCount();

@@ -164,7 +164,9 @@ CREATE TABLE IF NOT EXISTS answer_reviews (
     created_at TEXT,
     fix_note TEXT DEFAULT '',
     fixed_at TEXT DEFAULT '',
-    self_assessment_json TEXT DEFAULT '{}'
+    self_assessment_json TEXT DEFAULT '{}',
+    fix_check_json TEXT DEFAULT '{}',
+    fix_checked_at TEXT DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_answer_reviews_lookup ON answer_reviews(date, kind, id);
 
@@ -304,6 +306,12 @@ CREATE TABLE IF NOT EXISTS study_time (
     seconds INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS planning_state (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    state_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 
@@ -342,6 +350,8 @@ def init_db(db_path: Path | str | None = None) -> None:
             ("fix_note", "TEXT DEFAULT ''"),
             ("fixed_at", "TEXT DEFAULT ''"),
             ("self_assessment_json", "TEXT DEFAULT '{}'"),
+            ("fix_check_json", "TEXT DEFAULT '{}'"),
+            ("fix_checked_at", "TEXT DEFAULT ''"),
         ):
             if name not in review_cols:
                 conn.execute(f"ALTER TABLE answer_reviews ADD COLUMN {name} {ddl}")
