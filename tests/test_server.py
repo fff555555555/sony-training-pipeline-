@@ -69,12 +69,24 @@ class ServerTests(unittest.TestCase):
         with urllib.request.urlopen(self._url("/api/health"), timeout=10) as r:
             data = json.loads(r.read().decode("utf-8"))
             self.assertTrue(data["ok"])
+        with urllib.request.urlopen(self._url("/api/achievements"), timeout=10) as r:
+            data = json.loads(r.read().decode("utf-8"))
+            self.assertTrue(data["ok"])
+            self.assertTrue(data["achievements"]["available"])
+            self.assertEqual(data["achievements"]["summary"]["total_count"], 18)
+        status, data = self._post("/api/study_time", {"seconds": 30})
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertIn("achievements", data)
+        self.assertGreaterEqual(data["achievements"]["summary"]["total_study_seconds"], 30)
 
     def test_state_endpoint(self):
         with urllib.request.urlopen(self._url("/api/state"), timeout=15) as r:
             data = json.loads(r.read().decode("utf-8"))
         self.assertTrue(data["ok"])
         self.assertEqual(len(data["data"]["charts"]), 8)
+        self.assertIn("achievements", data["data"])
+        self.assertEqual(len(data["data"]["achievements"]["categories"]), 4)
 
     def test_practice_persistence(self):
         status, data = self._post("/api/practice", {"date": "2000-02-02", "kind": "test_note", "prompt": "p", "content": "我的判断", "meta": {"event_url": "https://example.com/x", "source": "test"}})
@@ -99,6 +111,11 @@ class ServerTests(unittest.TestCase):
                 "kind": "chartlab_metric",
                 "prompt": "口径题",
                 "answer": "单曲榜是 776,006 枚，流媒体是 11,294,483 回；口径不同，不能直接相加。我不确定，需要验证。",
+                "self_assessment": {
+                    "checks": {"evidence": True, "logic": False, "decision": False, "calibration": True},
+                    "focus": "logic",
+                    "note": "证据够，但因果还没写完整。",
+                },
                 "use_ai": False,
             },
         )
@@ -106,17 +123,19 @@ class ServerTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         review = data["review"]
         self.assertEqual(review["generator"], "rule")
+        self.assertEqual(review["self_assessment"]["focus"], "logic")
         self.assertEqual(
             set(review["result"]["dimensions"]),
             {"evidence", "logic", "decision", "calibration"},
         )
         conn = connect()
         row = conn.execute(
-            "SELECT answer FROM answer_reviews WHERE date=? AND kind=?",
+            "SELECT answer, self_assessment_json FROM answer_reviews WHERE date=? AND kind=?",
             ("2000-02-03", "chartlab_metric"),
         ).fetchone()
         conn.close()
         self.assertIn("776,006", row["answer"])
+        self.assertEqual(json.loads(row["self_assessment_json"])["focus"], "logic")
         status, fixed = self._post(
             "/api/review_fix",
             {

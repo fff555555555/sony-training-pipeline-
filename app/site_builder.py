@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import __version__, checkins, coaching, library, predictions
+from . import __version__, achievements, checkins, coaching, library, predictions
 from .chart_training import build_chart_training
 from .config import settings
 from .db import now_iso
@@ -228,6 +228,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         # public build, publish only the structure labels needed by the UI.
         ledger = {
             "available": False,
+            "calibration_min_n": predictions.CALIBRATION_MIN_N,
             "items": [], "callbacks": [], "due": [], "horizon_due": [],
             "months": [], "calibrations": {}, "stats": {},
             "categories": predictions.CATEGORIES, "status_labels": predictions.STATUS_LABELS,
@@ -270,6 +271,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
                 # these are curriculum selections, not personal data; keep
                 pass
     training = build_training(conn, payload, weekly, include_personal=not public_mode)
+    achievements_data = achievements.build_achievements(conn) if not public_mode else {"available": False}
     readiness = settings.readiness()
     meta = {
         "app_name": "企划训练场",
@@ -304,6 +306,7 @@ def collect_site_data(conn: sqlite3.Connection) -> dict[str, Any]:
         "metric_guide": metric_guide,
         "output_templates": output_templates,
         "training": training,
+        "achievements": achievements_data,
         "events": _events(conn),
         "signals": signals,
         "notifications": _notifications(conn),

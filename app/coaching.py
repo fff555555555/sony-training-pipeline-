@@ -60,6 +60,36 @@ def _clean_list(value: Any, limit: int = 5) -> list[str]:
     return out
 
 
+def _normalize_self_assessment(value: Any) -> dict[str, Any]:
+    """Keep the learner's pre-review self-check small and predictable."""
+
+    if not isinstance(value, dict) or not value:
+        return {}
+    raw_checks = value.get("checks") if isinstance(value.get("checks"), dict) else value
+    checks: dict[str, bool] = {}
+    for key in DIMENSION_LABELS:
+        checks[key] = bool(raw_checks.get(key)) if key in raw_checks else False
+    focus = str(value.get("focus") or "")
+    if focus not in DIMENSION_LABELS:
+        focus = ""
+    return {
+        "skipped": bool(value.get("skipped")),
+        "checks": checks,
+        "focus": focus,
+        "note": str(value.get("note") or "").strip()[:500],
+    }
+
+
+def _self_assessment_prompt(value: dict[str, Any]) -> str:
+    if not value or value.get("skipped"):
+        return ""
+    checks = value.get("checks") or {}
+    parts = [f"{DIMENSION_LABELS[k]}={'做到' if checks.get(k) else '还没做到'}" for k in DIMENSION_LABELS]
+    focus = DIMENSION_LABELS.get(str(value.get("focus") or ""), "未选择")
+    note = str(value.get("note") or "")
+    return "【学生批改前自评】" + "；".join(parts) + "；最没把握：" + focus + ("；自评说明：" + note if note else "")
+
+
 def _level(score: int) -> str:
     if score >= 85:
         return "接近企划"
@@ -246,6 +276,7 @@ def grade_answer(
     prompt: str,
     answer: str,
     context: dict[str, Any] | None = None,
+    self_assessment: dict[str, Any] | None = None,
     use_ai: bool = True,
     save: bool = True,
 ) -> dict[str, Any]:
@@ -266,6 +297,7 @@ def grade_answer(
     if len(answer) > 8000:
         raise ValueError("答案过长（上限 8000 字）")
     context = context if isinstance(context, dict) else {}
+    self_assessment = _normalize_self_assessment(self_assessment)
     fallback = _heuristic_result(answer, prompt, context)
 
     result = fallback
@@ -274,18 +306,21 @@ def grade_answer(
     client = ai.AIClient()
     if use_ai and client.configured:
         safe_context = json.dumps(context, ensure_ascii=False)[:6000]
+        self_prompt = _self_assessment_prompt(self_assessment)
         user_message = (
             "请批改下面这次训练作答。\n\n"
             "【题目】\n" + prompt + "\n\n"
             "【学生的回答】\n<<<\n" + answer + "\n>>>\n\n"
-            "【素材与评分标准（可能为空）】\n" + safe_context + "\n\n"
+            "【素材与评分标准（可能为空）】\n" + safe_context + "\n\n" +
+            (self_prompt + "\n\n" if self_prompt else "") +
             "批改要求：\n"
             "1) 这是训练反馈，不要替学生重写整篇答案；先说明你已经读懂的学生判断，再校准。\n"
             "2) 评价四个维度：证据（是否引用口径正确的数字/事实）、因果/假设（机制与竞争解释）、取舍/动作（优先级与代价）、校准/反证（不确定性、可证伪条件）。\n"
             "3) 若学生把不同榜单口径直接比较、把『未匹配到』当成零、把相关性当因果，必须明确指出。\n"
             "4) 只基于题目、素材与学生答案；不要编造数据。若无法确认，写成待核对的问题。\n"
             "5) score 为 0-100 的整数；维度分数为 0-5 的整数。strengths 与 gaps 各 2-3 条；语言具体、可执行。\n"
-            "6) rewrite 只写一个 60-140 字的改写示范，展示更好的结构，不新增事实；若不适合改写可留空。\n\n"
+            "6) rewrite 只写一个 60-140 字的改写示范，展示更好的结构，不新增事实；若不适合改写可留空。\n\n" +
+            ("7) 学生做了批改前自评。请把批改与自评对照，先肯定判断准确处，再指出高估或低估自己的那一项；不要因为自评而调整分数。\n\n" if self_prompt else "") +
             "严格输出一个 JSON 对象，结构如下：\n"
             '{"score":0,"level":"","summary":"",'
             '"dimensions":{"evidence":{"score":0,"comment":""},"logic":{"score":0,"comment":""},'
@@ -315,9 +350,10 @@ def grade_answer(
     created_at = now_iso()
     if save:
         cur = conn.execute(
-            "INSERT INTO answer_reviews(date, kind, prompt, answer, result_json, model, generator, created_at) "
-            "VALUES(?,?,?,?,?,?,?,?)",
-            (date_str, kind, prompt, answer, json.dumps(result, ensure_ascii=False), model, generator, created_at),
+            "INSERT INTO answer_reviews(date, kind, prompt, answer, result_json, model, generator, created_at, self_assessment_json) "
+            "VALUES(?,?,?,?,?,?,?,?,?)",
+            (date_str, kind, prompt, answer, json.dumps(result, ensure_ascii=False), model, generator, created_at,
+             json.dumps(self_assessment, ensure_ascii=False)),
         )
         conn.commit()
         review_id = cur.lastrowid
@@ -335,6 +371,7 @@ def grade_answer(
         "created_at": created_at,
         "fix_note": "",
         "fixed_at": "",
+        "self_assessment": self_assessment,
     }
 
 
@@ -371,7 +408,7 @@ def latest_reviews(conn: Any, limit: int = 300) -> list[dict[str, Any]]:
     """Latest review per (date, kind), newest first."""
 
     rows = conn.execute(
-        "SELECT id, date, kind, prompt, answer, result_json, model, generator, created_at, fix_note, fixed_at "
+        "SELECT id, date, kind, prompt, answer, result_json, model, generator, created_at, fix_note, fixed_at, self_assessment_json "
         "FROM answer_reviews ORDER BY id DESC"
     ).fetchall()
     seen: set[tuple[str, str]] = set()
@@ -385,6 +422,10 @@ def latest_reviews(conn: Any, limit: int = 300) -> list[dict[str, Any]]:
             result = json.loads(row["result_json"] or "{}")
         except (json.JSONDecodeError, TypeError):
             result = {}
+        try:
+            self_assessment = _normalize_self_assessment(json.loads(row["self_assessment_json"] or "{}"))
+        except (json.JSONDecodeError, TypeError):
+            self_assessment = {}
         out.append(
             {
                 "id": row["id"],
@@ -398,6 +439,7 @@ def latest_reviews(conn: Any, limit: int = 300) -> list[dict[str, Any]]:
                 "created_at": row["created_at"],
                 "fix_note": row["fix_note"] or "",
                 "fixed_at": row["fixed_at"] or "",
+                "self_assessment": self_assessment,
             }
         )
         if len(out) >= limit:

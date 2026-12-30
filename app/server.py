@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import checkins, coaching, predictions
+from . import achievements, checkins, coaching, predictions
 from .config import settings
 from .db import connect, init_db, now_iso
 from .site_builder import build_site, collect_site_data
@@ -61,6 +61,13 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
         if path == "/api/health":
             self._send_json({"ok": True, "time": now_iso()})
+            return
+        if path == "/api/achievements":
+            conn = connect()
+            try:
+                self._send_json({"ok": True, "achievements": achievements.build_achievements(conn)})
+            finally:
+                conn.close()
             return
         if path == "/api/state":
             conn = connect()
@@ -136,6 +143,7 @@ class Handler(BaseHTTPRequestHandler):
                     prompt=str(data.get("prompt") or ""),
                     answer=str(data.get("answer") or ""),
                     context=data.get("context") if isinstance(data.get("context"), dict) else {},
+                    self_assessment=data.get("self_assessment") if isinstance(data.get("self_assessment"), dict) else None,
                     use_ai=bool(data.get("use_ai", True)),
                 )
                 try:
@@ -155,6 +163,14 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
                 self._send_json({"ok": True, "review": review})
+                return
+            if path == "/api/study_time":
+                today_seconds = achievements.add_study_time(conn, data.get("seconds"))
+                self._send_json({
+                    "ok": True,
+                    "today_seconds": today_seconds,
+                    "achievements": achievements.build_achievements(conn),
+                })
                 return
             if path == "/api/progress":
                 card_type = str(data.get("card_type") or "")

@@ -28,6 +28,11 @@ class CoachingTests(unittest.TestCase):
                 "三者单位不能直接比较。可能因为核心粉丝集中购买，也可能因为作品尚未破圈。"
                 "我会先查下一周流媒体数据；如果播放没有增长，就修正判断。这需要验证，我不确定。"
             ),
+            self_assessment={
+                "checks": {"evidence": True, "logic": True, "decision": False, "calibration": True},
+                "focus": "decision",
+                "note": "我知道自己还没写取舍。",
+            },
             use_ai=False,
         )
         self.assertEqual(review["generator"], "rule")
@@ -43,6 +48,9 @@ class CoachingTests(unittest.TestCase):
         self.assertEqual(len(latest), 1)
         self.assertEqual(latest[0]["id"], review["id"])
         self.assertEqual(latest[0]["answer"], review["answer"])
+        self.assertEqual(latest[0]["self_assessment"]["focus"], "decision")
+        self.assertTrue(latest[0]["self_assessment"]["checks"]["evidence"])
+        self.assertFalse(latest[0]["self_assessment"]["checks"]["decision"])
 
     def test_empty_answer_rejected(self):
         with self.assertRaises(ValueError):

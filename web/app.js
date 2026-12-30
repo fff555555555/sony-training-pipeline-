@@ -145,9 +145,25 @@
     ['dossier', '企划档案', '#/dossier'],
     ['predictions', '预测回执', '#/predictions'],
     ['checkins', '打卡记录', '#/checkins'],
+    ['achievements', '成就', '#/achievements'],
     ['weekly', '周复盘', '#/weekly'],
     ['archive', '往期', '#/archive'],
     ['sources', '数据源', '#/sources']
+  ];
+
+  // Four primary groups keep the daily learning path visible. Every existing
+  // page is still one click away in the dropdowns and remains in the footer.
+  const NAV_GROUPS = [
+    { id: 'today', label: '今日训练', href: '#/today', routes: ['today'] },
+    { id: 'practice', label: '学与练', routes: ['chartlab', 'drills', 'learn', 'predictions'], items: [
+      ['chartlab', '榜单分析'], ['drills', '训练卡'], ['learn', '学习库'], ['predictions', '预测回执']
+    ] },
+    { id: 'review', label: '复盘与档案', routes: ['weekly', 'checkins', 'achievements', 'dossier', 'miss', 'issue'], items: [
+      ['weekly', '周复盘'], ['checkins', '打卡记录'], ['achievements', '成就'], ['dossier', '企划档案'], ['miss', 'Miss 档案']
+    ] },
+    { id: 'library', label: '资料与工具', routes: ['charts', 'sony', 'metrics', 'archive', 'sources'], items: [
+      ['charts', '榜单中心'], ['sony', '索尼解剖台'], ['metrics', '指标查询'], ['archive', '往期日报'], ['sources', '数据源']
+    ] }
   ];
 
   function parseRoute() {
@@ -155,7 +171,7 @@
     if (!h || h === 'today') return { name: 'today' };
     const parts = h.split('/').filter(Boolean);
     if (parts[0] === 'issue' && parts[1]) return { name: 'issue', date: parts[1] };
-    const known = ['today', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'weekly', 'archive', 'sources', 'metrics', 'drills'];
+    const known = ['today', 'charts', 'chartlab', 'sony', 'learn', 'dossier', 'predictions', 'miss', 'checkins', 'achievements', 'weekly', 'archive', 'sources', 'metrics', 'drills'];
     return known.indexOf(parts[0]) >= 0 ? { name: parts[0] } : { name: 'today' };
   }
 
@@ -273,6 +289,60 @@
 
   const REVIEW_STEPS = ['先看结论', '只挑一处改', '现在去做'];
   const REVIEW_DIM_LABELS = [['evidence', '证据'], ['logic', '因果 / 假设'], ['decision', '取舍 / 动作'], ['calibration', '校准 / 反证']];
+  const SELF_CHECKS = [
+    ['evidence', '我用了具体事实或例子，并说明口径'],
+    ['logic', '我说清了为什么，或提出了可检验的假设'],
+    ['decision', '我给出了行动、优先级或代价'],
+    ['calibration', '我写了边界、反例，或什么会让我改判']
+  ];
+  const SELF_FOCUS_LABELS = { evidence: '证据', logic: '因果 / 假设', decision: '取舍 / 动作', calibration: '校准 / 反证' };
+
+  function normalizeSelfAssessment(value) {
+    if (!value || typeof value !== 'object' || !Object.keys(value).length) return {};
+    const raw = value.checks && typeof value.checks === 'object' ? value.checks : value;
+    const checks = {};
+    SELF_CHECKS.forEach(function (x) { checks[x[0]] = !!raw[x[0]]; });
+    const focus = SELF_FOCUS_LABELS[value.focus] ? value.focus : '';
+    return { skipped: !!value.skipped, checks: checks, focus: focus, note: String(value.note || '').slice(0, 500) };
+  }
+
+  function selfAssessmentText(value) {
+    const s = normalizeSelfAssessment(value);
+    if (!s.checks || s.skipped) return '直接批改（未先自评）';
+    const done = SELF_CHECKS.filter(function (x) { return s.checks[x[0]]; }).map(function (x) { return x[1].split('，')[0]; });
+    const undone = SELF_CHECKS.filter(function (x) { return !s.checks[x[0]]; }).map(function (x) { return x[1].split('，')[0]; });
+    return '已做到：' + (done.join('、') || '暂未标记') + '；还没做到：' + (undone.join('、') || '无') +
+      (s.focus ? '；最没把握：' + (SELF_FOCUS_LABELS[s.focus] || s.focus) : '') +
+      (s.note ? '。自评说明：' + s.note : '');
+  }
+
+  function selfCheckHtml() {
+    const checks = SELF_CHECKS.map(function (x) {
+      return '<label class="sc-check"><input type="checkbox" data-self-check-item value="' + attr(x[0]) + '"><span>' + esc(x[1]) + '</span></label>';
+    }).join('');
+    const opts = '<option value="">还不确定</option>' + Object.keys(SELF_FOCUS_LABELS).map(function (k) {
+      return '<option value="' + attr(k) + '">' + esc(SELF_FOCUS_LABELS[k]) + '</option>';
+    }).join('');
+    return '<section class="self-check" data-self-check aria-label="批改前自评">' +
+      '<div class="sc-head"><div><span class="sc-label">先自评，再看批改</span><small>30 秒 · 只标记这次实际做了什么，不估分</small></div><button type="button" class="sc-close" data-action="self-cancel" aria-label="收起自评">×</button></div>' +
+      '<div class="sc-grid">' + checks + '</div>' +
+      '<div class="sc-row"><label class="sc-focus"><span>最没把握的是</span><select data-self-focus>' + opts + '</select></label>' +
+      '<label class="sc-note"><span>如果只能改一处，我会先改……（可选）</span><textarea data-self-note rows="2" maxlength="300" placeholder="先说给自己听，再看反馈是否同意。"></textarea></label></div>' +
+      '<div class="sc-actions"><button type="button" class="btn btn-accent btn-sm" data-action="self-submit">保存自评并看批改</button><button type="button" class="btn btn-ghost btn-sm" data-action="self-skip">跳过自评，直接批改</button></div>' +
+    '</section>';
+  }
+
+  function collectSelfAssessment(checkEl) {
+    const checks = {};
+    if (!checkEl) return { skipped: true, checks: checks, focus: '', note: '' };
+    checkEl.querySelectorAll('[data-self-check-item]').forEach(function (input) {
+      const key = input.value;
+      if (key) checks[key] = !!input.checked;
+    });
+    const focusEl = checkEl.querySelector('[data-self-focus]');
+    const noteEl = checkEl.querySelector('[data-self-note]');
+    return normalizeSelfAssessment({ checks: checks, focus: focusEl ? focusEl.value : '', note: noteEl ? noteEl.value : '' });
+  }
 
   function reviewDimScore(dims, key) {
     const v = Number((dims || {})[key] && (dims || {})[key].score);
@@ -312,6 +382,42 @@
     return todos;
   }
 
+  function renderSelfComparison(review) {
+    const self = normalizeSelfAssessment(review.self_assessment);
+    if (!self.checks || self.skipped) return '';
+    const dims = (review.result || {}).dimensions || {};
+    const marks = SELF_CHECKS.map(function (x) {
+      return '<span class="self-mark ' + (self.checks[x[0]] ? 'is-done' : 'is-todo') + '">' + esc(SELF_FOCUS_LABELS[x[0]]) + ' ' + (self.checks[x[0]] ? '✓' : '✗') + '</span>';
+    }).join('');
+    const differences = [];
+    SELF_CHECKS.forEach(function (x) {
+      if (!dims[x[0]]) return;
+      const score = reviewDimScore(dims, x[0]);
+      if (self.checks[x[0]] && score <= 2) differences.push('你勾了「' + SELF_FOCUS_LABELS[x[0]] + '」，批改认为还不足');
+      if (!self.checks[x[0]] && score >= 4) differences.push('你没勾「' + SELF_FOCUS_LABELS[x[0]] + '」，批改认为已做到');
+    });
+    let focusNote = '';
+    if (self.focus) {
+      const aiLow = REVIEW_DIM_LABELS.slice().sort(function (a, b) {
+        return reviewDimScore(dims, a[0]) - reviewDimScore(dims, b[0]);
+      })[0];
+      if (aiLow && aiLow[0] === self.focus) {
+        focusNote = '你和批改都把「' + (SELF_FOCUS_LABELS[self.focus] || self.focus) + '」列为下一步重点。';
+      } else if (aiLow) {
+        focusNote = '你更担心「' + (SELF_FOCUS_LABELS[self.focus] || self.focus) + '」，批改建议先看「' + aiLow[1] + '」。对照两种判断，再决定改哪一句。';
+      }
+    }
+    const compare = differences.length
+      ? '自评与批改有出入：' + differences.join('；') + '。'
+      : '你的自评与批改在主要判断上大致一致。';
+    return '<div class="ar-self">' +
+      '<div class="ar-self-head"><span>批改前自评</span><small>先记下自己的判断，再与反馈对照</small></div>' +
+      '<div class="self-marks">' + marks + '</div>' +
+      '<p class="ar-self-compare"><strong>自评 × 批改：</strong>' + esc(compare) + (focusNote ? ' ' + esc(focusNote) : '') + '</p>' +
+      (self.note ? '<p class="ar-self-note">当时想先改：' + esc(self.note) + '</p>' : '') +
+    '</div>';
+  }
+
   function renderReviewHtml(review, currentAnswer) {
     if (!review || !review.result) return '';
     const r = review.result || {};
@@ -344,8 +450,10 @@
     const dots = REVIEW_STEPS.map(function (title, i) {
       return '<i class="ar-step-dot' + (i === 0 ? ' is-cur' : '') + '" data-step-dot="' + i + '"></i>';
     }).join('');
+    const selfHtml = renderSelfComparison(review);
     const fullHtml = dimHtml || strengths || gaps || calRows || r.next_step || r.follow_up || r.rewrite || r.note;
-    const moreHtml = fullHtml ? '<details class="ar-more"><summary>想深入时，再展开完整批改（四维评分 / 全部依据 / 参考改写）</summary><div class="ar-more-body">' +
+    const moreHtml = fullHtml ? '<details class="ar-more"><summary>想深入时，再展开完整反馈（参考分 / 四维反馈 / 全部依据）</summary><div class="ar-more-body">' +
+      (r.score != null ? '<p class="ar-scoreline"><span>本次参考分</span><b>' + esc(r.score) + '</b><small>/100 · 只用于观察同一类答案的变化，不是能力等级</small></p>' : '') +
       (dimHtml ? '<div class="ar-dims">' + dimHtml + '</div>' : '') +
       ((strengths || gaps) ? '<div class="ar-two"><div><h4>做得好</h4><ul>' + strengths + '</ul></div><div><h4>需要补的</h4><ul>' + gaps + '</ul></div></div>' : '') +
       (calRows ? '<div class="ar-cal"><h4>思路校准</h4><dl>' + calRows + '</dl></div>' : '') +
@@ -355,7 +463,8 @@
       (r.note ? '<p class="ar-note">' + esc(r.note) + '</p>' : '') +
     '</div></details>' : '';
     return '<div class="answer-review ' + (stale ? 'is-stale' : '') + '" data-review-date="' + attr(review.date || '') + '" data-review-kind="' + attr(review.kind || '') + '">' +
-      '<div class="ar-top"><div class="ar-id"><span class="ar-source">' + source + '</span><span class="ar-level">' + esc(r.level || '') + '</span></div><div class="ar-score"><b>' + esc(r.score == null ? '—' : r.score) + '</b><small>/100</small></div></div>' +
+      '<div class="ar-top"><div class="ar-id"><span class="ar-source">' + source + '</span><span class="ar-level">' + esc(r.level || '') + '</span></div><span class="ar-top-hint">先看标准与证据，再看参考分</span></div>' +
+      selfHtml +
       '<div class="ar-flow">' +
         '<div class="ar-flow-progress">' + dots + '<span class="ar-flow-label" data-step-label aria-live="polite">第 1 / ' + REVIEW_STEPS.length + ' 步 · ' + esc(REVIEW_STEPS[0]) + '</span></div>' +
         '<section class="ar-panel" data-step-panel="0">' +
@@ -374,7 +483,7 @@
           '<h4 class="ar-panel-title">现在就做</h4>' +
           '<p class="ar-flow-note">最多 3 条，先做 1 条就算完成；勾选只保存在当前浏览器。</p>' +
           '<ul class="ar-todos">' + todoHtml + '</ul>' +
-          '<p class="ar-flow-note">做完任意一条后，在下方「追加一句话作答 / 改错」写一句，这一轮就闭合了。</p>' +
+          '<p class="ar-flow-note">做完任意一条后，在下方改写最关键的一句，这一轮就闭合了。</p>' +
         '</section>' +
         '<div class="ar-steps-nav">' +
           '<button class="btn btn-ghost btn-sm" type="button" data-action="review-prev" hidden>← 上一步</button>' +
@@ -383,9 +492,9 @@
       '</div>' +
       moreHtml +
       '<div class="ar-fix" data-fix-date="' + attr(review.date || '') + '" data-fix-kind="' + attr(review.kind || '') + '">' +
-        '<div class="ar-fix-head"><span class="ar-fix-title">追加一句话作答 / 改错</span><span class="ar-fix-hint">只补最关键的一处，不重写全文</span></div>' +
-        '<textarea class="ar-fix-input" rows="2" maxlength="500" aria-label="追加一句话作答或改错" placeholder="例：我原来把『…』当成了事实；更准确的一句是『…』，因为……">' + esc(review.fix_note || '') + '</textarea>' +
-        '<div class="ar-fix-foot"><span class="ar-fix-status" data-fix-status>' + (review.fixed_at ? '已保存于 ' + esc(fmtShort(review.fixed_at)) : '一句话即可；Ctrl / ⌘ + Enter 保存') + '</span><button class="btn btn-accent btn-sm" type="button" data-action="save-fix">' + (review.fix_note ? '更新这一句' : '保存这一句') + '</button></div>' +
+        '<div class="ar-fix-head"><span class="ar-fix-title">改写一句 · 留下修正痕迹</span><span class="ar-fix-hint">只改最关键的一处；原回答会保留，改写稿进入企划档案</span></div>' +
+        '<textarea class="ar-fix-input" rows="2" maxlength="500" aria-label="改写最关键的一句" placeholder="例：我原来把『…』当成了事实；更准确的一句是『…』，因为……">' + esc(review.fix_note || '') + '</textarea>' +
+        '<div class="ar-fix-foot"><span class="ar-fix-status" data-fix-status>' + (review.fixed_at ? '已保存于 ' + esc(fmtShort(review.fixed_at)) : '一句话即可；Ctrl / ⌘ + Enter 保存') + '</span><button class="btn btn-accent btn-sm" type="button" data-action="save-fix">' + (review.fix_note ? '更新改写' : '保存改写') + '</button></div>' +
       '</div>' +
       (stale ? '<p class="ar-stale">答案已经修改；重新点「批改」后这里会更新。</p>' : '') +
       (review.created_at ? '<div class="ar-time">批改于 ' + esc(fmtShort(review.created_at)) + '</div>' : '') +
@@ -526,6 +635,22 @@
     }).join('') + '</div><button class="newsflash-more" data-action="toggle-notifications" aria-label="查看全部快讯">全部 →</button></section>';
   }
 
+  function mainNavHtml(routeName) {
+    return NAV_GROUPS.map(function (g) {
+      const inGroup = g.routes.indexOf(routeName) >= 0;
+      if (!g.items) {
+        return '<a class="nav-link ' + (inGroup ? 'is-active' : '') + '" href="' + g.href + '" aria-current="' + (inGroup ? 'page' : 'false') + '">' + esc(g.label) + '</a>';
+      }
+      const links = g.items.map(function (it) {
+        return '<a class="nav-menu-link ' + (routeName === it[0] ? 'is-active' : '') + '" href="#' + it[0] + '">' + esc(it[1]) + '</a>';
+      }).join('');
+      return '<details class="nav-group">' +
+        '<summary class="nav-link nav-trigger ' + (inGroup ? 'is-active' : '') + '">' + esc(g.label) + '<span class="nav-caret" aria-hidden="true"></span></summary>' +
+        '<div class="nav-menu" role="menu">' + links + '</div>' +
+      '</details>';
+    }).join('');
+  }
+
   function renderHeader() {
     if (!headerEl) return;
     const route = state.route;
@@ -545,9 +670,7 @@
       '</div></div>' +
       '<div class="masthead">' +
         '<a class="brand" href="#/today" aria-label="企划训练场 首页"><span class="seal">訓</span><span class="brand-text"><strong>企划训练场</strong><em>A&amp;R FIELD NOTES</em></span></a>' +
-        '<nav class="main-nav" aria-label="主导航">' + NAV.map(function (n) {
-          return '<a class="nav-link ' + (active === n[0] ? 'is-active' : '') + '" href="' + n[2] + '">' + esc(n[1]) + '</a>';
-        }).join('') + '</nav>' +
+        '<nav class="main-nav" aria-label="主导航">' + mainNavHtml(active) + '</nav>' +
         '<div class="mast-actions">' +
           (function () {
             const unread = notifUnreadCount();
@@ -576,6 +699,41 @@
   }
 
   // ---------- Today: hero ----------
+  const TODAY_FOCUS = {
+    chart: { title: '读一条榜单信号', why: '先看口径，再把名次读成渠道、受众与下一步判断。', minutes: 4, target: 'sec-chart' },
+    sony: { title: '拆一条索尼案例', why: '只拆一个真实动作，写下一句「如果是我会……」。', minutes: 5, target: 'sec-sony' },
+    industry: { title: '带走一条行业打法', why: '把别人的动作，变成你在自己处境里能试的第一步。', minutes: 3, target: 'sec-industry' },
+    jp: { title: '用日语处理一个小场景', why: '先听、再回答，最后把追问写成一句自己的工作表达。', minutes: 3, target: 'sec-jp' },
+    practice: { title: '完成今日练习题', why: '把今天的素材变成一个可保存、可展示的小产出。', minutes: 10, target: 'sec-practice' },
+    weekly: { title: '收拢本周，做一次周复盘', why: '把本周的判断、错误与日语收成一页，再决定下周只改哪一处。', minutes: 20, href: '#/weekly' }
+  };
+
+  function stripTimeLead(text) {
+    // Older editorial copy embedded its own time estimate (often inconsistent
+    // with the actual module times). Time guidance now comes from the plan.
+    return String(text || '').replace(/^今天\s*[\d０-９.]+\s*分钟[：:，,]\s*/, '');
+  }
+
+  function todayFocus(p, isArchive) {
+    const d = new Date(String(p.date || '') + 'T12:00:00');
+    const dow = isNaN(d.getTime()) ? 1 : d.getDay();
+    const plan = { 0: 'weekly', 1: 'chart', 2: 'sony', 3: 'industry', 4: 'chart', 5: 'sony', 6: 'jp' };
+    function available(key) {
+      if (key === 'chart') return !!(p.chart_signal && p.chart_signal.kind !== 'unavailable' && (p.chart_signal.title || p.chart_signal.summary_zh));
+      if (key === 'sony') return !!(p.sony_event && (p.sony_event.title_jp || p.sony_event.title_zh));
+      if (key === 'industry') return !!(p.industry_signal && (p.industry_signal.title_jp || p.industry_signal.title_zh));
+      if (key === 'jp') return !!(p.jp_card && (p.jp_card.term || p.jp_card.word));
+      if (key === 'practice') return !!(p.practice || p.knowledge_card);
+      if (key === 'weekly') return !isArchive && !!(DATA.weekly && !DATA.weekly.unavailable);
+      return false;
+    }
+    let key = plan[dow] || 'chart';
+    if (!available(key)) {
+      key = ['chart', 'sony', 'industry', 'jp', 'practice'].find(available) || 'practice';
+    }
+    return Object.assign({ key: key }, TODAY_FOCUS[key]);
+  }
+
   function todayHero(p, isArchive) {
     const parts = String(p.date || '').split('-');
     const day = parts[2] || '';
@@ -588,14 +746,19 @@
     const jpDone = !!getLog(p.date, 'jp_probe');
     const knowledgeDone = !!getLog(p.date, 'knowledge_apply');
     const menu = [
-      ['01', '榜单信号', '4 min', 'sec-chart', !!logGuess],
-      ['02', '索尼案例', '5 min', 'sec-sony', sonyDone],
-      ['10', '10 秒判断', '10 sec', 'sec-bet', !!getLog(p.date, 'bet')],
-      ['03', '行业信号', '3 min', 'sec-industry', industryDone],
-      ['+1', '判断复盘', '2 min', 'sec-review', !!getLog(p.date, 'review')],
-      ['語', '今日日语', '3 min', 'sec-jp', jpDone],
-      ['知', '知识卡 + 练习', '10 min', 'sec-practice', !!logPractice || knowledgeDone]
+      { no: '01', title: '榜单信号', time: '4 分钟', minutes: 4, target: 'sec-chart', done: !!logGuess },
+      { no: '02', title: '索尼案例', time: '5 分钟', minutes: 5, target: 'sec-sony', done: sonyDone },
+      { no: '10', title: '10 秒判断', time: '10 秒', minutes: 0.17, target: 'sec-bet', done: !!getLog(p.date, 'bet') },
+      { no: '03', title: '行业信号', time: '3 分钟', minutes: 3, target: 'sec-industry', done: industryDone },
+      { no: '+1', title: '判断复盘', time: '2 分钟', minutes: 2, target: 'sec-review', done: !!getLog(p.date, 'review') },
+      { no: '語', title: '今日日语', time: '3 分钟', minutes: 3, target: 'sec-jp', done: jpDone },
+      { no: '知', title: '知识卡 + 练习', time: '10 分钟', minutes: 10, target: 'sec-practice', done: !!logPractice || knowledgeDone }
     ];
+    const focus = todayFocus(p, isArchive);
+    const allMinutes = Math.round(menu.reduce(function (sum, item) { return sum + item.minutes; }, 0));
+    const focusAction = focus.href
+      ? '<a class="btn btn-light" href="' + focus.href + '">' + (isArchive ? '查看本期复盘' : '开始今日主任务') + ' →</a>'
+      : '<a class="btn btn-light" href="#/today" data-action="goto" data-target="' + focus.target + '">' + (isArchive ? '查看本期主任务' : '开始今日主任务') + ' ↓</a>';
     const stats = p.stats || {};
     return '<section class="hero today-hero" aria-labelledby="hero-title">' +
       '<div class="hero-ghost" aria-hidden="true">企画</div>' +
@@ -604,19 +767,24 @@
           '<div class="hero-kicker">' + esc(p.weekday_label || '') + ' · 第 ' + esc(p.issue_no || '') + ' 期' + (isArchive ? ' · 往期回顾' : '') + '</div>' +
           '<h1 class="hero-title" id="hero-title">' + esc(p.title || '企划训练场') + '</h1>' +
           (p.editorial && p.editorial.greeting ? '<p class="hero-greeting">' + esc(p.editorial.greeting) + '</p>' : '') +
-          (p.editorial && p.editorial.focus ? '<p class="hero-focus">' + esc(p.editorial.focus) + '</p>' : '') +
+          (p.editorial && p.editorial.focus ? '<p class="hero-focus">' + esc(stripTimeLead(p.editorial.focus)) + '</p>' : '') +
           '<div class="hero-actions">' +
-            '<a class="btn btn-light" href="#/today" data-action="goto" data-target="sec-chart">开始今天的训练 ↓</a>' +
+            focusAction +
             '<a class="btn btn-outline-light" href="#/drills">今日训练卡</a>' +
-            '<a class="btn btn-outline-light" href="#/archive">往期日报</a>' +
             '<button class="btn btn-outline-light" data-action="print">打印 / 存为 PDF</button>' +
           '</div>' +
         '</div>' +
         '<aside class="hero-side">' +
           '<div class="date-block"><span class="date-day">' + esc(day) + '</span><span class="date-sub"><span>' + esc(year) + ' / ' + esc(month) + '</span><span class="date-weekday">' + esc(p.weekday_label || '') + '</span></span></div>' +
-          '<div class="hero-menu">' + menu.map(function (mi) {
-            return '<a href="#/today" data-action="goto" data-target="' + mi[3] + '"><span class="hm-no">' + esc(mi[0]) + '</span><span class="hm-title">' + esc(mi[1]) + (mi[4] ? ' <span class="hm-done">· 已写</span>' : '') + '</span><span class="hm-min">' + esc(mi[2]) + '</span></a>';
-          }).join('') + '</div>' +
+          '<div class="hero-focus-card">' +
+            '<div class="hfc-top"><span class="hfc-tag">' + (isArchive ? '这一期的主任务' : '今日只做这一件') + '</span><span class="hfc-time">约 ' + focus.minutes + ' 分钟</span></div>' +
+            '<h2>' + esc(focus.title) + '</h2><p>' + esc(focus.why) + '</p>' +
+          '</div>' +
+          '<details class="hero-menu-details"><summary>全部今日模块 · 约 ' + allMinutes + ' 分钟（可选）</summary>' +
+            '<div class="hero-menu">' + menu.map(function (mi) {
+              return '<a href="#/today" data-action="goto" data-target="' + mi.target + '"><span class="hm-no">' + esc(mi.no) + '</span><span class="hm-title">' + esc(mi.title) + (mi.target === focus.target ? ' <span class="hm-focus-tag">推荐</span>' : '') + (mi.done ? ' <span class="hm-done">· 已写</span>' : '') + '</span><span class="hm-min">' + esc(mi.time) + '</span></a>';
+            }).join('') + '</div>' +
+          '</details>' +
         '</aside>' +
       '</div>' +
       '<div class="hero-stats">' +
@@ -1030,6 +1198,7 @@
       todayHero(p, !!opts.isArchive) +
       (!opts.isArchive ? newsflashStrip() : '') +
       (!opts.isArchive ? checkinCard() : '') +
+      (!opts.isArchive ? achievementStrip() : '') +
       '<section class="section">' + sectionHead('01', 'CHART SIGNAL · 把名次读成问题', '榜单信号', '一篇新闻式的『谁第一』之外，去读渠道结构') + chartSignalCard(p) + '</section>' +
       '<section class="section">' + sectionHead('02', 'SONY CASEBOOK · 把一个动作拆成方法', '索尼宣发事件', '只选一条与索尼直接相关的事件，把它当作案例') + eventSectionSony(p) + '</section>' +
       '<section class="section">' + sectionHead('10', 'TEN-SECOND BET · 今天先押一个判断', '10 秒判断 · 明日核对', '10 秒、一句话；明天回来看你的判断和后续报道是否对得上') + dailyBetCard(p) + '</section>' +
@@ -1552,9 +1721,26 @@
 
   // ---------- Archive ----------
   const OUTPUT_KINDS = { bet: '10 秒判断', reverse_brief: '反向企划案', jp_scenario: '日语场景写作', sony_note: '案例笔记', ssp_song: 'Song · 作品', ssp_story: 'Story · 为什么是现在', ssp_proof: 'Proof · 决策信号', other_dept: '换位部门追问', weekly_reject: 'A&R 的拒绝', receipt_rewrite: '回执重来草稿' };
+  const REVIEW_KIND_LABELS = {
+    guess: '榜单判断', sony_note: '案例笔记', sony_questions: '案例四问', industry_question: '行业追问',
+    industry_note: '行业启发', review: '一周回看', jp_probe: '日语追问', knowledge_apply: '知识卡应用',
+    practice: '今日练习', bet: '10 秒判断', bet_outcome: '判断结果', reverse_brief: '反向企划案',
+    jp_scenario: '日语场景写作', weekly_reject: 'A&R 的拒绝', weekly: '周整合', other_dept: '换位部门追问',
+    source_diff: '双源对照', tone_gradient: '语气改写', term_check: '术语辨析',
+    counterintuitive: '反常识判断', verb_observation: '动词观察', number_sense: '数字体感'
+  };
 
   function isRewriteKind(kind) { return String(kind || '').indexOf('receipt_rewrite:') === 0; }
   function outputKindLabel(kind) { return isRewriteKind(kind) ? '回执重来草稿' : (OUTPUT_KINDS[kind] || kind || ''); }
+  function reviewKindLabel(kind) {
+    const k = String(kind || '');
+    if (REVIEW_KIND_LABELS[k]) return REVIEW_KIND_LABELS[k];
+    if (k.indexOf('chartlab') === 0) return '榜单分析';
+    if (k.indexOf('map_') === 0) return '产业地图';
+    if (k.indexOf('tieup_') === 0) return 'Tie-up 结构';
+    if (k.indexOf('observe_') === 0) return '现场观察';
+    return k || '训练回答';
+  }
 
   function buildDossierModel() {
     const events = (DATA.events || []).filter(function (e) { return e.is_sony && e.event_type !== 'knowledge'; });
@@ -1564,6 +1750,15 @@
       return { key: k, date: parts[0], kind: parts.slice(1).join('|'), content: String(l.content || '').trim(), prompt: l.prompt || '', meta: l.meta || {}, updated_at: l.updated_at || '' };
     });
     const rewrites = logsAll.filter(function (l) { return l.content && isRewriteKind(l.kind); }).sort(function (a, b) { return String(b.updated_at || b.date || '').localeCompare(String(a.updated_at || a.date || '')); });
+    const corrections = Object.keys(state.reviews).map(function (k) {
+      const rv = state.reviews[k] || {};
+      return {
+        key: k, date: rv.date || '', kind: rv.kind || '', prompt: rv.prompt || '', answer: rv.answer || '',
+        fix_note: rv.fix_note || '', fixed_at: rv.fixed_at || '', self_assessment: rv.self_assessment || null
+      };
+    }).filter(function (rv) { return rv.fix_note; }).sort(function (a, b) {
+      return String(b.fixed_at || b.date || '').localeCompare(String(a.fixed_at || a.date || ''));
+    });
     const logs = logsAll.filter(function (l) { return l.content && OUTPUT_KINDS[l.kind] && !isRewriteKind(l.kind); });
     const outcomes = {};
     logsAll.forEach(function (l) { if (l.kind === 'bet_outcome') outcomes[l.date] = l; });
@@ -1613,14 +1808,14 @@
     const all = Array.from(groups.values());
     const withOut = all.filter(function (g) { return g.outputs.length; }).sort(function (a, b) { return (b.outputs.length - a.outputs.length) || (b.event.event_date || '').localeCompare(a.event.event_date || ''); });
     const without = all.filter(function (g) { return !g.outputs.length; }).sort(function (a, b) { return (b.event.event_date || '').localeCompare(a.event.event_date || ''); });
-    const stats = { outputs: logs.length + rewrites.length, eventsWith: withOut.length, bets: 0, reverse: 0, jp: 0, notes: 0, ssp: 0, dept: 0, reject: 0, rewrites: rewrites.length };
+    const stats = { outputs: logs.length + rewrites.length, eventsWith: withOut.length, bets: 0, reverse: 0, jp: 0, notes: 0, ssp: 0, dept: 0, reject: 0, rewrites: rewrites.length, corrections: corrections.length };
     logs.forEach(function (l) {
       if (l.kind === 'bet') stats.bets++; else if (l.kind === 'reverse_brief') stats.reverse++;
       else if (l.kind === 'jp_scenario') stats.jp++; else if (l.kind === 'sony_note') stats.notes++;
       else if (l.kind.indexOf('ssp_') === 0) stats.ssp++; else if (l.kind === 'other_dept') stats.dept++;
       else if (l.kind === 'weekly_reject') stats.reject++;
     });
-    return { groups: withOut.concat(without.slice(0, 24)), unmatched: unmatched, stats: stats, bets: bets, rewrites: rewrites };
+    return { groups: withOut.concat(without.slice(0, 24)), unmatched: unmatched, stats: stats, bets: bets, rewrites: rewrites, corrections: corrections };
   }
 
   function dossierOutputHtml(o) {
@@ -1628,6 +1823,20 @@
     return '<div class="dossier-output"><div class="do-head"><span class="pill ' + cls + '">' + esc(outputKindLabel(o.kind)) + '</span><span class="muted small">' + esc(o.date || '') + '</span></div>' +
       (o.prompt ? '<p class="do-q">' + esc(o.prompt) + '</p>' : '') +
       '<p class="do-content">' + esc(o.content).replace(/\n/g, '<br>') + '</p></div>';
+  }
+
+  function dossierCorrectionHtml(c) {
+    const self = normalizeSelfAssessment(c.self_assessment);
+    const hasSelf = self.checks && !self.skipped;
+    return '<article class="dossier-correction">' +
+      '<div class="do-head"><span class="pill pill-accent">修正档案</span><span class="pill pill-ghost">' + esc(reviewKindLabel(c.kind)) + '</span><span class="muted small">' + esc(c.date || '') + (c.fixed_at ? ' · 改写于 ' + esc(fmtShort(c.fixed_at)) : '') + '</span></div>' +
+      (c.prompt ? '<p class="dc-prompt">' + esc(c.prompt) + '</p>' : '') +
+      '<div class="dc-grid">' +
+        '<div class="dc-col"><span class="dc-k">原回答</span><p>' + esc(c.answer).replace(/\n/g, '<br>') + '</p></div>' +
+        '<div class="dc-col is-revised"><span class="dc-k">我的改写</span><p>' + esc(c.fix_note).replace(/\n/g, '<br>') + '</p></div>' +
+      '</div>' +
+      (hasSelf ? '<p class="dc-self"><strong>改写前的自评：</strong>' + esc(selfAssessmentText(self)) + '</p>' : '') +
+    '</article>';
   }
 
   function renderDossierPage() {
@@ -1640,6 +1849,7 @@
       '<div class="week-stat"><div class="ws-label">反向企划案</div><div class="ws-value">' + fmtNum(st.reverse) + '<small>篇</small></div></div>' +
       '<div class="week-stat"><div class="ws-label">日语场景写作</div><div class="ws-value">' + fmtNum(st.jp) + '<small>篇</small></div></div>' +
       '<div class="week-stat"><div class="ws-label">回执重来草稿</div><div class="ws-value">' + fmtNum(st.rewrites) + '<small>篇</small></div></div>' +
+      '<div class="week-stat"><div class="ws-label">批改后的改写</div><div class="ws-value">' + fmtNum(st.corrections) + '<small>条</small></div></div>' +
     '</div>';
     const eventCards = model.groups.map(function (g) {
       const e = g.event;
@@ -1661,10 +1871,12 @@
       '</td></tr>';
     }).join('') + '</tbody></table></div>' : '<div class="empty-box">还没有事前判断。每天的「10 秒判断」会自动按日期进入这张表；在结果发生前写下它，才有价值。</div>';
     const rewritesHtml = model.rewrites.length ? '<div class="sub-head"><h2>回执 → 企划案草稿</h2><span class="sub-note">每次对账后写的「如果重来一次」；这里按回执保存日期归档</span></div>' + '<div class="dossier-rewrites">' + model.rewrites.map(dossierOutputHtml).join('') + '</div>' : '';
+    const correctionsHtml = model.corrections.length ? '<div class="sub-head"><h2>修正档案 · 从原回答到改写</h2><span class="sub-note">批改不是终点；这里留下你实际改过的那一句，以及当时怎样判断自己</span></div>' + '<div class="dossier-corrections">' + model.corrections.map(dossierCorrectionHtml).join('') + '</div>' : '';
     return '<div class="page">' +
       pageHead('DOSSIER', '企划档案', '不要按日期堆积笔记，要按索尼的真实事件积累判断', '这里不展示你看了多少新闻，而是展示：你对哪些索尼决策下过判断、写过替代方案、练过什么表达。三个月后打开它，这就是「関わりの厚み」的证据。', '档', '<div class="pill pill-ghost">' + fmtNum(st.outputs) + ' 条输出</div><div class="pill pill-ghost">' + fmtNum(st.eventsWith) + ' 个事件已有判断</div>') +
       statGrid +
-      '<div class="dossier-toolbar"><button class="btn btn-dark btn-sm" data-action="export-dossier">导出档案 Markdown</button><span class="muted small">Song/Story/Proof ' + fmtNum(st.ssp) + ' 栏 · 换位追问 ' + fmtNum(st.dept) + ' 条 · 拒绝 ' + fmtNum(st.reject) + ' 篇 · 重来草稿 ' + fmtNum(st.rewrites) + ' 篇 · 导出可直接放进 ES / 面试素材库</span></div>' +
+      '<div class="dossier-toolbar"><button class="btn btn-dark btn-sm" data-action="export-dossier">导出档案 Markdown</button><span class="muted small">已留下改写 ' + fmtNum(st.corrections) + ' 条 · 拒绝 ' + fmtNum(st.reject) + ' 篇 · 重来草稿 ' + fmtNum(st.rewrites) + ' 篇 · 导出可直接放进 ES / 面试素材库</span></div>' +
+      correctionsHtml +
       '<div class="sub-head"><h2>事前判断档案</h2><span class="sub-note">字段只有四个：日期 / 对象 / 判断（一句话） / 后来发生了什么</span></div>' + betTable +
       rewritesHtml +
       (st.outputs === 0 ? '<div class="empty-box">还没有任何输出。从今天的「10 秒判断」开始——去 <a href="#/today">今日日报</a> 写一句话，明天它会回来找你核对。</div>' : '') +
@@ -1674,8 +1886,18 @@
 
   function exportDossierMarkdown() {
     const model = buildDossierModel();
-    const lines = ['# 企划档案 · A&R Field Notes', '', '导出时间：' + new Date().toISOString(), '', '## 概览', '', '- 输出总数：' + model.stats.outputs, '- 已留下判断的索尼事件：' + model.stats.eventsWith, '- 10 秒判断：' + model.stats.bets, '- 反向企划案：' + model.stats.reverse, '- 日语场景写作：' + model.stats.jp, '- Song/Story/Proof 栏位：' + model.stats.ssp, '- 换位部门追问：' + model.stats.dept, '- A&R 的拒绝：' + model.stats.reject, '- 回执重来草稿：' + model.stats.rewrites, '- 案例笔记：' + model.stats.notes];
+    const lines = ['# 企划档案 · A&R Field Notes', '', '导出时间：' + new Date().toISOString(), '', '## 概览', '', '- 输出总数：' + model.stats.outputs, '- 已留下判断的索尼事件：' + model.stats.eventsWith, '- 批改后留下的改写：' + model.stats.corrections, '- 10 秒判断：' + model.stats.bets, '- 反向企划案：' + model.stats.reverse, '- 日语场景写作：' + model.stats.jp, '- Song/Story/Proof 栏位：' + model.stats.ssp, '- 换位部门追问：' + model.stats.dept, '- A&R 的拒绝：' + model.stats.reject, '- 回执重来草稿：' + model.stats.rewrites, '- 案例笔记：' + model.stats.notes];
     const cell = function (s) { return String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' '); };
+    if (model.corrections.length) {
+      lines.push('', '## 修正档案（原来怎么想 → 后来怎样改）');
+      model.corrections.forEach(function (c) {
+        lines.push('', '### ' + (c.date || '') + ' · ' + reviewKindLabel(c.kind), '');
+        if (c.prompt) lines.push('> ' + c.prompt.replace(/\n/g, '\n> '), '');
+        lines.push('**原回答**', '', c.answer, '', '**我的改写**', '', c.fix_note);
+        const self = normalizeSelfAssessment(c.self_assessment);
+        if (self.checks && !self.skipped) lines.push('', '**改写前的自评**：' + selfAssessmentText(self));
+      });
+    }
     if (model.bets.length) {
       lines.push('', '## 事前判断档案（写在结果之前）', '', '| 日期 | 对象 | 判断（一句话） | 后来发生了什么 |', '|---|---|---|---|');
       model.bets.forEach(function (b) {
@@ -2077,36 +2299,51 @@
     '</details>';
   }
 
+  function calibrationMinN() {
+    const v = Number((DATA.prediction_ledger || {}).calibration_min_n);
+    return v > 0 ? v : 10;
+  }
+
   function predStatCards(stats) {
     const over = stats.overconfidence;
+    const minN = calibrationMinN();
+    const enough = Number(stats.eligible || 0) >= minN;
+    const stillNeed = Math.max(0, minN - Number(stats.eligible || 0));
     const overLabel = over === null || over === undefined ? '—' : (over > 0 ? '+' : '') + Math.round(Number(over) * 100) + ' pt';
     return '<div class="pred-stats">' +
       '<div class="pred-stat"><span class="ps-label">预测总数</span><strong>' + fmtNum(stats.total || 0) + '<small>条</small></strong><span class="ps-sub">进行中 ' + fmtNum(stats.open || 0) + '</span></div>' +
       '<div class="pred-stat"><span class="ps-label">可校准</span><strong>' + fmtNum(stats.eligible || 0) + '<small>条</small></strong><span class="ps-sub">命中 ' + fmtNum(stats.hit || 0) + ' / 部分 ' + fmtNum(stats.partial || 0) + ' / 未中 ' + fmtNum(stats.miss || 0) + '</span></div>' +
-      '<div class="pred-stat"><span class="ps-label">调整命中率</span><strong>' + pct(stats.adjusted_hit_rate) + '</strong><span class="ps-sub">partial 按 0.5 计</span></div>' +
+      '<div class="pred-stat"><span class="ps-label">调整命中率</span><strong' + (enough ? '' : ' class="is-suppressed"') + '>' + (enough ? pct(stats.adjusted_hit_rate) : '样本不足') + '</strong><span class="ps-sub">' + (enough ? 'partial 按 0.5 计' : '还差 ' + stillNeed + ' 条可校准预测') + '</span></div>' +
       '<div class="pred-stat"><span class="ps-label">平均置信度</span><strong>' + pct(stats.avg_confidence) + '</strong><span class="ps-sub">你说自己有多确定</span></div>' +
-      '<div class="pred-stat ' + (over > 0.08 ? 'is-warn' : '') + '"><span class="ps-label">置信度 − 命中率</span><strong>' + overLabel + '</strong><span class="ps-sub">' + (over > 0.08 ? '偏过度自信' : (over < -0.08 ? '偏保守' : '大致对齐')) + '</span></div>' +
+      '<div class="pred-stat ' + (enough && over > 0.08 ? 'is-warn' : '') + '"><span class="ps-label">置信度 − 命中率</span><strong' + (enough ? '' : ' class="is-suppressed"') + '>' + (enough ? overLabel : '—') + '</strong><span class="ps-sub">' + (enough ? (over > 0.08 ? '偏过度自信' : (over < -0.08 ? '偏保守' : '大致对齐')) : '达到 ' + minN + ' 条后再看') + '</span></div>' +
     '</div>';
   }
 
   function calTable(title, rows, note) {
     if (!rows || !rows.length) return '';
+    const minN = calibrationMinN();
     const body = rows.map(function (r) {
-      return '<tr><td>' + esc(r.label || '—') + '</td><td class="num">' + fmtNum(r.eligible || 0) + '</td><td class="num">' + fmtNum(r.hit || 0) + ' / ' + fmtNum(r.partial || 0) + ' / ' + fmtNum(r.miss || 0) + '</td><td class="num">' + pct(r.strict_hit_rate) + '</td><td class="num">' + pct(r.adjusted_hit_rate) + '</td><td class="num">' + pct(r.avg_confidence) + '</td></tr>';
+      const enough = Number(r.eligible || 0) >= minN;
+      return '<tr class="' + (enough ? '' : 'is-low-sample') + '"><td>' + esc(r.label || '—') + '</td><td class="num">' + fmtNum(r.eligible || 0) + '</td><td class="num">' + fmtNum(r.hit || 0) + ' / ' + fmtNum(r.partial || 0) + ' / ' + fmtNum(r.miss || 0) + '</td><td class="num">' + (enough ? pct(r.strict_hit_rate) : '—') + '</td><td class="num">' + (enough ? pct(r.adjusted_hit_rate) : '—') + '</td><td class="num">' + pct(r.avg_confidence) + '</td></tr>';
     }).join('');
-    return '<div class="cal-block"><div class="cal-head"><h4>' + esc(title) + '</h4>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div><div class="cal-table-wrap"><table class="cal-table"><thead><tr><th>分组</th><th>可校准 n</th><th>命中 / 部分 / 未中</th><th>严格命中率</th><th>调整命中率</th><th>平均置信度</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
+    return '<div class="cal-block"><div class="cal-head"><h4>' + esc(title) + '</h4>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div><div class="cal-table-wrap"><table class="cal-table"><thead><tr><th>分组</th><th>可校准 n</th><th>命中 / 部分 / 未中</th><th>严格命中率</th><th>调整命中率</th><th>平均置信度</th></tr></thead><tbody>' + body + '</tbody></table></div><p class="cal-table-note">少于 ' + minN + ' 条的组只显示可核对计数，不计算命中率（表中以「—」表示）。</p></div>';
   }
 
   function predConfidenceCurve(rows) {
     if (!rows || !rows.length) return '';
-    const body = rows.map(function (r) {
+    const minN = calibrationMinN();
+    const ready = rows.filter(function (r) { return Number(r.eligible || 0) >= minN; });
+    if (!ready.length) {
+      return '<div class="cal-block"><div class="cal-head"><h4>过度自信曲线</h4><span>先有足够样本，再谈偏差</span></div><div class="cal-suppressed-box">当前每个置信度分组都少于 ' + minN + ' 条，暂不绘制命中率与信心曲线。先继续记录判断，并回看每条回执是否可证伪。</div></div>';
+    }
+    const body = ready.map(function (r) {
       const actual = (r.adjusted_hit_rate === null || r.adjusted_hit_rate === undefined) ? null : Number(r.adjusted_hit_rate);
       const pred = r.avg_confidence === null || r.avg_confidence === undefined ? null : Number(r.avg_confidence);
       const aw = actual === null ? 0 : Math.max(0, Math.min(100, Math.round(actual * 100)));
       const pw = pred === null ? 0 : Math.max(0, Math.min(100, Math.round(pred * 100)));
       return '<div class="curve-row"><span class="curve-label">' + esc(r.label || '') + '</span><div class="curve-track" role="img" aria-label="实际命中率 ' + esc(pct(actual)) + '，平均置信度 ' + esc(pct(pred)) + '"><i style="width:' + aw + '%"></i>' + (pred !== null ? '<b style="left:' + pw + '%"></b>' : '') + '</div><span class="curve-vals"><b>' + esc(pct(actual)) + '</b> / ' + esc(pct(pred)) + ' · n=' + fmtNum(r.eligible || 0) + '</span></div>';
     }).join('');
-    return '<div class="cal-block"><div class="cal-head"><h4>过度自信曲线</h4><span>横条 = 实际调整命中率；竖线 = 你说的平均置信度（80% 的预测真的中了吗？）</span></div><div class="cal-curve">' + body + '</div><div class="curve-legend"><span><i></i> 实际命中率</span><span><b></b> 平均置信度</span><span>横条越短于竖线，越过低自信 → 过度自信</span></div></div>';
+    return '<div class="cal-block"><div class="cal-head"><h4>过度自信曲线</h4><span>横条 = 实际调整命中率；竖线 = 你说的平均置信度（80% 的预测真的中了吗？）</span></div><div class="cal-curve">' + body + '</div><div class="curve-legend"><span><i></i> 实际命中率</span><span><b></b> 平均置信度</span><span>横条越短于竖线，越过低自信 → 过度自信</span></div>' + (ready.length < rows.length ? '<p class="cal-table-note">仅显示可校准 n ≥ ' + minN + ' 的分组；其余分组样本不足。</p>' : '') + '</div>';
   }
 
   function predHorizonCalTable(rows) {
@@ -2119,6 +2356,10 @@
 
   function predShadowCal(shadow) {
     if (!shadow || !shadow.n) return '';
+    const minN = calibrationMinN();
+    if (Number(shadow.n || 0) < minN) {
+      return '<div class="cal-block"><div class="cal-head"><h4>你 vs 影子反方</h4><span>样本不足</span></div><div class="cal-suppressed-box">目前可对比 n=' + fmtNum(shadow.n) + '，少于 ' + minN + ' 条。暂不比较谁的命中率更高；先看两边理由在哪些条件上不同。</div></div>';
+    }
     const catRows = (shadow.by_category || []).map(function (r) {
       return '<tr><td>' + esc(r.label || '') + '</td><td class="num">' + fmtNum(r.n || 0) + '</td><td class="num">' + pct(r.user_adjusted_hit_rate) + '</td><td class="num">' + pct(r.shadow_adjusted_hit_rate) + '</td></tr>';
     }).join('');
@@ -2130,6 +2371,10 @@
 
   function predBaselineCal(base) {
     if (!base || !base.n) return '';
+    const minN = calibrationMinN();
+    if (Number(base.n || 0) < minN) {
+      return '<div class="cal-block"><div class="cal-head"><h4>你 vs 简单机械规则</h4><span>样本不足</span></div><div class="cal-suppressed-box">目前可对比 n=' + fmtNum(base.n) + '，少于 ' + minN + ' 条。暂不判断你是否比机械规则多用了信号；先继续积累。</div></div>';
+    }
     return '<div class="cal-block"><div class="cal-head"><h4>你 vs 简单机械规则</h4><span>如果差不多，说明你还没证明自己比机械规则多用了什么信号。</span></div>' +
       '<div class="cal-compare-grid"><div class="compare-card"><span class="pr-k">你 · 严格命中率</span><strong>' + pct(base.user_hit_rate) + '</strong><small>命中 ' + fmtNum(base.user_hits || 0) + ' / ' + fmtNum(base.n) + '</small></div><div class="compare-card baseline-side"><span class="pr-k">机械基准 · 严格命中率</span><strong>' + pct(base.baseline_hit_rate) + '</strong><small>命中 ' + fmtNum(base.baseline_hits || 0) + ' / ' + fmtNum(base.n) + '</small></div></div>' +
       '<p class="rule-note"><span class="pr-k">机械基准规则</span>' + esc(base.rule || '') + '</p></div>';
@@ -2221,6 +2466,9 @@
     }).join('') + '</div>';
     const calStats = cal.stats || {};
     const narratives = (cal.narrative || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    const calMinN = calibrationMinN();
+    const calEnough = Number(calStats.eligible || 0) >= calMinN;
+    const calLowBanner = calEnough ? '' : '<div class="cal-small-sample"><div><strong>样本不足，先不下校准结论</strong><span>这个时段有 ' + fmtNum(calStats.eligible || 0) + ' 条可校准预测；少于 ' + calMinN + ' 条时，只显示计数与过程信息，不显示命中率、过度自信曲线和分组比较。</span></div></div>';
     return '<div class="page">' +
       head +
       predStatCards(stats) +
@@ -2233,6 +2481,7 @@
       signalsHtml +
       '<section class="section"><div id="pred-calibration"></div>' + sectionHead('05', 'CALIBRATION · 知道自己为什么对、为什么错', '校准报告', '命中率不是你多厉害，而是你了解自己在哪些条件下可靠。样本小时，只把结论当作下一步假设。') +
         '<div class="cal-card">' + monthTabs + '<div class="cal-summary"><span>共 ' + fmtNum(calStats.total || 0) + ' 条</span><span>可校准 ' + fmtNum(calStats.eligible || 0) + ' 条</span><span>进行中 ' + fmtNum(calStats.open || 0) + '</span><span>无法验证 ' + fmtNum(calStats.unverifiable || 0) + '</span><span>已过期 ' + fmtNum(calStats.expired || 0) + '</span></div>' +
+        calLowBanner +
         predConfidenceCurve(cal.by_confidence) +
         calTable('按预测类型', cal.by_category, '榜单 / tie-up / 宣发 / 厂牌 / 现场') +
         calTable('按置信度', cal.by_confidence, '你说 80% 的预测，实际命中多少？') +
@@ -2244,7 +2493,7 @@
         predShadowCal(cal.shadow) +
         predBaselineCal(cal.baseline) +
         (narratives ? '<div class="cal-narrative"><span class="map-k">本期校准解读</span><ul>' + narratives + '</ul></div>' : '') +
-        '<p class="muted small cal-footnote">口径：严格命中率 = 命中 / 可校准样本；调整命中率将 partial 计为 0.5。unverifiable 与 expired 不硬判、也不计入命中率。影子反方按主判断补集推导；机械基准只看登记日是否已在阈值内。当前是小样本，统计只用来自我校准，不是行业规律。</p>' +
+        '<p class="muted small cal-footnote">口径：严格命中率 = 命中 / 可校准样本；调整命中率将 partial 计为 0.5。unverifiable 与 expired 不硬判、也不计入命中率。影子反方按主判断补集推导；机械基准只看登记日是否已在阈值内。少于 ' + calMinN + ' 条可校准预测时，不显示比率与偏差结论；达到门槛后也只是描述性统计，不是行业规律。</p>' +
         '</div></section>' +
     '</div>';
   }
@@ -2358,6 +2607,90 @@
       '<div class="sub-head"><h2>打卡历史</h2><span class="sub-note">日期 / 一句话备注 / 当天留下的训练活动</span></div>' +
       monthTabs + history +
     '</div>';
+  }
+
+  // ---------- Achievements / study time ----------
+  function fmtStudyDuration(seconds) {
+    const s = Math.max(0, Math.floor(Number(seconds) || 0));
+    if (s <= 0) return '0 分钟';
+    if (s < 60) return s + ' 秒';
+    const minutes = Math.floor(s / 60);
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (h > 0) return h + ' 小时' + (m ? ' ' + m + ' 分钟' : '');
+    return m + ' 分钟';
+  }
+
+  function achievementCard(x) {
+    const pct = Math.max(0, Math.min(100, Number(x.percent) || 0));
+    return '<article class="ach-card ' + (x.unlocked ? 'is-unlocked' : '') + '">' +
+      '<div class="ach-icon" aria-hidden="true">' + esc(x.icon || '成') + '</div>' +
+      '<div class="ach-body"><div class="ach-card-head"><h4>' + esc(x.title || '') + '</h4><span class="ach-state">' + (x.unlocked ? '✓ 已解锁' : '未解锁') + '</span></div>' +
+      '<p>' + esc(x.description || '') + '</p>' +
+      '<div class="ach-progress"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="ach-meta"><span>' + esc(x.progress_label || '') + '</span><b>' + pct + '%</b></div></div></article>';
+  }
+
+  function renderAchievementsBody(a) {
+    const s = a.summary || {};
+    const pct = Math.max(0, Math.min(100, Number(s.percent) || 0));
+    const cats = (a.categories || []).map(function (cat) {
+      return '<section class="ach-group"><div class="ach-group-head"><h3>' + esc(cat.label || '') + '</h3><span class="pill pill-ghost">已解锁 ' + fmtNum(cat.unlocked || 0) + ' / ' + fmtNum(cat.total || 0) + '</span></div>' +
+        '<div class="ach-grid">' + (cat.items || []).map(achievementCard).join('') + '</div></section>';
+    }).join('');
+    const next = a.next_achievement;
+    const nextPct = next ? Math.max(0, Math.min(100, Number(next.percent) || 0)) : 0;
+    const nextHtml = next
+      ? '<div class="ach-next"><div class="ach-next-text"><span class="ach-kicker">下一个成就</span><h3>' + esc(next.title || '') + '</h3><p>' + esc(next.description || '') + '</p></div><div class="ach-next-side"><span>' + esc(next.progress_label || '') + '</span><div class="ach-progress"><i style="width:' + nextPct + '%"></i></div></div></div>'
+      : '<div class="ach-next ach-next-done"><div class="ach-next-text"><span class="ach-kicker">ALL CLEAR</span><h3>全部成就已解锁</h3><p>接下来不需要再追新的徽章。把一两个练习做深，比收集更多成就更有价值。</p></div></div>';
+    return '<div class="ach-wrap">' +
+      '<div class="ach-stats">' +
+        '<div class="ach-stat"><span class="ach-kicker">已解锁</span><strong>' + fmtNum(s.unlocked_count || 0) + '<small> / ' + fmtNum(s.total_count || 0) + '</small></strong><div class="ach-progress"><i style="width:' + pct + '%"></i></div><span class="ach-sub">完成 ' + pct + '%</span></div>' +
+        '<div class="ach-stat"><span class="ach-kicker">累计学习</span><strong>' + esc(fmtStudyDuration(s.total_study_seconds || 0)) + '</strong><span class="ach-sub">今天 ' + esc(fmtStudyDuration(s.today_study_seconds || 0)) + '</span></div>' +
+        '<div class="ach-stat"><span class="ach-kicker">连续打卡</span><strong>' + fmtNum(s.current_streak || 0) + '<small> 天</small></strong><span class="ach-sub">最长 ' + fmtNum(s.longest_streak || 0) + ' 天</span></div>' +
+        '<div class="ach-stat"><span class="ach-kicker">批改 / 改错</span><strong>' + fmtNum(s.graded_total || 0) + '<small> / ' + fmtNum(s.fixes_total || 0) + '</small></strong><span class="ach-sub">批改次数 / 改错句数</span></div>' +
+      '</div>' +
+      nextHtml + cats +
+      '<p class="ach-note">' + esc(a.note || '') + '</p>' +
+    '</div>';
+  }
+
+  function renderAchievementsPage() {
+    const a = DATA.achievements || {};
+    const head = pageHead('ACHIEVEMENTS', '成就', '把「今天也练了」变成看得见的里程碑', '完成情况和真实学习时长都会留下记录：看得到已经解锁的，也看得到下一项离你有多近。每次只追一个小目标。', '成', '<span class="pill">完成量</span><span class="pill">学习时长</span><span class="pill">可勾选 TODO</span>');
+    if (!a.available) {
+      return '<div class="page">' + head + '<div class="empty-box">成就统计属于个人训练档案，公开站点不会发布。<br>请在本地运行 <code>python run.py serve</code>，打开本机站点查看成就与累计学习时长。</div></div>';
+    }
+    return '<div class="page">' + head + '<div id="achievements-root">' + renderAchievementsBody(a) + '</div></div>';
+  }
+
+  function achievementStrip() {
+    const a = DATA.achievements || {};
+    if (!a.available) return '';
+    const s = a.summary || {};
+    const next = a.next_achievement;
+    return '<div class="ach-strip" id="today-achievements">' +
+      '<div class="ach-strip-text"><span class="ach-kicker">ACHIEVEMENTS · 成就</span><strong>已解锁 ' + fmtNum(s.unlocked_count || 0) + ' / ' + fmtNum(s.total_count || 0) + ' 项</strong><span>' + (next ? '下一个：' + esc(next.title || '') + ' · ' + esc(next.progress_label || '') : '全部成就已解锁，继续保持。') + '</span></div>' +
+      '<div class="ach-strip-side"><span class="ach-strip-time">累计学习 ' + esc(fmtStudyDuration(s.total_study_seconds || 0)) + '</span><a class="btn btn-ghost btn-sm" href="#/achievements">查看成就 →</a></div>' +
+    '</div>';
+  }
+
+  function refreshAchievementViews(a) {
+    DATA.achievements = a;
+    const root = document.getElementById('achievements-root');
+    if (root && state.route.name === 'achievements') root.innerHTML = renderAchievementsBody(a);
+    const strip = document.getElementById('today-achievements');
+    if (strip) strip.outerHTML = achievementStrip();
+  }
+
+  function refreshAchievements() {
+    if (!DATA || !DATA.meta || DATA.meta.public_mode) return;
+    fetch('/api/achievements', { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (res) {
+      if (!res || !res.ok || !res.achievements) return;
+      refreshAchievementViews(res.achievements);
+    }).catch(function () {});
   }
 
   async function doCheckin(btn) {
@@ -2608,6 +2941,7 @@
       case 'predictions': html = renderPredictionsPage(); title = '预测回执'; break;
       case 'miss': html = renderMissArchivePage(); title = 'Miss 档案'; break;
       case 'checkins': html = renderCheckinsPage(); title = '每日打卡'; break;
+      case 'achievements': html = renderAchievementsPage(); title = '成就'; break;
       case 'weekly': html = renderWeeklyPage(); title = '周复盘'; break;
       case 'archive': html = renderArchivePage(); title = '往期日报'; break;
       case 'sources': html = renderSourcesPage(); title = '数据源'; break;
@@ -2630,6 +2964,7 @@
       if (state.learnTab === 'jp' && state.jpQuery) filterGrid('#jp-grid', state.jpQuery);
       if (state.learnTab === 'knowledge' && state.kQuery) filterGrid('#k-grid', state.kQuery);
     }
+    if (state.route.name === 'achievements') refreshAchievements();
   }
 
   function softRerender() {
@@ -2653,6 +2988,42 @@
     } catch (e) { savedServer = false; }
     toast(savedServer ? '已保存到训练档案（SQLite）' : '已保存到本机浏览器（离线模式）');
     return savedServer;
+  }
+
+  async function runEditorGrade(wrap, btn, ta, selfAssessment) {
+    const answer = ta.value.trim();
+    if (!answer) { toast('先写下你的答案，再提交批改'); ta.focus(); return; }
+    const date = ta.getAttribute('data-date'), kind = ta.getAttribute('data-kind'), prompt = ta.getAttribute('data-prompt') || '';
+    let meta = null;
+    try { const raw = ta.getAttribute('data-meta'); if (raw) meta = JSON.parse(raw); } catch (err) { meta = null; }
+    btn.disabled = true; btn.textContent = '批改中…';
+    try {
+      await savePractice(date, kind, prompt, ta.value, meta);
+      const res = await api('/api/grade', { date: date, kind: kind, prompt: prompt, answer: ta.value, context: meta || {}, self_assessment: selfAssessment });
+      if (!res || !res.review) throw new Error('批改响应为空');
+      const rv = res.review;
+      rv.self_assessment = rv.self_assessment || selfAssessment;
+      persistReview(date, kind, rv);
+      const checkEl = wrap.querySelector('[data-self-check]'); if (checkEl) checkEl.remove();
+      const mount = wrap.querySelector('[data-review-mount]');
+      if (mount) mount.innerHTML = renderReviewHtml(rv, ta.value);
+      wrap.classList.add('graded');
+      btn.disabled = false; btn.textContent = '重新批改';
+      toast('批改完成 · 先看反馈，再改写一句');
+      if (mount) setTimeout(function () { mount.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+    } catch (err) {
+      // Public static site has no /api: keep a useful structural self-check offline.
+      const rv = localGrade(date, kind, prompt, answer, meta || {});
+      rv.self_assessment = selfAssessment;
+      persistReview(date, kind, rv);
+      const checkEl = wrap.querySelector('[data-self-check]'); if (checkEl) checkEl.remove();
+      const mount = wrap.querySelector('[data-review-mount]');
+      if (mount) mount.innerHTML = renderReviewHtml(rv, ta.value);
+      wrap.classList.add('graded');
+      btn.disabled = false; btn.textContent = '重新批改';
+      toast('离线规则自查完成（AI 批改需连接本地服务）');
+      if (mount) setTimeout(function () { mount.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+    }
   }
 
   async function toggleLearned(type, id) {
@@ -2706,6 +3077,15 @@
 
   // ---------- Event delegation ----------
   document.addEventListener('click', function (e) {
+    if (!e.target.closest('.nav-group')) {
+      document.querySelectorAll('.nav-group[open]').forEach(function (g) { g.open = false; });
+    }
+    const navSummary = e.target.closest('.nav-group > summary');
+    if (navSummary) {
+      const current = navSummary.parentElement;
+      document.querySelectorAll('.nav-group[open]').forEach(function (g) { if (g !== current) g.open = false; });
+      return;
+    }
     if (state.notifOpen && !e.target.closest('.notif-panel') && !e.target.closest('[data-action="toggle-notifications"]')) {
       state.notifOpen = false;
       renderHeader();
@@ -2825,38 +3205,38 @@
       }
       return;
     }
+    if (act === 'self-cancel') {
+      const checkEl = el.closest('[data-self-check]'); if (checkEl) checkEl.remove();
+      return;
+    }
+    if (act === 'self-submit' || act === 'self-skip') {
+      const checkEl = el.closest('[data-self-check]'); if (!checkEl || el.disabled) return;
+      const wrap = checkEl.closest('.editor'); if (!wrap) return;
+      const btn = wrap.querySelector('[data-action="grade"]');
+      const ta = wrap.querySelector('textarea[data-editor]'); if (!btn || !ta) return;
+      if (!ta.value.trim()) { toast('先写下你的答案，再提交批改'); ta.focus(); return; }
+      const selfAssessment = act === 'self-skip' ? { skipped: true, checks: {}, focus: '', note: '' } : collectSelfAssessment(checkEl);
+      el.disabled = true; el.textContent = '批改中…';
+      runEditorGrade(wrap, btn, ta, selfAssessment);
+      return;
+    }
     if (act === 'grade') {
       const wrap = el.closest('.editor'); if (!wrap) return;
       const ta = wrap.querySelector('textarea[data-editor]'); if (!ta) return;
       const answer = ta.value.trim();
       if (!answer) { toast('先写下你的答案，再提交批改'); ta.focus(); return; }
-      const date = ta.getAttribute('data-date'), kind = ta.getAttribute('data-kind'), prompt = ta.getAttribute('data-prompt') || '';
-      let meta = null;
-      try { const raw = ta.getAttribute('data-meta'); if (raw) meta = JSON.parse(raw); } catch (err) { meta = null; }
-      el.disabled = true; el.textContent = '批改中…';
-      savePractice(date, kind, prompt, ta.value, meta).then(function () {
-        return api('/api/grade', { date: date, kind: kind, prompt: prompt, answer: ta.value, context: meta || {} });
-      }).then(function (res) {
-        if (!res || !res.review) throw new Error('批改响应为空');
-        const rv = res.review;
-        persistReview(date, kind, rv);
+      let checkEl = wrap.querySelector('[data-self-check]');
+      if (!checkEl) {
         const mount = wrap.querySelector('[data-review-mount]');
-        if (mount) mount.innerHTML = renderReviewHtml(rv, ta.value);
-        wrap.classList.add('graded');
-        el.disabled = false; el.textContent = '重新批改';
-        toast('批改完成 · ' + (rv.result && rv.result.score != null ? rv.result.score + ' 分' : '已生成反馈'));
-        if (mount) setTimeout(function () { mount.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
-      }).catch(function () {
-        // Public static site has no /api: keep a useful structural self-check offline.
-        const rv = localGrade(date, kind, prompt, answer, meta || {});
-        persistReview(date, kind, rv);
-        const mount = wrap.querySelector('[data-review-mount]');
-        if (mount) mount.innerHTML = renderReviewHtml(rv, ta.value);
-        wrap.classList.add('graded');
-        el.disabled = false; el.textContent = '重新批改';
-        toast('离线规则自查完成（AI 批改需连接本地服务）');
-        if (mount) setTimeout(function () { mount.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
-      });
+        const holder = document.createElement('div');
+        holder.innerHTML = selfCheckHtml();
+        wrap.insertBefore(holder.firstElementChild, mount || null);
+        checkEl = wrap.querySelector('[data-self-check]');
+      }
+      if (checkEl) {
+        checkEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const first = checkEl.querySelector('input[data-self-check-item]'); if (first) first.focus({ preventScroll: true });
+      }
       return;
     }
     if (act === 'toggle-learned') { toggleLearned(el.getAttribute('data-type'), el.getAttribute('data-id')); return; }
@@ -2905,6 +3285,9 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.nav-group[open]').forEach(function (g) { g.open = false; });
+    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target && e.target.matches && e.target.matches('textarea[data-editor], textarea.ar-fix-input')) {
       e.preventDefault();
       if (e.target.matches('textarea.ar-fix-input')) {
@@ -2916,6 +3299,56 @@
     }
   });
 
+  // ---------- Active study-time tracker ----------
+  const STUDY_TICK_MS = 15000;
+  const STUDY_IDLE_MS = 120000;
+  const STUDY_FLUSH_AT = 30;
+  let studyPendingSeconds = 0;
+  let studyLastTick = Date.now();
+  let studyLastActivity = Date.now();
+
+  function markStudyActivity() { studyLastActivity = Date.now(); }
+
+  function flushStudyTime(useBeacon) {
+    if (!DATA || !DATA.meta || DATA.meta.public_mode) return;
+    const seconds = Math.min(300, Math.floor(studyPendingSeconds));
+    if (seconds <= 0) return;
+    studyPendingSeconds -= seconds;
+    if (useBeacon && navigator.sendBeacon) {
+      try {
+        const blob = new Blob([JSON.stringify({ seconds: seconds })], { type: 'application/json' });
+        if (navigator.sendBeacon('/api/study_time', blob)) return;
+      } catch (e) { /* fall through to fetch */ }
+    }
+    api('/api/study_time', { seconds: seconds }).then(function (res) {
+      if (res && res.achievements) refreshAchievementViews(res.achievements);
+    }).catch(function () {
+      studyPendingSeconds = Math.min(300, studyPendingSeconds + seconds);
+    });
+  }
+
+  function initStudyTimer() {
+    if (!DATA || !DATA.meta || DATA.meta.public_mode) return;
+    ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, markStudyActivity, { passive: true });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') flushStudyTime(true);
+      else markStudyActivity();
+      studyLastTick = Date.now();
+    });
+    window.addEventListener('pagehide', function () { flushStudyTime(true); });
+    setInterval(function () {
+      const now = Date.now();
+      const elapsed = Math.max(0, Math.min(STUDY_TICK_MS, now - studyLastTick)) / 1000;
+      if (document.visibilityState === 'visible' && (now - studyLastActivity) <= STUDY_IDLE_MS) {
+        studyPendingSeconds += elapsed;
+      }
+      studyLastTick = now;
+      if (studyPendingSeconds >= STUDY_FLUSH_AT) flushStudyTime(false);
+    }, STUDY_TICK_MS);
+  }
+
   window.addEventListener('hashchange', function () {
     state.route = parseRoute();
     state.notifOpen = false;
@@ -2926,6 +3359,7 @@
   (function boot() {
     const savedTheme = readLS(LS_THEME, 'light');
     applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    initStudyTimer();
     render(false);
     let flash = '';
     try { flash = sessionStorage.getItem('aur_flash_v1') || ''; if (flash) sessionStorage.removeItem('aur_flash_v1'); } catch (e) { /* ignore */ }

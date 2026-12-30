@@ -48,6 +48,7 @@ EVIDENCE_GRADES = {
     "A": "官方数据", "B": "榜单或销售数据", "C": "媒体报道", "D": "传闻 / SNS 热度",
 }
 BASELINE_RULE = "机械基准：登记日已在阈值内 → 命中；否则未命中（只看当时榜单位置，不用其他信号）"
+CALIBRATION_MIN_N = 10
 JP_TAGS = {
     "TikTok/短视频": "TikTokの伸び", "电台": "ラジオ追加", "电视/媒体": "テレビ・メディアの露出",
     "流媒体/歌单": "ストリーミングの伸び", "粉丝购买/实体": "実体の売上", "tie-up/IP": "タイアップの影響",
@@ -939,6 +940,8 @@ def calibration_report(conn: sqlite3.Connection, month: str | None = None) -> di
     narrative: list[str] = []
     if stats["eligible"] == 0:
         narrative.append("目前还没有已回执的预测（hit / partial / miss），先积累几条，校准报告才有意义。")
+    elif stats["eligible"] < CALIBRATION_MIN_N:
+        narrative.append(f"当前可校准样本 {stats['eligible']} 条，少于 {CALIBRATION_MIN_N} 条。先不下命中率或过度自信的结论；继续积累，并优先检查每条预测是否可证伪、阈值是否清楚。")
     else:
         if stats["adjusted_hit_rate"] is not None:
             narrative.append(f"当前可校准样本 {stats['eligible']} 条，实际命中率（partial 按一半计）为 {round((stats['adjusted_hit_rate'] or 0) * 100)}%，平均置信度 {round((stats['avg_confidence'] or 0) * 100)}%。")
@@ -946,21 +949,22 @@ def calibration_report(conn: sqlite3.Connection, month: str | None = None) -> di
             narrative.append(f"整体置信度比实际命中率高 {round(stats['overconfidence'] * 100)} 个百分点，存在过度自信倾向。")
         elif stats.get("overconfidence") is not None and stats["overconfidence"] < -0.08:
             narrative.append(f"实际命中率比你的平均置信度高 {round(-stats['overconfidence'] * 100)} 个百分点——你可能偏保守。")
-        cats = [c for c in by_category if c["eligible"] >= 2]
+        cats = [c for c in by_category if c["eligible"] >= CALIBRATION_MIN_N]
         if len(cats) >= 2:
             best = max(cats, key=lambda c: c["adjusted_hit_rate"] or 0)
             worst = min(cats, key=lambda c: c["adjusted_hit_rate"] or 0)
             narrative.append(f"按类型看：『{best['label']}』当前更稳（{round((best['adjusted_hit_rate'] or 0) * 100)}%，n={best['eligible']}），『{worst['label']}』更需要校准（{round((worst['adjusted_hit_rate'] or 0) * 100)}%，n={worst['eligible']}）。样本小，只作下一步假设。")
-        bases = [b for b in by_basis if b["eligible"] >= 2]
+        bases = [b for b in by_basis if b["eligible"] >= CALIBRATION_MIN_N]
         if bases:
             top = max(bases, key=lambda c: c["adjusted_hit_rate"] or 0)
             narrative.append(f"按依据看：带『{top['label']}』标签的预测当前表现最高（{round((top['adjusted_hit_rate'] or 0) * 100)}%，n={top['eligible']}）——下一轮可以把它当作必要条件来检验。")
-        if by_window:
-            bestw = max(by_window, key=lambda c: c["adjusted_hit_rate"] or 0)
+        windows = [w for w in by_window if w["eligible"] >= CALIBRATION_MIN_N]
+        if windows:
+            bestw = max(windows, key=lambda c: c["adjusted_hit_rate"] or 0)
             narrative.append(f"按时间窗看：目前『{bestw['label']}』窗口内的预测更准（{round((bestw['adjusted_hit_rate'] or 0) * 100)}%，n={bestw['eligible']}）。留意自己是否系统性高估或低估传导速度。")
-    if shadow["n"] >= 1:
+    if shadow["n"] >= CALIBRATION_MIN_N:
         narrative.append(f"影子反方：在 {shadow['n']} 条可对比预测里，你的调整命中率是 {round((shadow['user_adjusted_hit_rate'] or 0) * 100)}%，反方是 {round((shadow['shadow_adjusted_hit_rate'] or 0) * 100)}%。反方立场是原判断的补集，重点看你在哪类判断上低于 50%。")
-    if baseline["n"] >= 1:
+    if baseline["n"] >= CALIBRATION_MIN_N:
         narrative.append(f"机械基准：在 {baseline['n']} 条可对比的榜单预测里，你的严格命中率 {round((baseline['user_hit_rate'] or 0) * 100)}%，简单规则 {round((baseline['baseline_hit_rate'] or 0) * 100)}%。只有明显超过机械规则，才说明你用了额外信号。")
     return {
         "month": month or "all", "stats": stats, "by_category": by_category, "by_confidence": by_confidence,
@@ -1023,6 +1027,7 @@ def site_ledger(conn: sqlite3.Connection, today: str | None = None) -> dict[str,
     reverse_this_week = sum(1 for p in items if (p.get("stance") or "forward") == "reverse" and _iso_week(p.get("created_date") or "") == week_key)
     return {
         "available": True,
+        "calibration_min_n": CALIBRATION_MIN_N,
         "items": items,
         "callbacks": enriched_callbacks(conn, None, 100),
         "due": due,

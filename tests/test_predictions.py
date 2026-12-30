@@ -177,7 +177,10 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(cal["baseline"]["n"], 2)
         self.assertEqual(cal["baseline"]["user_hit_rate"], 0.5)
         self.assertEqual(cal["baseline"]["baseline_hit_rate"], 0.0)
-        self.assertTrue(any("过度自信" in x for x in cal["narrative"]) or any("校准" in x for x in cal["narrative"]))
+        # Three resolved predictions are shown as counts, but are too few for
+        # calibration claims such as "overconfident".
+        self.assertTrue(any("少于 10 条" in x for x in cal["narrative"]))
+        self.assertFalse(any("过度自信倾向" in x for x in cal["narrative"]))
         dec = predictions.calibration_report(self.conn, "2026-12")
         self.assertEqual(cal["stats"], dec["stats"])
         self.assertEqual(cal["by_basis"], dec["by_basis"])
@@ -186,6 +189,7 @@ class PredictionTests(unittest.TestCase):
         # The ledger exposes due items and current, evidence-backed callbacks.
         ledger = predictions.site_ledger(self.conn, "2027-01-12")
         self.assertTrue(ledger["available"])
+        self.assertEqual(ledger["calibration_min_n"], 10)
         self.assertIn("2026-12", ledger["months"])
         self.assertTrue(any(c["kind"] == "resolution" for c in ledger["callbacks"]))
         manual_cb = next(c for c in ledger["callbacks"] if c["prediction_id"] == manual["prediction_id"] and c["kind"] == "resolution")
