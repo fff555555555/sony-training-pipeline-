@@ -130,7 +130,7 @@
     ['chartlab', '榜单分析', '#/chartlab'],
     ['sony', '索尼解剖台', '#/sony'],
     ['learn', '学习库', '#/learn'],
-    ['metrics', '数据查询', '#/metrics'],
+    ['metrics', '指标查询', '#/metrics'],
     ['dossier', '企划档案', '#/dossier'],
     ['predictions', '预测回执', '#/predictions'],
     ['checkins', '打卡记录', '#/checkins'],
@@ -2502,7 +2502,7 @@
       case 'sony': html = renderSonyPage(); title = '索尼解剖台'; break;
       case 'learn': html = renderLearnPage(); title = '学习库'; break;
       case 'dossier': html = renderDossierPage(); title = '企划档案'; break;
-      case 'metrics': html = renderMetricsPage(); title = '数据查询'; break;
+      case 'metrics': html = renderMetricsPage(); title = '指标查询'; break;
       case 'drills': html = renderDrillsPage(); title = '训练卡'; break;
       case 'predictions': html = renderPredictionsPage(); title = '预测回执'; break;
       case 'miss': html = renderMissArchivePage(); title = 'Miss 档案'; break;
