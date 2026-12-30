@@ -22,6 +22,7 @@
   const LS_NOTIF = 'aur_notif_seen_v1';
   const LS_NOTIF_READ = 'aur_notif_read_v2';
   const LS_REVIEWS = 'aur_reviews_v1';
+  const LS_TODOS = 'aur_review_todos_v1';
   function readLS(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
   }
@@ -270,13 +271,52 @@
     return '<div class="ar-dim"><div class="ar-dim-head"><span>' + esc(label) + '</span><b>' + score + '/5</b></div><div class="ar-bar"><i style="width:' + (score * 20) + '%"></i></div><p>' + esc(dim.comment || '') + '</p></div>';
   }
 
+  const REVIEW_STEPS = ['先看结论', '只挑一处改', '现在去做'];
+  const REVIEW_DIM_LABELS = [['evidence', '证据'], ['logic', '因果 / 假设'], ['decision', '取舍 / 动作'], ['calibration', '校准 / 反证']];
+
+  function reviewDimScore(dims, key) {
+    const v = Number((dims || {})[key] && (dims || {})[key].score);
+    return isFinite(v) ? v : 3;
+  }
+
+  function reviewTodoKey(review) {
+    return (review.date || '') + '|' + (review.kind || '') + '|' + (review.id || review.created_at || 'local');
+  }
+
+  function reviewTodos(review) {
+    const r = (review && review.result) || {};
+    const dims = r.dimensions || {};
+    const todos = [];
+    if (reviewDimScore(dims, 'evidence') <= 2) {
+      todos.push({
+        text: '去查指标：打开「指标查询」，找与本题最相关的公开入口（播放量 / 销量 / 票务 / 完播率）；查不到就写代理指标并标注「待核对」。',
+        link: '#/metrics',
+        linkLabel: '去指标查询 →'
+      });
+    } else {
+      todos.push({
+        text: '核对一个数字的口径：挑答案里的一个数字，补上来源、对象周与单位；可到「指标查询」确认它是否公开。',
+        link: '#/metrics',
+        linkLabel: '看指标口径 →'
+      });
+    }
+    const rank = ['logic', 'decision', 'calibration'].slice().sort(function (a, b) {
+      return reviewDimScore(dims, a) - reviewDimScore(dims, b);
+    });
+    const actions = {
+      logic: '补一句竞争解释：除了你已经写的原因，还可能因为什么？写出「另一种可能是……」，再补一个能区分两者的数据。',
+      decision: '做一次取舍：写清「如果预算只够做一件事，我先做……，暂时放弃……，代价是……」。',
+      calibration: '先写反证再下注：补一句「如果看到……，我就改判为……」，把什么会推翻你说清楚。'
+    };
+    rank.slice(0, 2).forEach(function (k) { todos.push({ text: actions[k] }); });
+    return todos;
+  }
+
   function renderReviewHtml(review, currentAnswer) {
     if (!review || !review.result) return '';
     const r = review.result || {};
     const dims = r.dimensions || {};
-    const dimHtml = [['evidence', '证据'], ['logic', '因果 / 假设'], ['decision', '取舍 / 动作'], ['calibration', '校准 / 反证']].map(function (x) {
-      return reviewDimRow(x[0], dims[x[0]], x[1]);
-    }).join('');
+    const dimHtml = REVIEW_DIM_LABELS.map(function (x) { return reviewDimRow(x[0], dims[x[0]], x[1]); }).join('');
     const cal = r.calibration || {};
     const calLabels = [['claim', '你的判断'], ['evidence_used', '已经用到的证据'], ['missing_evidence', '还缺的证据'], ['assumption', '值得检查的假设'], ['counterevidence', '反证 / 什么会推翻'], ['confidence_note', '信心校准']];
     const calRows = calLabels.filter(function (x) { return cal[x[0]]; }).map(function (x) {
@@ -286,21 +326,67 @@
     const gaps = (r.gaps || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     const stale = currentAnswer !== undefined && String(review.answer || '') !== String(currentAnswer || '');
     const source = review.generator === 'ai' ? 'AI 批改' : '规则自查';
-    return '<div class="answer-review ' + (stale ? 'is-stale' : '') + '">' +
-      '<div class="ar-top"><div class="ar-id"><span class="ar-source">' + source + '</span><span class="ar-level">' + esc(r.level || '') + '</span></div><div class="ar-score"><b>' + esc(r.score == null ? '—' : r.score) + '</b><small>/100</small></div></div>' +
-      '<p class="ar-summary">' + esc(r.summary || '') + '</p>' +
+    const rankedDims = REVIEW_DIM_LABELS.slice().sort(function (a, b) {
+      return reviewDimScore(dims, a[0]) - reviewDimScore(dims, b[0]);
+    });
+    const focus = rankedDims[0] || ['evidence', '证据'];
+    const focusDim = dims[focus[0]] || {};
+    const focusScore = Math.max(0, Math.min(5, Number(focusDim.score) || 0));
+    const focusGap = (r.gaps || [])[0] || '';
+    const firstStrength = (r.strengths || [])[0] || '';
+    const savedTodos = readLS(LS_TODOS, {});
+    const checked = Array.isArray(savedTodos[reviewTodoKey(review)]) ? savedTodos[reviewTodoKey(review)] : [];
+    const todoHtml = reviewTodos(review).map(function (t, i) {
+      const done = checked.indexOf(i) >= 0;
+      return '<li class="ar-todo' + (done ? ' is-done' : '') + '"><label><input type="checkbox" class="ar-todo-check" data-todo-idx="' + i + '"' + (done ? ' checked' : '') + '><span class="ar-todo-text">' + esc(t.text) + '</span></label>' +
+        (t.link ? '<a class="ar-todo-link" href="' + attr(t.link) + '">' + esc(t.linkLabel || '去看看 →') + '</a>' : '') + '</li>';
+    }).join('');
+    const dots = REVIEW_STEPS.map(function (title, i) {
+      return '<i class="ar-step-dot' + (i === 0 ? ' is-cur' : '') + '" data-step-dot="' + i + '"></i>';
+    }).join('');
+    const fullHtml = dimHtml || strengths || gaps || calRows || r.next_step || r.follow_up || r.rewrite || r.note;
+    const moreHtml = fullHtml ? '<details class="ar-more"><summary>想深入时，再展开完整批改（四维评分 / 全部依据 / 参考改写）</summary><div class="ar-more-body">' +
       (dimHtml ? '<div class="ar-dims">' + dimHtml + '</div>' : '') +
       ((strengths || gaps) ? '<div class="ar-two"><div><h4>做得好</h4><ul>' + strengths + '</ul></div><div><h4>需要补的</h4><ul>' + gaps + '</ul></div></div>' : '') +
       (calRows ? '<div class="ar-cal"><h4>思路校准</h4><dl>' + calRows + '</dl></div>' : '') +
       (r.next_step ? '<p class="ar-next"><strong>下一步：</strong>' + esc(r.next_step) + '</p>' : '') +
       (r.follow_up ? '<p class="ar-follow"><strong>再追问：</strong>' + esc(r.follow_up) + '</p>' : '') +
+      (r.rewrite ? '<details class="ar-rewrite"><summary>参考改写（对照结构，不要背）</summary><p>' + esc(r.rewrite) + '</p></details>' : '') +
+      (r.note ? '<p class="ar-note">' + esc(r.note) + '</p>' : '') +
+    '</div></details>' : '';
+    return '<div class="answer-review ' + (stale ? 'is-stale' : '') + '" data-review-date="' + attr(review.date || '') + '" data-review-kind="' + attr(review.kind || '') + '">' +
+      '<div class="ar-top"><div class="ar-id"><span class="ar-source">' + source + '</span><span class="ar-level">' + esc(r.level || '') + '</span></div><div class="ar-score"><b>' + esc(r.score == null ? '—' : r.score) + '</b><small>/100</small></div></div>' +
+      '<div class="ar-flow">' +
+        '<div class="ar-flow-progress">' + dots + '<span class="ar-flow-label" data-step-label aria-live="polite">第 1 / ' + REVIEW_STEPS.length + ' 步 · ' + esc(REVIEW_STEPS[0]) + '</span></div>' +
+        '<section class="ar-panel" data-step-panel="0">' +
+          '<p class="ar-summary">' + esc(r.summary || '') + '</p>' +
+          '<p class="ar-flow-note">先看这一句就够。下面一步一步来，每次只看一小块。</p>' +
+        '</section>' +
+        '<section class="ar-panel" data-step-panel="1" hidden>' +
+          '<h4 class="ar-panel-title">只挑一个最值得改的地方</h4>' +
+          '<p class="ar-focus-label">最低的一项：<b>' + esc(focus[1]) + ' ' + focusScore + '/5</b></p>' +
+          '<p class="ar-focus-comment">' + esc(focusDim.comment || '') + '</p>' +
+          (focusGap ? '<p class="ar-focus-gap"><strong>具体只改这一句：</strong>' + esc(focusGap) + '</p>' : '') +
+          (firstStrength ? '<p class="ar-good-note"><strong>你已经做到：</strong>' + esc(firstStrength) + '</p>' : '') +
+          '<p class="ar-flow-note">其他三项先不看；最后可以展开完整批改。</p>' +
+        '</section>' +
+        '<section class="ar-panel" data-step-panel="2" hidden>' +
+          '<h4 class="ar-panel-title">现在就做</h4>' +
+          '<p class="ar-flow-note">最多 3 条，先做 1 条就算完成；勾选只保存在当前浏览器。</p>' +
+          '<ul class="ar-todos">' + todoHtml + '</ul>' +
+          '<p class="ar-flow-note">做完任意一条后，在下方「追加一句话作答 / 改错」写一句，这一轮就闭合了。</p>' +
+        '</section>' +
+        '<div class="ar-steps-nav">' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-action="review-prev" hidden>← 上一步</button>' +
+          '<button class="btn btn-accent btn-sm" type="button" data-action="review-next">下一步：只挑一处改</button>' +
+        '</div>' +
+      '</div>' +
+      moreHtml +
       '<div class="ar-fix" data-fix-date="' + attr(review.date || '') + '" data-fix-kind="' + attr(review.kind || '') + '">' +
         '<div class="ar-fix-head"><span class="ar-fix-title">追加一句话作答 / 改错</span><span class="ar-fix-hint">只补最关键的一处，不重写全文</span></div>' +
         '<textarea class="ar-fix-input" rows="2" maxlength="500" aria-label="追加一句话作答或改错" placeholder="例：我原来把『…』当成了事实；更准确的一句是『…』，因为……">' + esc(review.fix_note || '') + '</textarea>' +
         '<div class="ar-fix-foot"><span class="ar-fix-status" data-fix-status>' + (review.fixed_at ? '已保存于 ' + esc(fmtShort(review.fixed_at)) : '一句话即可；Ctrl / ⌘ + Enter 保存') + '</span><button class="btn btn-accent btn-sm" type="button" data-action="save-fix">' + (review.fix_note ? '更新这一句' : '保存这一句') + '</button></div>' +
       '</div>' +
-      (r.rewrite ? '<details class="ar-rewrite"><summary>参考改写（对照结构，不要背）</summary><p>' + esc(r.rewrite) + '</p></details>' : '') +
-      (r.note ? '<p class="ar-note">' + esc(r.note) + '</p>' : '') +
       (stale ? '<p class="ar-stale">答案已经修改；重新点「批改」后这里会更新。</p>' : '') +
       (review.created_at ? '<div class="ar-time">批改于 ' + esc(fmtShort(review.created_at)) + '</div>' : '') +
     '</div>';
@@ -2683,6 +2769,30 @@
       });
       return;
     }
+    if (act === 'review-prev' || act === 'review-next') {
+      const card = el.closest('.answer-review'); if (!card) return;
+      const panels = Array.from(card.querySelectorAll('[data-step-panel]'));
+      if (!panels.length) return;
+      let cur = panels.findIndex(function (p) { return !p.hidden; });
+      if (cur < 0) cur = 0;
+      const next = act === 'review-next' ? Math.min(panels.length - 1, cur + 1) : Math.max(0, cur - 1);
+      panels.forEach(function (p, i) { p.hidden = i !== next; });
+      card.setAttribute('data-step', String(next));
+      card.querySelectorAll('[data-step-dot]').forEach(function (d, i) {
+        d.classList.toggle('is-cur', i === next);
+        d.classList.toggle('is-done', i < next);
+      });
+      const label = card.querySelector('[data-step-label]');
+      if (label) label.textContent = '第 ' + (next + 1) + ' / ' + REVIEW_STEPS.length + ' 步 · ' + REVIEW_STEPS[next];
+      const prev = card.querySelector('[data-action="review-prev"]'); if (prev) prev.hidden = next === 0;
+      const nextBtn = card.querySelector('[data-action="review-next"]');
+      if (nextBtn) {
+        nextBtn.hidden = next === panels.length - 1;
+        nextBtn.textContent = next === 0 ? '下一步：只挑一处改' : '下一步：看具体动作';
+      }
+      if (panels[next]) panels[next].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
     if (act === 'save-fix') {
       const wrap = el.closest('.ar-fix'); if (!wrap) return;
       const input = wrap.querySelector('.ar-fix-input'); if (!input) return;
@@ -2768,6 +2878,23 @@
     if (t.matches('[data-chart-search]')) { state.chartQuery = t.value; filterChartTable(); return; }
     if (t.matches('[data-jp-search]')) { state.jpQuery = t.value; filterGrid('#jp-grid', t.value); return; }
     if (t.matches('[data-k-search]')) { state.kQuery = t.value; filterGrid('#k-grid', t.value); return; }
+  });
+
+  document.addEventListener('change', function (e) {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches('.ar-todo-check')) return;
+    const card = t.closest('.answer-review'); if (!card) return;
+    const date = card.getAttribute('data-review-date') || '';
+    const kind = card.getAttribute('data-review-kind') || '';
+    const rv = state.reviews[reviewKey(date, kind)]; if (!rv) return;
+    const idx = parseInt(t.getAttribute('data-todo-idx'), 10); if (isNaN(idx)) return;
+    const all = readLS(LS_TODOS, {});
+    const key = reviewTodoKey(rv);
+    let done = Array.isArray(all[key]) ? all[key].slice() : [];
+    if (t.checked) { if (done.indexOf(idx) < 0) done.push(idx); } else { done = done.filter(function (x) { return x !== idx; }); }
+    all[key] = done;
+    writeLS(LS_TODOS, all);
+    const li = t.closest('.ar-todo'); if (li) li.classList.toggle('is-done', t.checked);
   });
 
   document.addEventListener('submit', function (e) {
