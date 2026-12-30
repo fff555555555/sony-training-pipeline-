@@ -1,7 +1,11 @@
 import unittest
 from datetime import datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
+from app import digest
 from app.cli import daily_dates
+from app.db import connect, init_db
 
 
 class DailyDateTests(unittest.TestCase):
@@ -31,6 +35,33 @@ class DailyDateTests(unittest.TestCase):
         )
         self.assertEqual(explicit_edition.isoformat(), "2027-01-02")
         self.assertEqual(explicit_weekly.isoformat(), "2027-01-02")
+
+    def test_retract_removes_only_the_requested_edition(self):
+        with TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            db_path = Path(tmp) / "test.db"
+            outbox = Path(tmp) / "outbox"
+            outbox.mkdir()
+            init_db(db_path)
+            conn = connect(db_path)
+            try:
+                for ds, title in (("2026-12-29", "创刊号"), ("2026-12-30", "旧刊")):
+                    conn.execute(
+                        "INSERT INTO digests(date, issue_no, title, payload_json, markdown, status, generated_at) VALUES(?,?,?,?,?,?,?)",
+                        (ds, 1, title, "{}", "md", "generated", "now"),
+                    )
+                    (outbox / f"{ds}.md").write_text("md", encoding="utf-8")
+                conn.commit()
+                result = digest.retract_digest(conn, "2026-12-30", outbox_dir=outbox)
+                self.assertTrue(result["deleted"])
+                self.assertTrue(result["outbox_removed"])
+                rows = [row["date"] for row in conn.execute("SELECT date FROM digests ORDER BY date")]
+                self.assertEqual(rows, ["2026-12-29"])
+                self.assertFalse((outbox / "2026-12-30.md").exists())
+                self.assertTrue((outbox / "2026-12-29.md").exists())
+                with self.assertRaises(ValueError):
+                    digest.retract_digest(conn, "bad-date")
+            finally:
+                conn.close()
 
 
 if __name__ == "__main__":

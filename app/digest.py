@@ -16,6 +16,7 @@ import json
 import logging
 import sqlite3
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from . import ai, library, outputs, predictions
@@ -1055,6 +1056,35 @@ def build_digest(
     settings.ensure_dirs()
     (settings.outbox_dir / f"{date_str}.md").write_text(payload["markdown"], encoding="utf-8")
     return payload
+
+
+def retract_digest(
+    conn: sqlite3.Connection,
+    date_str: str,
+    *,
+    outbox_dir: Path | str | None = None,
+) -> dict[str, Any]:
+    """Remove one edition and its Markdown export; used for manual maintenance."""
+    date_str = str(date_str or "").strip()
+    try:
+        date.fromisoformat(date_str)
+    except ValueError as exc:
+        raise ValueError("date 必须为 YYYY-MM-DD") from exc
+    row = conn.execute("SELECT title FROM digests WHERE date=?", (date_str,)).fetchone()
+    cur = conn.execute("DELETE FROM digests WHERE date=?", (date_str,))
+    conn.commit()
+    outbox_removed = False
+    if outbox_dir is not None:
+        outbox = Path(outbox_dir) / f"{date_str}.md"
+        if outbox.exists():
+            outbox.unlink()
+            outbox_removed = True
+    return {
+        "date": date_str,
+        "deleted": cur.rowcount > 0,
+        "title": (row["title"] if row else ""),
+        "outbox_removed": outbox_removed,
+    }
 
 
 def _stats(conn: sqlite3.Connection) -> dict[str, Any]:

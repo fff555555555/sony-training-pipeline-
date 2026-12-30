@@ -6,6 +6,11 @@ on:
     # GitHub cron 可能有数分钟延迟，--scheduled 会正确处理跨零点。
     - cron: "59 15 * * *"
   workflow_dispatch:
+    inputs:
+      retract_date:
+        description: "维护：仅撤下该日期的日报并重建/部署站点（YYYY-MM-DD；留空则正常运行）"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -115,7 +120,15 @@ jobs:
       - name: Merge Oricon artifacts into training DB
         run: python -X utf8 scripts/merge_oricon_artifacts.py oricon-artifacts
 
+      - name: Retract an edition (manual maintenance)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.retract_date != '' }}
+        env:
+          PUBLIC_SITE: "1"
+          APP_TZ: Asia/Shanghai
+        run: python -X utf8 run.py retract --date "${{ inputs.retract_date }}"
+
       - name: Collect, build digest & site, push
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.retract_date != '') }}
         env:
           PUBLIC_SITE: "1"
           APP_TZ: Asia/Shanghai

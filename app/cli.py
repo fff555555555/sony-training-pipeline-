@@ -169,6 +169,29 @@ def cmd_weekly(args: argparse.Namespace) -> int:
         conn.close()
 
 
+def cmd_retract(args: argparse.Namespace) -> int:
+    """Remove a specific edition and rebuild the static site."""
+    settings.ensure_dirs()
+    init_db()
+    from . import digest, site_builder
+
+    date_str = args.date or settings.today().isoformat()
+    conn = connect()
+    try:
+        result = digest.retract_digest(conn, date_str, outbox_dir=settings.outbox_dir)
+        if result["deleted"]:
+            print(f"已撤回报刊：{date_str} · {result['title']}")
+        else:
+            print(f"没有找到 {date_str} 的日报，无需撤回。")
+        if result["outbox_removed"]:
+            print(f"已删除 Markdown：{settings.outbox_dir / (date_str + '.md')}")
+        site = site_builder.build_site(conn)
+        print(f"站点已重建：{site}")
+        return 0
+    finally:
+        conn.close()
+
+
 def cmd_push(args: argparse.Namespace) -> int:
     init_db()
     from . import push
@@ -287,6 +310,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--date", help="周报所在日期（默认今天，取该日期所在自然周）")
     s.add_argument("--no-ai", action="store_true")
     s.set_defaults(func=cmd_weekly)
+
+    s = sub.add_parser("retract", help="维护：撤下指定日期的日报并重建站点")
+    s.add_argument("--date", required=True, help="要撤下的日报日期 YYYY-MM-DD")
+    s.set_defaults(func=cmd_retract)
 
     s = sub.add_parser("push", help="推送最新日报到 Telegram / 邮件")
     s.add_argument("--dry", action="store_true", help="只预览，不实际发送")
