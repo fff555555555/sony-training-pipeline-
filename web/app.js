@@ -486,7 +486,7 @@
     calibration: [
       null,
       { title: '写一句改判条件', prompt: '对今天最想做的一个判断，写一句“如果看到……，我就改判为……”。', pass: '改判条件具体，且能被下一条素材检查。', minutes: 3 },
-      { title: '把条件写成阈值', prompt: '把「如果看到……」改写成一句能被核对的改判条件：看哪个公开指标、到哪一天 / 哪一期、达到什么数值（阈值）就改判。', pass: '指标、时间窗、阈值三者齐全。', minutes: 4 },
+      { title: '把条件写成阈值', prompt: '沿用上面「上次题目」的场景，把「如果看到……」改写成一句能被核对的改判条件：看哪个公开指标、到哪一期 / 哪一天、达到什么数值（阈值）就改判。', pass: '指标、时间窗、阈值三者齐全。', minutes: 4 },
       { title: '先写反方再下注', prompt: '写下一个判断，再写最强的反方理由；说明什么证据会让你降低置信度。', pass: '反方理由具体，且不是重复你的判断。', minutes: 5 }
     ]
   };
@@ -1625,9 +1625,18 @@
     const bgExample = String(bg.example || '').replace(/^示例骨架：/, '');
     const lastAttempt = ladderLastAttempt(plan);
     const lastQuote = lastAttempt ? ladderQuote(lastAttempt, plan.dim) : '';
+    const lastPrompt = lastAttempt ? String(lastAttempt.prompt || '').replace(/\s+/g, ' ').trim() : '';
+    const lastAnswer = lastAttempt ? String(lastAttempt.answer || '').replace(/\s+/g, ' ').trim() : '';
+    const lastPromptShort = lastPrompt.length > 520 ? lastPrompt.slice(0, 520) + '…' : lastPrompt;
+    const lastAnswerShort = lastAnswer.length > 360 ? lastAnswer.slice(0, 360) + '…' : lastAnswer;
     const lastRaw = lastAttempt ? ((((lastAttempt.result || {}).dimensions || {})[plan.dim]) || {}) : {};
     const lastComment = String(lastRaw.comment || '').trim().slice(0, 280);
     const lastDate = lastAttempt ? fmtShort(lastAttempt.created_at) : '';
+    const scenarioHelp = (lastAttempt && plan.dim === 'calibration' && plan.targetLevel === 2)
+      ? (lastAttempt.kind === 'verb_observation'
+        ? '这次就沿用上面的动词词频场景。之后可观察的是每期日报「训练卡 → 新闻稿动词词频」里最近 5 条索尼标题中的発表 / 解禁 / 公開等计数；时间窗可以写「到下一期日报更新时」，阈值可以写「其中一个动词出现 2 条及以上」。你也可以改用同一场景的其他公开指标，但要写清对象、口径与数值。'
+        : '这次沿用上面的上次题目作为场景。可观察指标从题面里的公开信息中选；时间窗写到哪一期 / 哪一天；阈值写清达到什么数值就改判。')
+      : '';
     const prompt = '当前台阶 · ' + plan.label + '（L' + plan.level + ' → L' + plan.targetLevel + '）\n' + step.title + '\n' + step.prompt + '\n合格线：' + step.pass + '\n只写这一处，不写完整企划案。';
     const meta = {
       source: 'ladder', dimension: plan.dim, dimension_label: plan.label,
@@ -1636,7 +1645,8 @@
       chart_summary: cs.summary_zh || '', chart_headline: cs.headline || '',
       sony_summary: se.summary_zh || '', sony_significance: se.significance_zh || '',
       ladder_background: bg.what || '', ladder_last_answer: lastQuote || '',
-      ladder_last_comment: lastComment || '', ladder_example: bgExample
+      ladder_last_comment: lastComment || '', ladder_example: bgExample,
+      ladder_last_prompt: lastPromptShort, ladder_scenario_help: scenarioHelp
     };
     const levels = LADDER_DIMS.map(function (dim) {
       const row = REVIEW_DIM_LABELS.filter(function (x) { return x[0] === dim; })[0] || [dim, dim];
@@ -1651,10 +1661,14 @@
       (bg.what ? '<p>' + esc(bg.what) + '</p>' : '') +
       (lastAttempt && (lastQuote || lastComment)
         ? '<div class="ladder-last"><span class="lm-title">你上次的真实卡点' + (lastDate ? ' · ' + esc(lastDate) : '') + '</span>' +
+          (lastPromptShort ? '<p class="ladder-last-prompt"><span class="map-k">上次题目 / 场景</span>' + esc(lastPromptShort) + '</p>' : '') +
+          (lastAnswerShort ? '<p class="ladder-last-answer"><span class="map-k">你当时的完整回答</span>' + esc(lastAnswerShort) + '</p>' : '') +
+          (lastQuote ? '<span class="map-k">这次要改的一句</span>' : '') +
           (lastQuote ? '<blockquote class="ladder-quote">「' + esc(lastQuote) + '」</blockquote>' : '') +
           (lastComment ? '<p class="ladder-last-comment"><span class="map-k">当时批改</span>' + esc(lastComment) + '</p>' : '') +
           '</div>'
         : '') +
+      (scenarioHelp ? '<p class="ladder-scenario"><span class="map-k">这个场景里可观察什么</span>' + esc(scenarioHelp) + '</p>' : '') +
       (bgExample ? '<p class="ladder-example"><span class="map-k">示例骨架 · 不是本题答案</span>' + esc(bgExample) + '</p>' : '') +
       (plan.dim === 'calibration' && plan.targetLevel === 2
         ? '<p class="ladder-hint"><span class="map-k">对回你的原句</span>把「接下来」换成具体时间窗，把「依旧 / 上升 / 下降」换成公开指标，把「正确 / 不好」换成阈值。</p>'

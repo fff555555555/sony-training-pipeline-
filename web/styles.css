@@ -1596,8 +1596,12 @@ ul, ol { margin: 0; padding: 0; }
 .ladder-background p { margin: 7px 0 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
 .ladder-background .lm-title, .ladder-last .lm-title { display: block; font-size: 11px; font-weight: 750; letter-spacing: .02em; color: var(--muted); }
 .ladder-last { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); }
+.ladder-last-prompt, .ladder-last-answer { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.ladder-last-answer { margin-top: 6px; }
+.ladder-last > .map-k { display: block; margin-top: 8px; margin-right: 0; }
 .ladder-quote { margin: 6px 0 0; padding: 7px 10px; border-left: 2px solid var(--gold); border-radius: 0 8px 8px 0; background: var(--paper); font-family: var(--serif); font-size: 13px; line-height: 1.75; color: var(--ink); }
 .ladder-last-comment { margin-top: 6px; }
+.ladder-scenario { padding: 8px 10px; border-radius: 10px; background: var(--gold-soft); }
 .ladder-example { padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: 10px; background: var(--paper); }
 .ladder-hint { padding: 8px 10px; border-radius: 10px; background: var(--indigo-soft); color: var(--indigo); }
 .ladder-background .map-k { display: inline-block; margin-right: 6px; }
