@@ -333,6 +333,37 @@ def grade_answer(
         "model": model,
         "generator": generator,
         "created_at": created_at,
+        "fix_note": "",
+        "fixed_at": "",
+    }
+
+
+def save_fix(conn: Any, *, review_id: int | str, fix_note: str) -> dict[str, Any]:
+    """Persist the learner's one-sentence follow-up / correction on a review."""
+    try:
+        rid = int(review_id)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("批改记录 id 无效") from exc
+    text = str(fix_note or "").strip()
+    if not text:
+        raise ValueError("追加作答不能为空")
+    if len(text) > 500:
+        raise ValueError("追加作答最多 500 字")
+    row = conn.execute("SELECT * FROM answer_reviews WHERE id=?", (rid,)).fetchone()
+    if not row:
+        raise ValueError("批改记录不存在")
+    fixed_at = now_iso()
+    conn.execute(
+        "UPDATE answer_reviews SET fix_note=?, fixed_at=? WHERE id=?",
+        (text, fixed_at, rid),
+    )
+    conn.commit()
+    return {
+        "id": rid,
+        "date": row["date"],
+        "kind": row["kind"],
+        "fix_note": text,
+        "fixed_at": fixed_at,
     }
 
 
@@ -340,7 +371,7 @@ def latest_reviews(conn: Any, limit: int = 300) -> list[dict[str, Any]]:
     """Latest review per (date, kind), newest first."""
 
     rows = conn.execute(
-        "SELECT id, date, kind, prompt, answer, result_json, model, generator, created_at "
+        "SELECT id, date, kind, prompt, answer, result_json, model, generator, created_at, fix_note, fixed_at "
         "FROM answer_reviews ORDER BY id DESC"
     ).fetchall()
     seen: set[tuple[str, str]] = set()
@@ -365,6 +396,8 @@ def latest_reviews(conn: Any, limit: int = 300) -> list[dict[str, Any]]:
                 "model": row["model"],
                 "generator": row["generator"],
                 "created_at": row["created_at"],
+                "fix_note": row["fix_note"] or "",
+                "fixed_at": row["fixed_at"] or "",
             }
         )
         if len(out) >= limit:

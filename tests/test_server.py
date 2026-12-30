@@ -117,6 +117,25 @@ class ServerTests(unittest.TestCase):
         ).fetchone()
         conn.close()
         self.assertIn("776,006", row["answer"])
+        status, fixed = self._post(
+            "/api/review_fix",
+            {
+                "id": review["id"],
+                "fix_note": "我原来把实体销量和流媒体播放当成同一口径；更准确的一句是：两者单位不同，不能直接相加。",
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(fixed["ok"])
+        self.assertIn("不能直接相加", fixed["review"]["fix_note"])
+        self.assertTrue(fixed["review"]["fixed_at"])
+        conn = connect()
+        row = conn.execute(
+            "SELECT fix_note, answer FROM answer_reviews WHERE id=?",
+            (review["id"],),
+        ).fetchone()
+        conn.close()
+        self.assertIn("不能直接相加", row["fix_note"])
+        self.assertIn("776,006", row["answer"])
 
     def test_progress_persistence(self):
         status, data = self._post("/api/progress", {"card_type": "jp", "card_id": "jp-ar", "status": "learned"})

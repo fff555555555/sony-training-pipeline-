@@ -161,7 +161,9 @@ CREATE TABLE IF NOT EXISTS answer_reviews (
     result_json TEXT,
     model TEXT,
     generator TEXT,
-    created_at TEXT
+    created_at TEXT,
+    fix_note TEXT DEFAULT '',
+    fixed_at TEXT DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_answer_reviews_lookup ON answer_reviews(date, kind, id);
 
@@ -328,6 +330,13 @@ def init_db(db_path: Path | str | None = None) -> None:
         ):
             if name not in pcols:
                 conn.execute(f"ALTER TABLE predictions ADD COLUMN {name} {ddl}")
+        review_cols = {row[1] for row in conn.execute("PRAGMA table_info(answer_reviews)")}
+        for name, ddl in (
+            ("fix_note", "TEXT DEFAULT ''"),
+            ("fixed_at", "TEXT DEFAULT ''"),
+        ):
+            if name not in review_cols:
+                conn.execute(f"ALTER TABLE answer_reviews ADD COLUMN {name} {ddl}")
         conn.commit()
     finally:
         conn.close()

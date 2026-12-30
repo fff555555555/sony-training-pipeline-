@@ -144,6 +144,18 @@ class Handler(BaseHTTPRequestHandler):
                     pass
                 self._send_json({"ok": True, "review": review})
                 return
+            if path == "/api/review_fix":
+                review = coaching.save_fix(
+                    conn,
+                    review_id=data.get("id"),
+                    fix_note=str(data.get("fix_note") or ""),
+                )
+                try:
+                    build_site(conn)
+                except Exception:
+                    pass
+                self._send_json({"ok": True, "review": review})
+                return
             if path == "/api/progress":
                 card_type = str(data.get("card_type") or "")
                 card_id = str(data.get("card_id") or "")[:120]

@@ -82,6 +82,31 @@ class CoachingTests(unittest.TestCase):
         self.assertEqual(len(latest), 1)
         self.assertEqual(latest[0]["id"], second["id"])
 
+    def test_sentence_fix_persists_on_the_review(self):
+        review = coaching.grade_answer(
+            self.conn,
+            date="2026-12-29",
+            kind="case_note",
+            prompt="A&R 的谈判位置在哪里？",
+            answer="对方可能是唱片公司或平台；我会先确认签约主体，再判断预算与排期。",
+            use_ai=False,
+        )
+        fixed = coaching.save_fix(
+            self.conn,
+            review_id=review["id"],
+            fix_note="我原来把『多方结构』直接等同于制作会社；更准确的一句是：先查清签约主体，再谈预算和排期。",
+        )
+        self.assertEqual(fixed["id"], review["id"])
+        self.assertTrue(fixed["fixed_at"])
+        latest = coaching.latest_reviews(self.conn)
+        self.assertEqual(latest[0]["fix_note"], fixed["fix_note"])
+        self.assertEqual(latest[0]["fixed_at"], fixed["fixed_at"])
+        self.assertEqual(latest[0]["answer"], review["answer"])
+        with self.assertRaises(ValueError):
+            coaching.save_fix(self.conn, review_id=review["id"], fix_note="   ")
+        with self.assertRaises(ValueError):
+            coaching.save_fix(self.conn, review_id=999999, fix_note="不存在的批改记录")
+
 
 if __name__ == "__main__":
     unittest.main()

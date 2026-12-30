@@ -48,6 +48,16 @@
     if (!iso) return '';
     return String(iso).slice(5, 16).replace('T', ' ');
   }
+  function localIsoNow() {
+    const d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    const off = -d.getTimezoneOffset();
+    const sign = off >= 0 ? '+' : '-';
+    const abs = Math.abs(off);
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) +
+      sign + p(Math.floor(abs / 60)) + ':' + p(abs % 60);
+  }
   function fmtDate(iso) {
     if (!iso) return '';
     const p = String(iso).slice(0, 10).split('-');
@@ -284,6 +294,11 @@
       (calRows ? '<div class="ar-cal"><h4>思路校准</h4><dl>' + calRows + '</dl></div>' : '') +
       (r.next_step ? '<p class="ar-next"><strong>下一步：</strong>' + esc(r.next_step) + '</p>' : '') +
       (r.follow_up ? '<p class="ar-follow"><strong>再追问：</strong>' + esc(r.follow_up) + '</p>' : '') +
+      '<div class="ar-fix" data-fix-date="' + attr(review.date || '') + '" data-fix-kind="' + attr(review.kind || '') + '">' +
+        '<div class="ar-fix-head"><span class="ar-fix-title">追加一句话作答 / 改错</span><span class="ar-fix-hint">只补最关键的一处，不重写全文</span></div>' +
+        '<textarea class="ar-fix-input" rows="2" maxlength="500" aria-label="追加一句话作答或改错" placeholder="例：我原来把『…』当成了事实；更准确的一句是『…』，因为……">' + esc(review.fix_note || '') + '</textarea>' +
+        '<div class="ar-fix-foot"><span class="ar-fix-status" data-fix-status>' + (review.fixed_at ? '已保存于 ' + esc(fmtShort(review.fixed_at)) : '一句话即可；Ctrl / ⌘ + Enter 保存') + '</span><button class="btn btn-accent btn-sm" type="button" data-action="save-fix">' + (review.fix_note ? '更新这一句' : '保存这一句') + '</button></div>' +
+      '</div>' +
       (r.rewrite ? '<details class="ar-rewrite"><summary>参考改写（对照结构，不要背）</summary><p>' + esc(r.rewrite) + '</p></details>' : '') +
       (r.note ? '<p class="ar-note">' + esc(r.note) + '</p>' : '') +
       (stale ? '<p class="ar-stale">答案已经修改；重新点「批改」后这里会更新。</p>' : '') +
@@ -357,7 +372,7 @@
       generator: 'rule',
       note: '离线规则自查：检查证据、因果、取舍与校准的结构；不替代 AI 对事实和口径的判断。'
     };
-    return { id: null, date: date, kind: kind, prompt: prompt, answer: text, result: result, generator: 'rule', model: '', created_at: new Date().toISOString() };
+    return { id: null, date: date, kind: kind, prompt: prompt, answer: text, result: result, generator: 'rule', model: '', created_at: localIsoNow() };
   }
 
   function editorBlock(date, kind, opts) {
@@ -2668,6 +2683,38 @@
       });
       return;
     }
+    if (act === 'save-fix') {
+      const wrap = el.closest('.ar-fix'); if (!wrap) return;
+      const input = wrap.querySelector('.ar-fix-input'); if (!input) return;
+      const text = input.value.trim();
+      if (!text) { toast('先写一句追加作答或改错'); input.focus(); return; }
+      const date = wrap.getAttribute('data-fix-date') || '';
+      const kind = wrap.getAttribute('data-fix-kind') || '';
+      const rv = state.reviews[reviewKey(date, kind)];
+      if (!rv) { toast('还没有批改记录，请先点「批改 · 校准」'); return; }
+      const fixedAt = localIsoNow();
+      rv.fix_note = text; rv.fixed_at = fixedAt;
+      persistReview(date, kind, rv);
+      el.disabled = true; el.textContent = '保存中…';
+      const status = wrap.querySelector('[data-fix-status]');
+      const finish = function (serverSaved) {
+        el.disabled = false; el.textContent = '更新这一句';
+        if (status) status.textContent = '已保存于 ' + fmtShort(fixedAt);
+        toast(serverSaved ? '这一句已写入批改记录' : '这一句已保存在本机浏览器');
+      };
+      if (rv.id) {
+        api('/api/review_fix', { id: rv.id, fix_note: text }).then(function (res) {
+          if (res && res.review && res.review.fixed_at) {
+            rv.fixed_at = res.review.fixed_at;
+            persistReview(date, kind, rv);
+          }
+          finish(true);
+        }).catch(function () { finish(false); });
+      } else {
+        finish(false);
+      }
+      return;
+    }
     if (act === 'grade') {
       const wrap = el.closest('.editor'); if (!wrap) return;
       const ta = wrap.querySelector('textarea[data-editor]'); if (!ta) return;
@@ -2731,8 +2778,12 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target && e.target.matches && e.target.matches('textarea[data-editor]')) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target && e.target.matches && e.target.matches('textarea[data-editor], textarea.ar-fix-input')) {
       e.preventDefault();
+      if (e.target.matches('textarea.ar-fix-input')) {
+        const fix = e.target.closest('.ar-fix'); const fixBtn = fix && fix.querySelector('[data-action="save-fix"]'); if (fixBtn) fixBtn.click();
+        return;
+      }
       const wrap = e.target.closest('.editor'); if (!wrap) return;
       const btn = wrap.querySelector('[data-action="save"]'); if (btn) btn.click();
     }

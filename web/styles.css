@@ -1213,6 +1213,15 @@ ul, ol { margin: 0; padding: 0; }
 .ar-cal dd { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
 .ar-next, .ar-follow { margin-top: 12px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
 .ar-follow { border-left: 2px solid var(--indigo); padding-left: 10px; }
+.ar-fix { margin-top: 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--accent-soft); padding: 10px 12px 9px; }
+.ar-fix-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.ar-fix-title { font-size: 12.5px; font-weight: 750; color: var(--ink); }
+.ar-fix-hint { font-size: 11px; color: var(--muted); }
+.ar-fix .ar-fix-input { display: block; width: 100%; min-height: 52px; resize: vertical; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 1.75; padding: 8px 10px; outline: none; }
+.ar-fix .ar-fix-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.ar-fix .ar-fix-input::placeholder { color: var(--faint); }
+.ar-fix-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 7px; }
+.ar-fix-status { font-size: 11px; line-height: 1.6; color: var(--muted); }
 .ar-rewrite { margin-top: 12px; border: 1px dashed var(--line-strong); border-radius: 11px; padding: 8px 11px; background: var(--paper-2); }
 .ar-rewrite summary { cursor: pointer; font-size: 12px; font-weight: 650; color: var(--ink-2); }
 .ar-rewrite p { margin-top: 8px; font-size: 13px; line-height: 1.9; color: var(--ink-2); }
