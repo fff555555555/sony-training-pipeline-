@@ -112,7 +112,7 @@
 | **最新音乐快讯** | 页头铃铛带未读数字角标，点开分「澪前辈」与「最新音乐快讯」两组：前者是带教台的真实工作交接记录（见上一行），后者是 12 条最新短讯（**AI 一句话中文摘要** / 分类 / 来源 / 相对时间 / 原文链接）；今日日报顶部还有横向快讯条。**只保留音乐层面**：作品发行、音乐榜单、巡演现场、tie-up 合作为主，配以音乐媒体 / 奖项 / 音乐动向；书籍榜单、企业人事与资本动作、演员选秀、非音乐事故等不会进入通知。**每条消息显示一句中文摘要**：摘要由 AI 在 `daily` / `collect` 阶段批量生成并缓存到 `notification_cache`，打开面板不重复调用 AI；没有 Key 或 AI 失败时回退为原文首句并标注「原文摘要」。**深读/分析帖用 ◆ 和「深读 · 分析」标签突出**，普通快讯用 ●（标题中的专题系列/分析关键词 + 官方媒体识别，普通发售、巡演公告不误标）。每条消息仍独立记录已读 / 未读；旧版时间戳自动迁移。 |
 | **练习档案** | 在本地站点里写下的判断、案例笔记、练习、日语句子追问、知识卡应用、索尼案例问题、行业问题、周整合，以及每一条批改记录（`answer_reviews`）都写入 SQLite；「已掌握」进度也会保存。离线/公开站点则自动退回浏览器本地存储；公开构建会剔除批改与个人作答 |
 | **推送** | Telegram Bot + 邮件（SMTP）+ 本地 Markdown outbox；未配置任何 Key 时安全跳过并如实标注，不会报错中断 |
-| **调度** | 一键脚本；Windows 计划任务脚本；macOS/Linux crontab 脚本；GitHub Actions 每日 21:00（北京时间）自动运行并部署 GitHub Pages |
+| **调度** | 一键脚本；Windows 计划任务脚本；macOS/Linux crontab 脚本；GitHub Actions 每天 23:59（北京时间）自动运行并部署 GitHub Pages（采集当天数据、生成次日刊） |
 | **零依赖** | 只用 Python 标准库（3.9+ 即可）；不需要 `pip install` 任何第三方包。开发环境 Python 3.15；测试 88 项全部通过 |
 
 **创刊号（2026-12-29 · 第 1 期）已基于真实数据完成**，站点里可以直接阅读。首期的编辑稿主题：
@@ -219,6 +219,8 @@ python run.py serve --open    # 启动本地站点并打开浏览器
 
 `run.py` 的等价写法：`python -m app <command>`。
 
+> **刊期口径**：手动 `python run.py daily` / `update_now.bat` 默认生成当天刊；定时任务（内部使用 `--scheduled`）每天 23:59 运行，采集当天数据、生成次日刊，跑完立即上线。`--date YYYY-MM-DD` 可显式指定刊期。打卡、预测到期、训练记录和站点顶部日期仍按真实日历日；周报仍按采集日（周日）所属自然周生成。
+
 ---
 
 ## 5. 配置 API Key（全部可选，不填也能完整使用）
@@ -269,25 +271,25 @@ cp .env.example .env        # macOS / Linux
 
 ### 6.1 Windows 任务计划程序
 
-> 本机已注册 `AurFieldNotesDaily`（每天 21:00），无需重复操作。以下步骤用于在新电脑上重装或修改时间。
+> 本机已注册 `AurFieldNotesDaily`（每天 23:59；采集当天数据并生成次日刊），无需重复操作。以下步骤用于在新电脑上重装或修改时间。
 
 1. 右键 PowerShell → **以管理员身份运行**（如不使用管理员，也可以注册为当前用户任务）。
 2. 执行：
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\register_task_windows.ps1 -Time "21:00"
+   powershell -ExecutionPolicy Bypass -File .\scripts\register_task_windows.ps1 -Time "23:59"
    ```
 
    脚本只注册任务，不会顺带运行其他操作；`-RunNow` 可立即触发一次。
 3. 日志在 `logs/daily.log`；删除任务：`Unregister-ScheduledTask -TaskName 'AurFieldNotesDaily'`。
 
-> 需要电脑在 21:00 处于开机/联网状态；睡眠中的任务会在恢复后尽快补跑（`StartWhenAvailable`）。如果想电脑关机也能跑，用下面的 GitHub Actions。
+> 需要电脑在 23:59 处于开机/联网状态；睡眠中的任务会在恢复后尽快补跑（`StartWhenAvailable`）。如果想电脑关机也能跑，用下面的 GitHub Actions。
 
 ### 6.2 macOS / Linux crontab
 
 ```bash
 bash scripts/setup_cron.sh              # 只打印 crontab 行
-bash scripts/setup_cron.sh --install    # 写入当前用户 crontab（每天 13:00 UTC = 21:00 北京）
+bash scripts/setup_cron.sh --install    # 写入当前用户 crontab（每天 15:59 UTC = 23:59 北京；次日刊）
 ```
 
 ### 6.3 GitHub Actions + GitHub Pages（电脑关机也能跑）
@@ -300,7 +302,7 @@ bash scripts/setup_cron.sh --install    # 写入当前用户 crontab（每天 13
    - 可选：`SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASSWORD`、`SMTP_FROM`、`DIGEST_TO_EMAIL`
 2. 在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
 3. 推送 `main` 分支；在 **Actions** 里手动运行一次 **Daily Sony Training Pipeline** 验证。
-4. 之后每天 UTC 13:00（北京 21:00）自动运行：采集 → 生成日报/周报 → 推送 → 部署 `site/` 到 Pages。
+4. 之后每天 UTC 15:59（北京 23:59）自动运行：采集当天数据 → 生成次日刊/周报 → 推送 → 部署 `site/` 到 Pages；跑完立即上线。
 
 工作流文件：[`.github/workflows/daily.yml`](.github/workflows/daily.yml)。它已经处理了：
 

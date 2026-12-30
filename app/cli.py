@@ -6,7 +6,7 @@ import argparse
 import sys
 import time
 import traceback
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from . import __version__, library
 from .config import settings
@@ -18,6 +18,36 @@ def _print_results(results: list[dict]) -> None:
         mark = "OK " if r.get("status") == "ok" else "ERR"
         msg = r.get("message") or ""
         print(f"  [{mark}] {r.get('source')}: {r.get('items', 0)} 条 {msg[:160]}")
+
+
+def scheduled_edition_date(now: datetime) -> date:
+    """The edition a scheduled nightly run should produce.
+
+    The scheduler starts at 23:59 Asia/Shanghai. If GitHub or Task Scheduler
+    delays the start past midnight, the same nightly run must still produce the
+    issue for the day that just began, not skip ahead one more day. Runs after
+    noon produce tomorrow's edition; runs after midnight keep today's.
+    """
+    return now.date() + timedelta(days=1) if now.hour >= 12 else now.date()
+
+
+def daily_dates(
+    now: datetime | None = None,
+    *,
+    explicit_date: str | None = None,
+    scheduled: bool = False,
+) -> tuple[date, date]:
+    """Return (edition_date, weekly_anchor_date) for one daily run."""
+    now = now or settings.now()
+    if explicit_date:
+        edition = date.fromisoformat(explicit_date)
+        return edition, edition
+    if scheduled:
+        edition = scheduled_edition_date(now)
+        # The weekly review belongs to the collection day, not the next-day edition.
+        return edition, edition - timedelta(days=1)
+    today = now.date()
+    return today, today
 
 
 def cmd_init(args: argparse.Namespace) -> int:
@@ -59,6 +89,11 @@ def cmd_collect(args: argparse.Namespace) -> int:
 def cmd_daily(args: argparse.Namespace) -> int:
     settings.ensure_dirs()
     init_db()
+    edition_date, weekly_date = daily_dates(
+        explicit_date=getattr(args, "date", None),
+        scheduled=bool(getattr(args, "scheduled", False)),
+    )
+    target_date = edition_date.isoformat()
     from . import digest, push, site_builder, weekly
     from .collect import run_collect
     from .events import rebuild_events
@@ -86,19 +121,19 @@ def cmd_daily(args: argparse.Namespace) -> int:
         except Exception as exc:  # noqa: BLE001 - summaries must not stop the daily pipeline
             print(f"   音乐快讯摘要跳过：{exc}")
         print("③ 生成日报 …")
-        target_date = args.date or settings.today().isoformat()
+        print(f"   刊期：{target_date}" + ("（定时任务 · 采集次日刊）" if getattr(args, "scheduled", False) else ""))
         payload = digest.build_digest(conn, target_date, use_ai=not args.no_ai)
         print(f"   {payload.get('title')}")
         print(f"   生成方式：{payload.get('generator')} {payload.get('model') or ''}")
-        weekday = date.fromisoformat(target_date).weekday()
+        weekday = weekly_date.weekday()
         has_weekly = weekly.latest_weekly(conn) is not None
         if weekday == 6 or args.weekly or not has_weekly:
             reason = "（首次运行，自动补一份）" if not has_weekly and weekday != 6 and not args.weekly else ""
             print(f"④ 生成周报 …{reason}")
-            w = weekly.build_weekly(conn, target_date, use_ai=not args.no_ai)
+            w = weekly.build_weekly(conn, weekly_date.isoformat(), use_ai=not args.no_ai)
             print(f"   {w.get('week_key')}：{w.get('title')}（{w.get('status')}）")
         else:
-            print("④ 周报：今天不是周日，跳过（可用 python run.py weekly 手动生成）")
+            print(f"④ 周报：采集日 {weekly_date.isoformat()} 不是周日，跳过（可用 python run.py weekly 手动生成）")
         site = site_builder.build_site(conn)
         print(f"⑤ 站点已更新：{site}")
         if not args.no_push:
@@ -241,6 +276,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("daily", help="每日主流程：采集 → 归并 → 日报 → 周报(周日) → 站点 → 推送")
     s.add_argument("--date", help="日报日期 YYYY-MM-DD（默认今天）")
+    s.add_argument("--scheduled", action="store_true", help="定时任务模式：23:59 运行生成次日刊，周报仍按采集日")
     s.add_argument("--no-collect", action="store_true", help="跳过网络采集，仅用已有数据生成")
     s.add_argument("--no-ai", action="store_true", help="本次不使用 LLM 润色")
     s.add_argument("--no-push", action="store_true", help="不推送 Telegram/邮件")

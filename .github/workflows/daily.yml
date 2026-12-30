@@ -2,8 +2,9 @@ name: Daily Sony Training Pipeline
 
 on:
   schedule:
-    # 13:00 UTC = 21:00 北京时间（Asia/Shanghai）。GitHub cron 可能有数分钟延迟。
-    - cron: "0 13 * * *"
+    # 15:59 UTC = 23:59 北京时间（Asia/Shanghai）。定时运行采集当天数据、生成次日刊；
+    # GitHub cron 可能有数分钟延迟，--scheduled 会正确处理跨零点。
+    - cron: "59 15 * * *"
   workflow_dispatch:
 
 permissions:
@@ -133,7 +134,12 @@ jobs:
           ORICON_CHARTS: "none"
           ORICON_PAGES: "5"
           BILLBOARD_NEWS_PAGES: "2"
-        run: python -X utf8 run.py daily
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python -X utf8 run.py daily --scheduled
+          else
+            python -X utf8 run.py daily
+          fi
 
       - name: Run unit + integration tests
         run: python -m unittest discover -s tests -t . -v

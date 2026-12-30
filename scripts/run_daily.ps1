@@ -1,4 +1,4 @@
-﻿param(
+param(
     [switch]$NoPush,
     [switch]$NoCollect
 )
@@ -13,7 +13,7 @@ try {
     if ($LASTEXITCODE -eq 0) { $UsePyLauncher = $true }
 } catch { $UsePyLauncher = $false }
 
-$CliArgs = @("-X", "utf8", "scripts\run_daily.py")
+$CliArgs = @("-X", "utf8", "scripts\run_daily.py", "--scheduled")
 if ($NoPush) { $CliArgs += "--no-push" }
 if ($NoCollect) { $CliArgs += "--no-collect" }
 
