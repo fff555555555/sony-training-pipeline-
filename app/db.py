@@ -425,11 +425,12 @@ def latest_digest(conn: sqlite3.Connection, on_or_before: str | None = None) -> 
 
 
 def next_issue_no(conn: sqlite3.Connection, date_str: str) -> int:
-    start = get_meta(conn, "start_date")
-    if not start:
-        set_meta(conn, "start_date", date_str)
-        return 1
-    try:
-        return (date.fromisoformat(date_str) - date.fromisoformat(start)).days + 1
-    except ValueError:
-        return 1
+    # Issue numbers follow publication order. The old date-difference formula
+    # left a visible gap (第 1 期 → 第 3 期) after one edition was retracted.
+    # start_date stays untouched because other modules use it for their own
+    # "days since launch" logic.
+    existing = conn.execute("SELECT issue_no FROM digests WHERE date=?", (date_str,)).fetchone()
+    if existing and existing["issue_no"]:
+        return int(existing["issue_no"])
+    row = conn.execute("SELECT COALESCE(MAX(issue_no), 0) AS n FROM digests").fetchone()
+    return int(row["n"] or 0) + 1

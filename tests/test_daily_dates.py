@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from app import digest
 from app.cli import daily_dates
-from app.db import connect, init_db
+from app.db import connect, init_db, next_issue_no
 
 
 class DailyDateTests(unittest.TestCase):
@@ -60,6 +60,28 @@ class DailyDateTests(unittest.TestCase):
                 self.assertTrue((outbox / "2026-12-29.md").exists())
                 with self.assertRaises(ValueError):
                     digest.retract_digest(conn, "bad-date")
+            finally:
+                conn.close()
+
+    def test_issue_numbers_are_continuous_after_a_deleted_edition(self):
+        with TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            db_path = Path(tmp) / "test.db"
+            init_db(db_path)
+            conn = connect(db_path)
+            try:
+                conn.execute(
+                    "INSERT INTO digests(date, issue_no, title, payload_json, markdown, status, generated_at) VALUES(?,?,?,?,?,?,?)",
+                    ("2026-12-29", 1, "第 1 期", "{}", "md", "generated", "now"),
+                )
+                conn.commit()
+                self.assertEqual(next_issue_no(conn, "2026-12-31"), 2)
+                conn.execute(
+                    "INSERT INTO digests(date, issue_no, title, payload_json, markdown, status, generated_at) VALUES(?,?,?,?,?,?,?)",
+                    ("2026-12-31", 2, "第 2 期", "{}", "md", "generated", "now"),
+                )
+                conn.commit()
+                self.assertEqual(next_issue_no(conn, "2026-12-31"), 2)
+                self.assertEqual(next_issue_no(conn, "2027-01-01"), 3)
             finally:
                 conn.close()
 
