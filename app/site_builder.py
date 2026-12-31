@@ -31,6 +31,7 @@ SOURCE_LABELS = {
     "billboard_japan": "Billboard JAPAN 榜单",
     "oricon": "ORICON 周榜",
     "billboard_news": "Billboard JAPAN Daily News",
+    "lisani": "リスアニ！（アニソン・アニメ音楽）",
     "sme_press": "Sony Music 官方新闻稿",
     "prtimes": "PR TIMES（索尼过滤）",
     "cocotame": "Cocotame 官方媒体",
