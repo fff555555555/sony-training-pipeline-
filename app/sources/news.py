@@ -1,10 +1,12 @@
-"""News / press-release collectors: Billboard JAPAN, SME, PR TIMES, Cocotame."""
+"""News / press-release collectors: Billboard JAPAN, リスアニ！, SME, PR TIMES, Cocotame."""
 
 from __future__ import annotations
 
 import re
 import sqlite3
-from datetime import datetime
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any
 
 from ..config import settings
@@ -22,6 +24,12 @@ from ..normalize import (
 
 BILLBOARD_BASE = "https://www.billboard-japan.com"
 SME_BASE = "https://www.sme.co.jp"
+LISANI_BASE = "https://www.lisani.jp"
+RSS_NS = {
+    "content": "http://purl.org/rss/1.0/modules/content/",
+    "dc": "http://purl.org/dc/elements/1.1/",
+}
+JST = timezone(timedelta(hours=9))
 
 
 def _attr_text(inner: str) -> list[str]:
@@ -106,6 +114,103 @@ def fetch_billboard_body(url: str) -> str:
     resp = fetch(full_url, timeout=30)
     save_raw("billboard_news_detail", resp.data)
     return parse_billboard_article_body(resp.text)
+
+
+# ---------------------------------------------------------------------------
+# リスアニ！ (Lisani!) — anime music portal, RSS with full article HTML
+# ---------------------------------------------------------------------------
+
+def _lisani_pubdate(value: str) -> str:
+    """Convert the RSS RFC-822 pubDate to ISO-8601 in JST."""
+    try:
+        dt = parsedate_to_datetime(value)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(JST).isoformat()
+    except (TypeError, ValueError):
+        return to_iso_jst(value)
+
+
+def _lisani_body(html_text: str) -> str:
+    """Keep paragraph-level text from content:encoded instead of one long line."""
+    cleaned = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html_text or "")
+    paragraphs: list[str] = []
+    for pm in re.finditer(r"<(p|h[1-6]|li)[^>]*>(.*?)</\1>", cleaned, re.S):
+        txt = one_line(strip_tags(pm.group(2)))
+        if txt and txt not in paragraphs:
+            paragraphs.append(txt)
+    if not paragraphs:
+        txt = one_line(strip_tags(cleaned))
+        if txt:
+            paragraphs.append(txt)
+    return "\n".join(paragraphs)[:8000]
+
+
+def parse_lisani_feed(rss_text: str) -> list[dict[str, Any]]:
+    """Parse the RSS 2.0 feed at /feed/ (including /feed/?paged=N)."""
+    if not (rss_text or "").strip():
+        return []
+    try:
+        root = ET.fromstring(rss_text)
+    except ET.ParseError:
+        return []
+    channel = root.find("channel")
+    items = channel.findall("item") if channel is not None else root.findall(".//item")
+    out: list[dict[str, Any]] = []
+    for item in items:
+        title = one_line(item.findtext("title") or "")
+        link = one_line(item.findtext("link") or "")
+        if not link:
+            guid = one_line(item.findtext("guid") or "")
+            link = guid if guid.startswith("http") else ""
+        if not title or not link:
+            continue
+        if not link.startswith("http"):
+            link = LISANI_BASE + ("/" if not link.startswith("/") else "") + link
+        description = one_line(strip_tags(item.findtext("description") or ""))
+        content_html = item.findtext("content:encoded", namespaces=RSS_NS) or ""
+        body = _lisani_body(content_html)
+        summary = description or (body[:600] if body else "")
+        creator = one_line(item.findtext("dc:creator", namespaces=RSS_NS) or "")
+        tags: list[str] = []
+        for cat in item.findall("category"):
+            tag = one_line(cat.text or "")
+            if tag and tag not in tags:
+                tags.append(tag)
+        for tag in (creator, "リスアニ！"):
+            if tag and tag not in tags:
+                tags.append(tag)
+        out.append(
+            {
+                "source": "lisani",
+                "source_kind": "media",
+                "url": link,
+                "title": title,
+                "summary": summary[:600],
+                "body": body,
+                "published_at": _lisani_pubdate(item.findtext("pubDate") or ""),
+                "artists": [],
+                "tags": tags,
+                "company": "",
+            }
+        )
+    return out
+
+
+def collect_lisani(max_pages: int | None = None) -> list[dict[str, Any]]:
+    max_pages = max(1, int(max_pages or settings.lisani_pages))
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for page in range(1, max_pages + 1):
+        url = f"{LISANI_BASE}/feed/" if page == 1 else f"{LISANI_BASE}/feed/?paged={page}"
+        resp = fetch(url, timeout=30)
+        save_raw("lisani", resp.data, suffix="xml")
+        for article in parse_lisani_feed(resp.text):
+            if article["url"] not in seen:
+                seen.add(article["url"])
+                out.append(article)
+    out.sort(key=lambda a: a.get("published_at", ""), reverse=True)
+    return out[:60]
 
 
 # ---------------------------------------------------------------------------
@@ -439,6 +544,7 @@ def collect_all_news(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     jobs = [
         ("billboard_news", collect_billboard_news),
+        ("lisani", collect_lisani),
         ("sme_press", collect_sme_press),
         ("prtimes", collect_prtimes),
         ("cocotame", collect_cocotame),

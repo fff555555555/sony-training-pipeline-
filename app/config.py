@@ -89,6 +89,7 @@ class Settings:
     oricon_chart_pause: float = field(default_factory=lambda: env_float("ORICON_CHART_PAUSE", 1.5))
     oricon_retries: int = field(default_factory=lambda: max(1, env_int("ORICON_RETRIES", 4)))
     billboard_news_pages: int = field(default_factory=lambda: env_int("BILLBOARD_NEWS_PAGES", 2))
+    lisani_pages: int = field(default_factory=lambda: env_int("LISANI_PAGES", 2))
     billboard_charts: tuple[str, ...] = ("hot100", "hot_albums")
     oricon_charts: tuple[str, ...] = field(
         default_factory=lambda: env_csv("ORICON_CHARTS", "js,ja,dis,st,cos,coa")
@@ -182,6 +183,7 @@ class Settings:
             "tz": self.tz_name,
             "oricon_pages": self.oricon_pages,
             "billboard_news_pages": self.billboard_news_pages,
+            "lisani_pages": self.lisani_pages,
             "public_site": self.public_site,
         }
 

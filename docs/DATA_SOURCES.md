@@ -1,6 +1,6 @@
 # 数据源、解析规则与口径
 
-> 最后核对：2026-12-29（Asia/Shanghai）。数据源页面结构与第三方站点政策可能随时变化，本项目的解析器按「原始存档 + 可重放」设计，便于修复。
+> 最后核对：2026-12-31（Asia/Shanghai；新增 リスアニ！RSS）。数据源页面结构与第三方站点政策可能随时变化，本项目的解析器按「原始存档 + 可重放」设计，便于修复。
 
 ---
 
@@ -11,6 +11,7 @@
 | **Billboard JAPAN Hot 100** | `https://www.billboard-japan.com/charts/detail?a=hot100` | 当周 1–100 名：排名、曲名、艺人、前回排名、上榜周数、总合点数、NEW/RE 状态 | 解析 `<tr class="rankN">`；日期来自页面 `[ YYYY/MM/DD 公開]` |
 | **Billboard JAPAN Hot Albums** | `https://www.billboard-japan.com/charts/detail?a=hot_albums` | 当周 1–100 名 | 同上 |
 | **Billboard JAPAN Daily News** | `https://www.billboard-japan.com/d_news/`（分页 `/d_news/all?page=N`） | 标题、URL、发布时间、摘要、艺人、标签 | 解析 `.d_news__box`；当前每页约 20 条，默认抓 2 页 = 40 条 |
+| **リスアニ！RSS** | `https://www.lisani.jp/feed/`（分页 `?paged=N`） | 标题、URL、发布时间、摘要、全文 HTML、分类/作者标签 | 解析 RSS 2.0 的 `item` 与 `content:encoded`；默认抓 2 页 = 20 条；`pubDate` 转 JST。全量文章进入事件层；音乐快讯只放行带音乐标记的条目（过滤纯动画 / WEBTOON 资讯） |
 | **Billboard JAPAN 新闻全文** | 选中事件对应的文章页 `/d_news/detail/{id}/2` | 正文段落，用于核对事实与 AI 摘要 | 只在生成日报时对当日选中的索尼/行业案例按需抓取（最多各 2 篇），并回写数据库 |
 | **Oricon 周间单曲榜** | `https://www.oricon.co.jp/rank/js/w/` | 1–50 名：排名、曲名、艺人、发售日、推定销量（枚）、最高顺位、发售元（label）、NEW/UP/DOWN 状态 | 页面为 `Shift_JIS`，用 `cp932` 解码；解析 `<section class="box-rank-entry">` |
 | **Oricon 周间专辑榜** | `/rank/ja/w/` | 1–44 名（当周在榜数） | 同上 |
@@ -25,6 +26,8 @@
 | **Cocotame（索尼官方媒体）** | `https://cocotame.jp/` | 与音乐企划/职种/营销/案例相关的最新文章标题、URL、日期 | 过滤 `お仕事紹介`、`音楽`、`企画`、`宣伝`、`A&R`、`グッズ`、`ライブ` 等关键词；作为「官方教材」来源 |
 
 **当前抓取结果（2026-12-29）**：Billboard 2 榜 ×100；Oricon 6 榜合计 293 条（js 50、ja 44、dis 49、st 50、cos 50、coa 50）；Billboard News 40；SME 40（新闻 20 + 人事 PDF 20）；PR TIMES 0；Cocotame 13。合计 493 条最新榜单条目、94 篇文章（含官方与媒体）。
+
+**2026-12-31 新增来源**：リスアニ！RSS 抓到 20 篇（默认 2 页）；其中 5 篇被识别为索尼相关。纯动画 / WEBTOON 资讯会保留在文章与事件层，但不会进入「最新音乐快讯」的音乐快讯流。
 
 ---
 

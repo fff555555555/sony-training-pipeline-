@@ -24,6 +24,11 @@ on:
         required: false
         type: boolean
         default: false
+      collect_only:
+        description: "维护：只采集数据源、归并事件与快讯并重建站点，不生成或覆盖日报"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -154,8 +159,22 @@ jobs:
           APP_TZ: Asia/Shanghai
         run: python -X utf8 run.py site
 
+      - name: Collect sources and rebuild site only (manual maintenance)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.collect_only == true }}
+        env:
+          PUBLIC_SITE: "1"
+          APP_TZ: Asia/Shanghai
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          # Oricon snapshots were already merged above; avoid fetching charts again.
+          ORICON_CHARTS: "none"
+        run: |
+          python -X utf8 run.py collect
+          python -X utf8 run.py site
+
       - name: Collect, build digest & site, push
-        if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.retract_date != '' || inputs.relabel_from != '' || inputs.site_only == true)) }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.retract_date != '' || inputs.relabel_from != '' || inputs.site_only == true || inputs.collect_only == true)) }}
         env:
           PUBLIC_SITE: "1"
           APP_TZ: Asia/Shanghai

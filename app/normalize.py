@@ -250,13 +250,18 @@ _MUSIC_TITLE_MARKERS = (
     "billboard", "ビルボード", "オリコン", "hot 100", "hot albums", "ソング", "シングル", "アルバム",
     "楽曲", "曲", "歌", "アーティスト", "ライブ", "ツアー", "再生数", "ストリーミング", "配信",
     "音楽", "mv", "ミュージック", "サウンドトラック", "サントラ", "主題歌", "カバー", "フェス",
-    "アンコール", "ボーカル", "バンド",
+    "アンコール", "ボーカル", "バンド", "録音", "single", "cd", "opテーマ", "edテーマ",
+    "オープニングテーマ", "エンディングテーマ", "アニソン", "ボカロ",
 )
 _NON_MUSIC_TITLE_MARKERS = (
     "書籍", "書店", "文庫", "小説", "コミック", "漫画", "雑誌", "出版", "読書", "本棚",
     "with books", "book charts", "5冊",
 )
 _MUSIC_FEED_SOURCES = {"billboard_news", "billboard_japan", "cocotame", "oricon"}
+# リスアニ！ is an anime-music portal, so its feed also carries pure anime /
+# WEBTOON news. For this source, require a concrete music marker and ignore
+# the generic 配信 marker (anime streaming announcements use it too).
+_LISANI_MUSIC_MARKERS = tuple(w for w in _MUSIC_TITLE_MARKERS if w != "配信")
 
 
 def notification_music_category(event_type: str | None, title: str | None, source: str | None = "") -> str | None:
@@ -271,6 +276,8 @@ def notification_music_category(event_type: str | None, title: str | None, sourc
     t = (title or "").lower()
     has_music = any(w in t for w in _MUSIC_TITLE_MARKERS)
     has_non_music = any(w in t for w in _NON_MUSIC_TITLE_MARKERS)
+    if source == "lisani" and not any(w in t for w in _LISANI_MUSIC_MARKERS):
+        return None
     if et == "chart":
         # Billboard Japan also publishes book charts; require an explicit music
         # marker rather than treating every "chart" as a music chart.
@@ -297,6 +304,7 @@ def source_display(source: str) -> str:
     return {
         "billboard_japan": "Billboard JAPAN",
         "billboard_news": "Billboard JAPAN Daily News",
+        "lisani": "リスアニ！（アニソン・アニメ音楽）",
         "sme_press": "Sony Music 官方新闻稿",
         "prtimes": "PR TIMES",
         "cocotame": "Cocotame（索尼官方媒体）",
@@ -355,6 +363,7 @@ SOURCE_PRIOR: dict[str, float] = {
     "cocotame": 30.0,
     "prtimes": 32.0,
     "billboard_news": 34.0,
+    "lisani": 30.0,
     "oricon": 28.0,
     "manual": 20.0,
 }

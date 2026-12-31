@@ -102,6 +102,20 @@ class NewsParserTests(unittest.TestCase):
         self.assertTrue(any(i["summary"] for i in items))
         self.assertTrue(any(i["artists"] for i in items))
 
+    def test_lisani_rss(self):
+        xml = (FIX / "lisani_feed.xml").read_text(encoding="utf-8")
+        items = news.parse_lisani_feed(xml)
+        self.assertEqual(len(items), 10)
+        self.assertTrue(all(i["source"] == "lisani" and i["source_kind"] == "media" for i in items))
+        first = items[0]
+        self.assertEqual(first["url"], "https://www.lisani.jp/0000325394/")
+        self.assertEqual(first["published_at"], "2026-12-31T13:00:41+09:00")
+        self.assertIn("死神さんは余命半年", first["title"])
+        self.assertTrue(first["summary"])
+        self.assertGreater(len(first["body"]), 500)
+        self.assertIn("NEWS", first["tags"])
+        self.assertEqual(news.parse_lisani_feed("not xml"), [])
+
     def test_sme_list_and_detail(self):
         html = (FIX / "sme_news.html").read_text(encoding="utf-8")
         items = news.parse_sme_press_list(html, "news")
@@ -145,4 +159,3 @@ class NewsParserTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

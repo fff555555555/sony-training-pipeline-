@@ -1,6 +1,7 @@
 import unittest
 
 from app.notifications import _first_sentence, classify_deep
+from app.normalize import notification_music_category
 
 
 class NotificationTests(unittest.TestCase):
@@ -24,6 +25,32 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(_first_sentence(first, 200), "超特急やM!LKらが所属するEBiDANの動画が公開された。")
         second = "2025年、「盛れ！ミ・アモーレ」のヒットで注目を集めた。次の文。"
         self.assertEqual(_first_sentence(second, 200), "2025年、「盛れ！ミ・アモーレ」のヒットで注目を集めた。")
+
+    def test_lisani_notifications_keep_music_and_drop_anime_only(self):
+        self.assertIsNone(
+            notification_music_category(
+                "media", "TVアニメ『アオのハコ』Season3 制作決定！Season3制作決定ビジュアル＆PV公開!!", "lisani"
+            )
+        )
+        self.assertIsNone(
+            notification_music_category(
+                "tie_up",
+                "TVアニメ『カリスマ』メインPV公開！配信情報公開＆アニメ冒頭映像先行配信キャンペーン決定！",
+                "lisani",
+            )
+        )
+        self.assertEqual(
+            notification_music_category(
+                "release", "ReoNa、初のベストアルバム『ハロー、アンハッピー』の全収録内容を公開！", "lisani"
+            ),
+            "音乐作品",
+        )
+        self.assertEqual(
+            notification_music_category(
+                "tour", "藍井エイル、ツアー＜EIR AOI LIVE TOUR 2026-2027 “UNBOUND”＞国内ファイナル公演", "lisani"
+            ),
+            "音乐现场",
+        )
 
 
 if __name__ == "__main__":

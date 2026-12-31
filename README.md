@@ -87,7 +87,7 @@
 
 | 模块 | 实现 |
 |---|---|
-| **数据采集** | Billboard JAPAN Hot 100 / Hot Albums（各 100 条）；Oricon 周间单曲 / 专辑 / 数字单曲 / 流媒体 / 合算单曲 / 合算专辑（6 个榜，各 44–50 条）；Billboard JAPAN Daily News；Sony Music 官方新闻稿（含人事 PDF 公告）；PR TIMES（按索尼关键词过滤）；Cocotame 官方媒体 |
+| **数据采集** | Billboard JAPAN Hot 100 / Hot Albums（各 100 条）；Oricon 周间单曲 / 专辑 / 数字单曲 / 流媒体 / 合算单曲 / 合算专辑（6 个榜，各 44–50 条）；Billboard JAPAN Daily News；**リスアニ！RSS**（アニソン・アニメ音楽，默认 2 页 20 条，含全文）；Sony Music 官方新闻稿（含人事 PDF 公告）；PR TIMES（按索尼关键词过滤）；Cocotame 官方媒体 |
 | **原始存档** | 每次 HTML/XML 响应存入 `data/raw/`，解析器修好后可离线重放，不必重抓 |
 | **事件级聚合** | 把多篇重复报道归并为一个事件（标题相似度 + 艺人匹配 + 7 天窗口）；当前已归并 **94 篇文章 → 80 个事件**，其中索尼相关 44 个 |
 | **榜单信号（规则引擎）** | 自动检测：实体强/流媒体弱、流媒体驱动、新进入 TOP10、大幅上升/下滑、长尾、跨榜差距、索尼强势；当前 **89 条信号** |
@@ -339,7 +339,7 @@ sony-training-pipeline/
 │  ├─ sources/
 │  │  ├─ billboard.py           # Billboard JAPAN 榜单解析
 │  │  ├─ oricon.py              # Oricon 六榜（Shift_JIS + 分页 + 限流重试）
-│  │  └─ news.py                # Billboard News / SME / PR TIMES / Cocotame
+│  │  └─ news.py                # Billboard News / リスアニ！/ SME / PR TIMES / Cocotame
 │  ├─ events.py                 # 多篇报道 → 事件归并
 │  ├─ signals.py                # 榜单信号规则引擎
 │  ├─ library.py                # 日语 / 知识卡 / 训练题轮换
