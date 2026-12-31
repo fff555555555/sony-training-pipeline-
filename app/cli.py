@@ -192,6 +192,30 @@ def cmd_retract(args: argparse.Namespace) -> int:
         conn.close()
 
 
+def cmd_relabel(args: argparse.Namespace) -> int:
+    """Change one edition's visible date without touching its content."""
+    settings.ensure_dirs()
+    init_db()
+    from . import digest, site_builder
+
+    conn = connect()
+    try:
+        result = digest.relabel_digest(
+            conn, args.from_date, args.to_date, outbox_dir=settings.outbox_dir
+        )
+        print(
+            f"已改期：第 {result['issue_no']} 期 · "
+            f"{result['from_date']} → {result['to_date']}（{result['weekday_label']}）"
+        )
+        if result["outbox_renamed"]:
+            print(f"Markdown 已移动到：{settings.outbox_dir / (result['to_date'] + '.md')}")
+        site = site_builder.build_site(conn)
+        print(f"站点已重建：{site}")
+        return 0
+    finally:
+        conn.close()
+
+
 def cmd_push(args: argparse.Namespace) -> int:
     init_db()
     from . import push
@@ -314,6 +338,11 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("retract", help="维护：撤下指定日期的日报并重建站点")
     s.add_argument("--date", required=True, help="要撤下的日报日期 YYYY-MM-DD")
     s.set_defaults(func=cmd_retract)
+
+    s = sub.add_parser("relabel", help="维护：只改某期日报的日期显示并重建站点")
+    s.add_argument("--from", dest="from_date", required=True, help="当前日期 YYYY-MM-DD")
+    s.add_argument("--to", dest="to_date", required=True, help="新的显示日期 YYYY-MM-DD")
+    s.set_defaults(func=cmd_relabel)
 
     s = sub.add_parser("push", help="推送最新日报到 Telegram / 邮件")
     s.add_argument("--dry", action="store_true", help="只预览，不实际发送")

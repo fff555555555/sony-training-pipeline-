@@ -2,6 +2,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import json
 
 from app import digest
 from app.cli import daily_dates
@@ -82,6 +83,45 @@ class DailyDateTests(unittest.TestCase):
                 conn.commit()
                 self.assertEqual(next_issue_no(conn, "2026-12-31"), 2)
                 self.assertEqual(next_issue_no(conn, "2027-01-01"), 3)
+            finally:
+                conn.close()
+
+    def test_relabel_changes_only_visible_date_and_keeps_content(self):
+        with TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            db_path = Path(tmp) / "test.db"
+            outbox = Path(tmp) / "outbox"
+            outbox.mkdir()
+            init_db(db_path)
+            conn = connect(db_path)
+            try:
+                payload = {
+                    "date": "2026-12-29", "weekday_label": "周二", "weekday_index": 1,
+                    "issue_no": 1, "title": "第 1 期 · 测试", "daily_bet": {"date": "2026-12-29"},
+                    "markdown": "",
+                }
+                payload["markdown"] = "# 标题\n\n**2026-12-29（周二）· 第 1 期**\n\n正文内容不变"
+                conn.execute(
+                    "INSERT INTO digests(date, issue_no, title, payload_json, markdown, status, generated_at) VALUES(?,?,?,?,?,?,?)",
+                    ("2026-12-29", 1, "第 1 期 · 测试", json.dumps(payload, ensure_ascii=False),
+                     payload["markdown"], "generated", "keep-me"),
+                )
+                conn.commit()
+                (outbox / "2026-12-29.md").write_text(payload["markdown"], encoding="utf-8")
+                result = digest.relabel_digest(conn, "2026-12-29", "2026-12-30", outbox_dir=outbox)
+                self.assertEqual(result["issue_no"], 1)
+                self.assertEqual(result["weekday_label"], "周三")
+                row = conn.execute("SELECT * FROM digests").fetchone()
+                self.assertEqual(row["date"], "2026-12-30")
+                self.assertEqual(row["generated_at"], "keep-me")
+                moved = json.loads(row["payload_json"])
+                self.assertEqual(moved["date"], "2026-12-30")
+                self.assertEqual(moved["weekday_label"], "周三")
+                self.assertEqual(moved["weekday_index"], 2)
+                self.assertEqual(moved["daily_bet"]["date"], "2026-12-29")
+                self.assertIn("**2026-12-30（周三）· 第 1 期**", row["markdown"])
+                self.assertIn("正文内容不变", row["markdown"])
+                self.assertFalse((outbox / "2026-12-29.md").exists())
+                self.assertTrue((outbox / "2026-12-30.md").exists())
             finally:
                 conn.close()
 

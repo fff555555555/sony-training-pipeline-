@@ -11,6 +11,14 @@ on:
         description: "维护：仅撤下该日期的日报并重建/部署站点（YYYY-MM-DD；留空则正常运行）"
         required: false
         default: ""
+      relabel_from:
+        description: "维护：要把某期日报从哪个日期改显示为另一天（YYYY-MM-DD；留空则正常运行）"
+        required: false
+        default: ""
+      relabel_to:
+        description: "维护：新的显示日期（YYYY-MM-DD；仅改了日期显示，正文内容不变）"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -127,8 +135,15 @@ jobs:
           APP_TZ: Asia/Shanghai
         run: python -X utf8 run.py retract --date "${{ inputs.retract_date }}"
 
+      - name: Relabel an edition (manual maintenance)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.relabel_from != '' && inputs.relabel_to != '' }}
+        env:
+          PUBLIC_SITE: "1"
+          APP_TZ: Asia/Shanghai
+        run: python -X utf8 run.py relabel --from "${{ inputs.relabel_from }}" --to "${{ inputs.relabel_to }}"
+
       - name: Collect, build digest & site, push
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.retract_date != '') }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.retract_date != '' || inputs.relabel_from != '')) }}
         env:
           PUBLIC_SITE: "1"
           APP_TZ: Asia/Shanghai

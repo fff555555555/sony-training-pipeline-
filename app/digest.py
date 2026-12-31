@@ -1087,6 +1087,67 @@ def retract_digest(
     }
 
 
+def relabel_digest(
+    conn: sqlite3.Connection,
+    old_date: str,
+    new_date: str,
+    *,
+    outbox_dir: Path | str | None = None,
+) -> dict[str, Any]:
+    """Change only an edition's visible date/weekday, keeping its content."""
+    old_date = str(old_date or "").strip()
+    new_date = str(new_date or "").strip()
+    try:
+        old_d = date.fromisoformat(old_date)
+        new_d = date.fromisoformat(new_date)
+    except ValueError as exc:
+        raise ValueError("日期必须为 YYYY-MM-DD") from exc
+    if old_date == new_date:
+        raise ValueError("新旧日期相同，无需改期")
+    row = conn.execute("SELECT * FROM digests WHERE date=?", (old_date,)).fetchone()
+    if not row:
+        raise ValueError(f"没有找到 {old_date} 的日报")
+    if conn.execute("SELECT 1 FROM digests WHERE date=?", (new_date,)).fetchone():
+        raise ValueError(f"{new_date} 已有日报，无法覆盖")
+    payload = json.loads(row["payload_json"] or "{}")
+    old_label = str(payload.get("weekday_label") or "")
+    new_weekday = new_d.weekday()
+    new_label = WEEKDAY_LABELS[new_weekday]
+    issue_no = payload.get("issue_no") or row["issue_no"] or 1
+    old_header = f"**{old_date}（{old_label}）· 第 {issue_no} 期**"
+    new_header = f"**{new_date}（{new_label}）· 第 {issue_no} 期**"
+    markdown = row["markdown"] or payload.get("markdown") or ""
+    if old_header in markdown:
+        markdown = markdown.replace(old_header, new_header, 1)
+    payload["date"] = new_date
+    payload["weekday_label"] = new_label
+    payload["weekday_index"] = new_weekday
+    payload["markdown"] = markdown
+    conn.execute(
+        "UPDATE digests SET date=?, payload_json=?, markdown=? WHERE date=?",
+        (new_date, json.dumps(payload, ensure_ascii=False), markdown, old_date),
+    )
+    conn.commit()
+    outbox_renamed = False
+    if outbox_dir is not None:
+        old_path = Path(outbox_dir) / f"{old_date}.md"
+        new_path = Path(outbox_dir) / f"{new_date}.md"
+        if old_path.exists():
+            text = old_path.read_text(encoding="utf-8")
+            if old_header in text:
+                text = text.replace(old_header, new_header, 1)
+            new_path.write_text(text, encoding="utf-8")
+            old_path.unlink()
+            outbox_renamed = True
+    return {
+        "from_date": old_date,
+        "to_date": new_date,
+        "issue_no": issue_no,
+        "weekday_label": new_label,
+        "outbox_renamed": outbox_renamed,
+    }
+
+
 def _stats(conn: sqlite3.Connection) -> dict[str, Any]:
     charts = conn.execute(
         """
