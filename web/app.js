@@ -486,69 +486,11 @@
     calibration: [
       null,
       { title: '写一句改判条件', prompt: '对今天最想做的一个判断，写一句“如果看到……，我就改判为……”。', pass: '改判条件具体，且能被下一条素材检查。', minutes: 3 },
-      { title: '把条件写成阈值', prompt: '沿用上面「上次题目」的场景，把「如果看到……」改写成一句能被核对的改判条件：看哪个公开指标、到哪一期 / 哪一天、达到什么数值（阈值）就改判。', pass: '指标、时间窗、阈值三者齐全。', minutes: 4 },
+      { title: '把条件写成阈值', prompt: '把「如果看到……」改写成一句能被核对的改判条件：看哪个公开指标、到哪一期 / 哪一天、达到什么数值（阈值）就改判。', pass: '指标、时间窗、阈值三者齐全。', minutes: 4 },
       { title: '先写反方再下注', prompt: '写下一个判断，再写最强的反方理由；说明什么证据会让你降低置信度。', pass: '反方理由具体，且不是重复你的判断。', minutes: 5 }
     ]
   };
 
-  const LADDER_BACKGROUNDS = {
-    evidence: {
-      1: {
-        what: '「证据」不是把“我觉得”写得更有底气，而是让读者能打开来源核对：哪份榜单或报道、哪一天、什么口径、哪个数字。',
-        example: '示例骨架：『据〔来源〕在〔日期〕的报道 / 榜单，〔对象〕的〔指标〕是〔数字 + 单位〕（〔对象周 / 口径〕）。』'
-      },
-      2: {
-        what: '这一台阶练的是把「事实」和「推断」分成两句。事实能被来源核对；推断是你对事实的解释，可能对，也可能需要修正。',
-        example: '示例骨架：『事实：据〔来源〕〔日期〕，〔可核对数字 / 动作〕。推断：这还不能证明〔结论〕，只能说明〔更谨慎的判断〕。』'
-      },
-      3: {
-        what: '当 A、B 两种解释都说得通时，你需要一条能区分它们的数据；不是再补一个支持自己的例子。',
-        example: '示例骨架：『A 可能是〔解释一〕，B 可能是〔解释二〕。若是 A，应看到〔数据一〕；若是 B，应看到〔数据二〕。先查〔那个数据〕。』'
-      }
-    },
-    logic: {
-      1: {
-        what: '「因果 / 假设」不是多写几个“因为所以”，而是说清一条机制：谁通过什么环节，导致什么变化。',
-        example: '示例骨架：『〔起点动作〕先带来〔中间变化〕，再导致〔结果〕；中间的每一步需要〔证据〕。』'
-      },
-      2: {
-        what: '同一件事通常不止一个解释。这一台阶要你写出两个都说得通的解释，再找一条能区分它们的数据。',
-        example: '示例骨架：『解释 A 是〔…〕，解释 B 是〔…〕；若查〔数据〕看到〔结果一〕，更支持 A；看到〔结果二〕，更支持 B。』'
-      },
-      3: {
-        what: '先站到自己的对面：写出最强的反方解释，以及什么证据会让你改判或降低置信度。',
-        example: '示例骨架：『我倾向〔判断〕；最强反方是〔…〕；若出现〔证据〕，我会改判为〔…〕，或把置信度降到〔…〕。』'
-      }
-    },
-    decision: {
-      1: {
-        what: '「取舍 / 动作」不是列一张长清单，而是像预算真的只够做一件事那样，只选一个先做，并说明为什么是它。',
-        example: '示例骨架：『如果只能先做一件事，我会先〔动作〕，因为〔理由〕；暂不处理〔其他动作〕。』'
-      },
-      2: {
-        what: '这一台阶要在“先做什么”后面补上你放弃什么、代价是什么。没有放弃项的取舍，通常只是愿望。',
-        example: '示例骨架：『我先做〔动作〕，暂时放弃〔动作 / 资源〕；代价是〔具体后果〕，我会用〔观察信号〕确认它是否值得。』'
-      },
-      3: {
-        what: '给动作装一个验证指标与改选条件：不是“做完就算”，而是提前说清什么结果说明要继续、什么结果说明要换。',
-        example: '示例骨架：『先做〔动作〕，放弃〔…〕；到〔时间〕看〔指标〕，若达到〔阈值〕就继续，否则改为〔备选动作〕。』'
-      }
-    },
-    calibration: {
-      1: {
-        what: '「校准 / 反证」不是补一句“我可能不对”，而是提前写下：看到什么可观察的结果，我就改判。',
-        example: '示例骨架：『如果下一期〔来源 / 榜单〕显示〔可观察结果〕，我就维持〔原判断〕；如果出现〔相反结果〕，我就改判为〔…〕。』'
-      },
-      2: {
-        what: '你在练：把“如果看到……”写得真的能被检验。“如果看到”不是感觉，而是可观察的指标；“接下来”要说清截止时间窗；“依旧 / 正确”要说清阈值。',
-        example: '示例骨架：『到〔哪一期 / 哪一天〕，如果〔公开指标〕〔仍高于 / 低于 / 仍在〕〔具体阈值〕，我就维持原判断；若〔相反结果〕，就改判为〔…〕。』'
-      },
-      3: {
-        what: '先写下判断，再写最强的反方理由；最后说清什么证据会让你降低置信度。',
-        example: '示例骨架：『我判断〔…〕；最强反方是〔…〕；若出现〔证据〕，我会把置信度从〔X%〕降到〔Y%〕。』'
-      }
-    }
-  };
 
   function ladderProfile() {
     const all = LADDER_DIMS.slice();
@@ -601,40 +543,36 @@
     return '升级到 L2：最近 3 次要求这一项时，至少 2 次达到 3/5；该项的「改写一句」复核为已补上，也计一次。';
   }
 
-  function ladderLastAttempt(plan) {
-    const dim = plan.dim;
-    const reviews = (DATA.answer_reviews || []).filter(function (rv) {
-      return rv && rv.generator === 'ai' && reviewMode(rv) !== 'language';
-    });
-    reviews.sort(function (a, b) { return String(a.created_at || '').localeCompare(String(b.created_at || '')); });
-    const eligible = reviews.filter(function (rv) {
-      return reviewActiveDims(rv).indexOf(dim) >= 0 && ((rv.result || {}).dimensions || {})[dim];
-    });
-    for (let i = eligible.length - 1; i >= 0; i--) {
-      const rv = eligible[i];
-      const score = reviewDimScore((rv.result || {}).dimensions || {}, dim);
-      const fixedFocus = !!(rv.fix_check && rv.fix_check.status === 'fixed' && reviewFocusDim(rv)[0] === dim);
-      if (score < 3 && !fixedFocus) return rv;
+  function ladderTodayScene(p) {
+    // History chooses the skill (ladderProfile); the case must always come
+    // from the current issue. Never mix yesterday's prompt with today's news.
+    const cs = p.chart_signal || {};
+    const se = p.sony_event || {};
+    const ind = p.industry_signal || {};
+    if (cs && cs.kind !== 'unavailable' && cs.question && (cs.summary_zh || cs.headline)) {
+      return {
+        kind: 'chart', label: '今日榜单信号',
+        title: cs.headline || cs.title || '今日榜单',
+        facts: cs.summary_zh || cs.detail || '',
+        question: cs.question || '', why: cs.why_it_matters || ''
+      };
     }
-    return eligible[eligible.length - 1] || null;
-  }
-
-  function ladderQuote(review, dim) {
-    const answer = String((review || {}).answer || '').replace(/\s+/g, ' ').trim();
-    if (!answer) return '';
-    const sentences = (answer.match(/[^。！？!?]+[。！？!?]?/g) || [answer]).map(function (s) { return s.trim(); }).filter(Boolean);
-    const patterns = {
-      evidence: /\d|据|来源|榜|枚|回|DL|PT|万|億/,
-      logic: /因为|所以|导致|可能|说明|假设|如果|原因/,
-      decision: /我会|先|优先|放弃|预算|选择|下一步|暂不/,
-      calibration: /如果|若|假如|一旦|改判|则|维持|正确/
-    };
-    const matches = sentences.filter(function (s) { return patterns[dim] && patterns[dim].test(s); });
-    let chosen = dim === 'calibration'
-      ? (matches.length ? matches[matches.length - 1] : sentences[sentences.length - 1] || answer)
-      : (matches[0] || sentences[sentences.length - 1] || answer);
-    chosen = chosen.trim();
-    return chosen.length > 140 ? chosen.slice(0, 140) + '…' : chosen;
+    if (se && (se.title_zh || se.title_jp || se.summary_zh)) {
+      const seQuestions = Array.isArray(se.questions) ? se.questions.filter(function (q) { return typeof q === 'string' && q.trim(); }) : [];
+      return {
+        kind: 'sony', label: '今日索尼事件',
+        title: se.title_zh || se.title_jp || '今日索尼事件',
+        facts: se.summary_zh || '', question: seQuestions[0] || se.question || '', why: se.significance_zh || ''
+      };
+    }
+    if (ind && (ind.title_zh || ind.title_jp || ind.summary_zh)) {
+      return {
+        kind: 'industry', label: '今日行业信号',
+        title: ind.title_zh || ind.title_jp || '今日行业信号',
+        facts: ind.summary_zh || '', question: ind.question || '', why: ind.lesson_zh || ind.significance_zh || ''
+      };
+    }
+    return { kind: 'none', label: '今日日报', title: '', facts: '', question: '', why: '' };
   }
 
   function reviewTodoKey(review) {
@@ -1619,34 +1557,24 @@
     const step = plan.step;
     const se = p.sony_event || {};
     const cs = p.chart_signal || {};
-    const materialTitle = se.title_zh || se.title_jp || cs.headline || cs.title || '今日素材';
-    const materialSummary = se.summary_zh || cs.summary_zh || cs.headline || '';
-    const bg = ((LADDER_BACKGROUNDS[plan.dim] || {})[plan.targetLevel]) || { what: '', example: '' };
-    const bgExample = String(bg.example || '').replace(/^示例骨架：/, '');
-    const lastAttempt = ladderLastAttempt(plan);
-    const lastQuote = lastAttempt ? ladderQuote(lastAttempt, plan.dim) : '';
-    const lastPrompt = lastAttempt ? String(lastAttempt.prompt || '').replace(/\s+/g, ' ').trim() : '';
-    const lastAnswer = lastAttempt ? String(lastAttempt.answer || '').replace(/\s+/g, ' ').trim() : '';
-    const lastPromptShort = lastPrompt.length > 520 ? lastPrompt.slice(0, 520) + '…' : lastPrompt;
-    const lastAnswerShort = lastAnswer.length > 360 ? lastAnswer.slice(0, 360) + '…' : lastAnswer;
-    const lastRaw = lastAttempt ? ((((lastAttempt.result || {}).dimensions || {})[plan.dim]) || {}) : {};
-    const lastComment = String(lastRaw.comment || '').trim().slice(0, 280);
-    const lastDate = lastAttempt ? fmtShort(lastAttempt.created_at) : '';
-    const scenarioHelp = (lastAttempt && plan.dim === 'calibration' && plan.targetLevel === 2)
-      ? (lastAttempt.kind === 'verb_observation'
-        ? '这次就沿用上面的动词词频场景。之后可观察的是每期日报「训练卡 → 新闻稿动词词频」里最近 5 条索尼标题中的発表 / 解禁 / 公開等计数；时间窗可以写「到下一期日报更新时」，阈值可以写「其中一个动词出现 2 条及以上」。你也可以改用同一场景的其他公开指标，但要写清对象、口径与数值。'
-        : '这次沿用上面的上次题目作为场景。可观察指标从题面里的公开信息中选；时间窗写到哪一期 / 哪一天；阈值写清达到什么数值就改判。')
+    const scene = ladderTodayScene(p);
+    const stepPrompt = (plan.dim === 'calibration' && plan.targetLevel === 2)
+      ? '先用一句写下你今天想押的判断' + (scene.question ? '（可从「今日待判断」里选一个立场，或自己写）' : '') + '，再把它改写成能被核对的改判条件：看哪个公开指标、到哪一期 / 哪一天、达到什么数值（阈值）就改判。'
+      : step.prompt;
+    const sceneNote = (scene.facts || scene.question)
+      ? '\n【本题场景】' + (scene.label || '') + (scene.title ? ' · ' + scene.title : '') +
+        '\n【今日事实】' + (scene.facts || '') + (scene.question ? '\n【今日待判断】' + scene.question : '')
       : '';
-    const prompt = '当前台阶 · ' + plan.label + '（L' + plan.level + ' → L' + plan.targetLevel + '）\n' + step.title + '\n' + step.prompt + '\n合格线：' + step.pass + '\n只写这一处，不写完整企划案。';
+    const prompt = '当前台阶 · ' + plan.label + '（L' + plan.level + ' → L' + plan.targetLevel + '）\n' + step.title + '\n' + stepPrompt + '\n合格线：' + step.pass + '\n只写这一处，不写完整企划案。' + sceneNote;
     const meta = {
       source: 'ladder', dimension: plan.dim, dimension_label: plan.label,
       level: plan.level, target_level: plan.targetLevel, pass: step.pass,
-      material_title: materialTitle, material_summary: materialSummary,
+      scene_kind: scene.kind || '', scene_label: scene.label || '',
+      scene_title: scene.title || '', scene_facts: scene.facts || '',
+      scene_question: scene.question || '', scene_why: scene.why || '',
+      material_title: scene.title || '', material_summary: scene.facts || '',
       chart_summary: cs.summary_zh || '', chart_headline: cs.headline || '',
-      sony_summary: se.summary_zh || '', sony_significance: se.significance_zh || '',
-      ladder_background: bg.what || '', ladder_last_answer: lastQuote || '',
-      ladder_last_comment: lastComment || '', ladder_example: bgExample,
-      ladder_last_prompt: lastPromptShort, ladder_scenario_help: scenarioHelp
+      sony_summary: se.summary_zh || '', sony_significance: se.significance_zh || ''
     };
     const levels = LADDER_DIMS.map(function (dim) {
       const row = REVIEW_DIM_LABELS.filter(function (x) { return x[0] === dim; })[0] || [dim, dim];
@@ -1656,40 +1584,27 @@
     const basis = plan.attempts
       ? '依据：最近 ' + plan.recentCount + ' 次要求「' + plan.label + '」的 AI 批改里，' + (plan.hits3 ? plan.hits3 + ' 次达到 3/5' : '还没有达到 3/5') + '；在要求这一项的 ' + plan.attempts + ' 次批改中反复出现。'
       : '依据：还没有要求「' + plan.label + '」的 AI 批改记录；从这一项开始建立台阶。';
-    const contextHtml = '<div class="ladder-background">' +
-      '<span class="lm-title">背景 · 为什么是这道题</span>' +
-      (bg.what ? '<p>' + esc(bg.what) + '</p>' : '') +
-      (lastAttempt && (lastQuote || lastComment)
-        ? '<div class="ladder-last"><span class="lm-title">你上次的真实卡点' + (lastDate ? ' · ' + esc(lastDate) : '') + '</span>' +
-          (lastPromptShort ? '<p class="ladder-last-prompt"><span class="map-k">上次题目 / 场景</span>' + esc(lastPromptShort) + '</p>' : '') +
-          (lastAnswerShort ? '<p class="ladder-last-answer"><span class="map-k">你当时的完整回答</span>' + esc(lastAnswerShort) + '</p>' : '') +
-          (lastQuote ? '<span class="map-k">这次要改的一句</span>' : '') +
-          (lastQuote ? '<blockquote class="ladder-quote">「' + esc(lastQuote) + '」</blockquote>' : '') +
-          (lastComment ? '<p class="ladder-last-comment"><span class="map-k">当时批改</span>' + esc(lastComment) + '</p>' : '') +
-          '</div>'
-        : '') +
-      (scenarioHelp ? '<p class="ladder-scenario"><span class="map-k">这个场景里可观察什么</span>' + esc(scenarioHelp) + '</p>' : '') +
-      (bgExample ? '<p class="ladder-example"><span class="map-k">示例骨架 · 不是本题答案</span>' + esc(bgExample) + '</p>' : '') +
-      (plan.dim === 'calibration' && plan.targetLevel === 2
-        ? '<p class="ladder-hint"><span class="map-k">对回你的原句</span>把「接下来」换成具体时间窗，把「依旧 / 上升 / 下降」换成公开指标，把「正确 / 不好」换成阈值。</p>'
-        : '') +
-      '</div>';
-    const materialHtml = materialSummary ? '<div class="ladder-material"><span class="lm-title">今日素材 · ' + esc(materialTitle) + '</span><p>' + esc(materialSummary) + '</p>' + (se.significance_zh ? '<p class="muted small">' + esc(se.significance_zh) + '</p>' : '') + '</div>' : '';
+    const scenarioHtml = (scene.facts || scene.question)
+      ? '<div class="ladder-scenario-brief"><span class="lm-title">本题场景 · ' + esc(scene.label || '今日素材') + (scene.title ? ' · ' + esc(scene.title) : '') + '</span>' +
+        (scene.facts ? '<p><span class="map-k">今日事实</span>' + esc(scene.facts) + '</p>' : '') +
+        (scene.question ? '<p><span class="map-k">今日待判断</span>' + esc(scene.question) + '</p>' : '') +
+        (scene.why ? '<p class="muted small">' + esc(scene.why) + '</p>' : '') +
+        '</div>'
+      : '';
     const placeholder = (plan.dim === 'calibration' && plan.targetLevel === 2)
-      ? '从你上次那句开始改：指标 + 时间窗 + 阈值。'
-      : '按背景与合格线只写这一处，不要写成完整企划案。';
+      ? '根据今日场景写：指标 + 时间窗 + 阈值。'
+      : '按合格线与今日场景只写这一处，不要写成完整企划案。';
     return '<section class="section" id="sec-ladder">' +
       sectionHead('階', 'LADDER · 一次只升一级', '当前台阶 · 只练一处', '用你的批改记录选下一项；不加题量，只换练习目标') +
       '<article class="card ladder-card">' +
         '<div class="kc-top"><span class="pill pill-gold">当前台阶</span><span class="pill pill-ghost">' + esc(plan.label) + ' · L' + plan.level + ' → L' + plan.targetLevel + '</span><span class="pill pill-ghost">约 ' + esc(step.minutes) + ' 分钟</span></div>' +
         '<div class="ladder-level-row">' + levels + '</div>' +
-        contextHtml +
         '<h3 class="kc-title">' + esc(step.title) + '</h3>' +
-        '<p class="kc-detail">' + esc(step.prompt) + '</p>' +
+        scenarioHtml +
+        '<p class="kc-detail">' + esc(stepPrompt) + '</p>' +
         '<div class="ladder-pass"><span class="map-k">合格线</span><span>' + esc(step.pass) + '</span></div>' +
         '<p class="muted small ladder-basis">' + esc(basis) + '</p>' +
         '<p class="muted small">' + esc(ladderUpgradeText(plan.level)) + '</p>' +
-        materialHtml +
         '<div class="ladder-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="goto" data-target="sec-sony">看今日索尼事件 ↓</button><button class="btn btn-ghost btn-sm" type="button" data-action="goto" data-target="sec-chart">看今日榜单信号 ↓</button></div>' +
         editorBlock(p.date, plan.kind, { label: '只练「' + plan.label + '」· 写这一句', prompt: prompt, rows: 3, saveLabel: '保存这一句', placeholder: placeholder, meta: meta }) +
       '</article>' +
