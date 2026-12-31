@@ -97,9 +97,16 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(all(c["question"] for c in cands))
 
     def test_digest_editorial(self):
+        max_issue = self.conn.execute("SELECT COALESCE(MAX(issue_no), 0) AS n FROM digests").fetchone()["n"]
+        existing = self.conn.execute("SELECT issue_no FROM digests WHERE date='2026-12-29'").fetchone()
+        expected_issue = int(existing["issue_no"]) if existing else int(max_issue) + 1
         p = digest.build_digest(self.conn, "2026-12-29", use_ai=False, fetch_bodies=False)
         self.assertEqual(p["generator"], "editorial")
-        self.assertEqual(p["issue_no"], 1)
+        # Issue numbers now follow publication order, so the live DB may
+        # already contain earlier issues (and a deleted/relabelled edition
+        # must not leave a gap). The fixture checks the assigned number, not a
+        # hard-coded "first ever issue" assumption.
+        self.assertEqual(p["issue_no"], expected_issue)
         self.assertIn("エトランス", p["chart_signal"]["headline"])
         self.assertEqual(p["chart_signal"]["rank"], 1)
         self.assertTrue(any("合算单曲" in x["chart_short"] for x in p["chart_signal"]["presence"]))
