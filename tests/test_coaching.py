@@ -319,6 +319,10 @@ class CoachingTests(unittest.TestCase):
         self.assertIn("只复核", prompt)
         self.assertIn("1 月造势方便", prompt)
         self.assertIn("追加公演", prompt)
+        self.assertIn("参考，不是标准答案模板", prompt)
+        self.assertIn("不看是否逐字复刻", prompt)
+        self.assertIn("不要求出现参考句里的某些词", prompt)
+        self.assertIn("fixed 是通常结果", prompt)
         latest = coaching.latest_reviews(self.conn)[0]
         self.assertEqual(latest["fix_check"]["status"], "fixed")
         self.assertTrue(latest["fix_checked_at"])
